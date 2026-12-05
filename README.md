@@ -2,7 +2,7 @@
 
 HanaBi 是一个规划中的多 Agent 协作桌面应用，目标是让用户在一个简洁界面里完成讨论、联网研究、方案制定、团队制作和结果验收。
 
-计划采用 Rust 核心和 TypeScript 界面，优先支持 Windows，按实际验证情况扩展其他平台。
+正式应用名称为 **HanaBi Orchestrator**。计划采用 Rust 核心和 TypeScript 界面，当前优先完成 Windows 版本，其他平台在后续实际验证后扩展。
 
 ## 当前状态
 
@@ -17,6 +17,8 @@ HanaBi 是一个规划中的多 Agent 协作桌面应用，目标是让用户在
 - 复用现有 CLI 配置，也可管理兼容的自定义模型服务。
 - 接入 DeepSeek Search / Fetch API、自建 SearXNG 等搜索来源。
 - 查看执行进展、资料引用、文件修改和检查结果。
+- 让外部 Agent 通过 MCP 配置模型、组建团队，并下达讨论与制作任务。
+- 外部 MCP 与 UI 双向同步模型、配置、团队和任务，全部可在界面查看和管理。
 
 计划接入 Codex、Claude Code、WorkBuddy、ZCode、DeepSeek Harness、Antigravity 等工具，具体支持范围以未来版本的实测说明为准。
 
