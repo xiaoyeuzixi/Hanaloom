@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "version": "2026-12-08.1",
+  "presets": [
+    {
+      "id": "gpt-5.4",
+      "models": [
+        "gpt-5.4",
+        "gpt-5.4-2026-03-05"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses"
+      ],
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.4",
+      "checkedAt": "2026-12-07",
+      "contextWindow": 1050000,
+      "outputLimit": "128,000",
+      "imageInput": true,
+      "defaultEffort": "none"
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "specUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "models": [
+        "gpt-6.2-astra"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://developers.openai.com/api/docs/guides/deployment-checklist",
+      "checkedAt": "2026-12-07",
+      "contextWindow": 1050000,
+      "outputLimit": "128,000",
+      "imageInput": true
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "models": [
+        "deepseek-v4.1-flash-1017"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic"
+      ],
+      "efforts": [
+        "disabled",
+        "low",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "checkedAt": "2026-12-07",
+      "officialHost": "api.deepseek.com",
+      "officialAliases": [
+        "deepseek-flash",
+        "deepseek-v4-flash",
+        "deepseek-v4-flash-vision-exp"
+      ],
+      "hints": [
+        "deepseek-v4.1-flash"
+      ],
+      "specUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "contextLabel": "1M",
+      "outputLimit": "384K",
+      "imageInput": true,
+      "defaultEffort": "high"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "models": [
+        "deepseek-v4-pro-0813"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic"
+      ],
+      "efforts": [
+        "disabled",
+        "low",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "checkedAt": "2026-12-07",
+      "officialHost": "api.deepseek.com",
+      "officialAliases": [
+        "deepseek-v4-pro"
+      ],
+      "hints": [],
+      "specUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "contextLabel": "1M",
+      "outputLimit": "384K",
+      "imageInput": false,
+      "defaultEffort": "high"
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "models": [
+        "kimi-k3.1-pro"
+      ],
+      "protocols": [
+        "openAiChat"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://platform.kimi.ai/docs/guide/use-reasoning-effort",
+      "checkedAt": "2026-12-08",
+      "defaultEffort": "max",
+      "specUrl": "https://platform.kimi.ai/docs/models",
+      "contextLabel": "1M",
+      "imageInput": true
+    },
+    {
+      "id": "claude-opus-5-5",
+      "defaultEffort": "medium",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-opus-5",
+      "defaultEffort": "high",
+      "models": [
+        "claude-opus-5"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-opus-4-8",
+      "defaultEffort": "high",
+      "models": [
+        "claude-opus-4-8"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-opus-4-7",
+      "defaultEffort": "high",
+      "models": [
+        "claude-opus-4-7"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "defaultEffort": "high",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-sonnet-5",
+      "defaultEffort": "high",
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "defaultEffort": "medium",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-opus-4-6",
+      "defaultEffort": "high",
+      "models": [
+        "claude-opus-4-6"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude-sonnet-4-6",
+      "defaultEffort": "high",
+      "models": [
+        "claude-sonnet-4-6"
+      ],
+      "protocols": [
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "glm-5.3",
+      "models": [
+        "glm-5.3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
+      "specUrl": "https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3",
+      "checkedAt": "2026-12-08",
+      "contextLabel": "1M",
+      "outputLimit": "128K",
+      "imageInput": false,
+      "defaultEffort": "max"
+    },
+    {
+      "id": "glm-5.3-flash",
+      "models": [
+        "glm-5.3-flash"
+      ],
+      "protocols": [
+        "openAiChat"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
+      "specUrl": "https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash",
+      "checkedAt": "2026-12-08",
+      "contextLabel": "1M",
+      "outputLimit": "128K",
+      "imageInput": true,
+      "defaultEffort": "max"
+    },
+    {
+      "id": "glm-5.4",
+      "models": [
+        "glm-5.4"
+      ],
+      "protocols": [
+        "openAiChat"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "sourceUrl": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
+      "specUrl": "https://docs.bigmodel.cn/cn/guide/models/glm-5.4",
+      "checkedAt": "2026-12-08",
+      "contextLabel": "1M",
+      "outputLimit": "128K",
+      "imageInput": true,
+      "defaultEffort": "max"
+    },
+    {
+      "id": "qwen4-max",
+      "models": [
+        "qwen4-max"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "xhigh"
+      ],
+      "sourceUrl": "https://help.aliyun.com/en/model-studio/qwen4-max",
+      "checkedAt": "2026-12-08",
+      "contextWindow": 1000000,
+      "outputLimit": "131,072（非思考） / 262,144（思考与输出合计）",
+      "imageInput": true,
+      "defaultEffort": "high"
+    }
+  ]
+}
