@@ -1,8 +1,8 @@
-# HanaBi Orchestrator
+# Lyra
 
-HanaBi 是一个规划中的多 Agent 协作桌面应用，目标是让用户在一个简洁界面里完成讨论、联网研究、方案制定、团队制作和结果验收。
+Lyra 是一个规划中的多 Agent 协作桌面应用，目标是让用户在一个简洁界面里完成讨论、联网研究、方案制定、团队制作和结果验收。
 
-正式应用名称为 **HanaBi Orchestrator**。计划采用 Rust 核心和 TypeScript 界面，当前优先完成 Windows 版本，其他平台在后续实际验证后扩展。
+计划采用 Rust 核心和 TypeScript 界面，当前优先完成 Windows 版本，其他平台在后续实际验证后扩展。
 
 ## 当前状态
 
