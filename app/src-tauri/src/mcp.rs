@@ -28,10 +28,7 @@ pub const BACKGROUND_ARG: &str = "--mcp-background";
 
 #[cfg(windows)]
 fn local_database(config: &tauri::utils::config::Config) -> Option<std::path::PathBuf> {
-    dirs::data_local_dir().map(|root| {
-        root.join(&config.identifier)
-            .join(hanabi_core::DATABASE_NAME)
-    })
+    dirs::data_local_dir().map(|root| hanabi_core::database_path(&root.join(&config.identifier)))
 }
 
 #[cfg(windows)]
@@ -116,5 +113,5 @@ pub fn external_mcp_config(app: tauri::AppHandle) -> Result<Value, AppError> {
     }
     let exe = std::env::current_exe()
         .map_err(|_| AppError::new("mcp_unavailable", "无法定位本机 MCP 程序。"))?;
-    Ok(json!({"mcpServers":{"lyra":{"command":exe,"args":["--mcp"]}}}))
+    Ok(json!({"mcpServers":{"hanaloom":{"command":exe,"args":["--mcp"]}}}))
 }

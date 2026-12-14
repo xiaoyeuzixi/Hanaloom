@@ -1611,7 +1611,7 @@ dependencies = [
 
 [[package]]
 name = "hanabi-core"
-version = "0.1.0-BETA.1"
+version = "0.1.0-BETA.2"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -1630,7 +1630,7 @@ dependencies = [
 
 [[package]]
 name = "hanabi-desktop"
-version = "0.1.0-BETA.1"
+version = "0.1.0-BETA.2"
 dependencies = [
  "base64 0.23.1",
  "dirs",
@@ -1659,7 +1659,7 @@ dependencies = [
 
 [[package]]
 name = "hanabi-integrations"
-version = "0.1.0-BETA.1"
+version = "0.1.0-BETA.2"
 dependencies = [
  "axum",
  "base64 0.23.1",

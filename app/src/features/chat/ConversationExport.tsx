@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { MarkdownBody } from "../../components/MarkdownBody";
 import { Modal } from "../../components/Modal";
 import type { ConversationDocument, DocumentSection } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { errorMessage } from "../../state/useApplication";
 import "./conversation-export.css";
 
@@ -48,7 +50,7 @@ function ExportPreview({
         markdown,
         projectDirectory,
       });
-      if (name) setStatus(`已保存 ${name}`);
+      if (name) setStatus(tr("已保存 {0}", name));
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
@@ -56,10 +58,10 @@ function ExportPreview({
     }
   }
   return (
-    <Modal title="导出会话记录" className="conversation-export" onClose={close}>
+    <Modal title={tr("导出会话记录")} className="conversation-export" onClose={close}>
       {!!document?.parts.length && (
         <fieldset className="export-sections">
-          <legend>包含内容</legend>
+          <legend>{tr("包含内容")}</legend>
           {document.parts.map((part) => (
             <label key={part.kind}>
               <input
@@ -74,23 +76,23 @@ function ExportPreview({
                   setStatus("");
                 }}
               />
-              {part.label}
+              {nativeText(part.label)}
             </label>
           ))}
         </fieldset>
       )}
-      <section className="export-preview" aria-label="Markdown 预览">
+      <section className="export-preview" aria-label={tr("Markdown 预览")}>
         {markdown ? (
           <MarkdownBody text={markdown} />
         ) : (
           <p role="status">
             {document
               ? document.parts.length
-                ? "勾选要导出的内容。"
-                : "此会话暂无可导出的回复、方案、来源或交付记录。"
+                ? tr("勾选要导出的内容。")
+                : tr("此会话暂无可导出的回复、方案、来源或交付记录。")
               : error
                 ? ""
-                : "正在读取会话记录…"}
+                : tr("正在读取会话记录…")}
           </p>
         )}
       </section>
@@ -98,7 +100,7 @@ function ExportPreview({
         {error ? (
           <span role="alert">{error}</span>
         ) : (
-          <span role="status">{status || "预览已隐藏常见凭据和本机路径。"}</span>
+          <span role="status">{status || tr("预览已隐藏常见凭据和本机路径。")}</span>
         )}
         <button
           type="button"
@@ -107,7 +109,7 @@ function ExportPreview({
           onClick={() => void save()}
         >
           <Download size={15} aria-hidden="true" />
-          保存 Markdown
+          {tr("保存 Markdown")}
         </button>
       </footer>
     </Modal>
@@ -121,8 +123,8 @@ export function ConversationExport(target: ExportTarget) {
       <button
         className="icon-button"
         type="button"
-        title="导出会话记录"
-        aria-label="导出会话记录"
+        title={tr("导出会话记录")}
+        aria-label={tr("导出会话记录")}
         onClick={() => setOpen(true)}
       >
         <Download size={18} aria-hidden="true" />

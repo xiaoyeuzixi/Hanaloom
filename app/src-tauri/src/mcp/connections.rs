@@ -146,7 +146,7 @@ pub(super) fn definitions(write: bool) -> [Tool; 2] {
     }
     [
         tool(
-            "lyra_native_models",
+            "hanaloom_native_models",
             if write {
                 "列出 Agent 已配置的模型来源，inspect 分页读取某个来源的可选型号。import 用 nativeId 和 revision 引用原工具配置；source 可选 local（配置文件）或 tool（Codex 工具目录）。无需提交凭据。"
             } else {
@@ -155,9 +155,9 @@ pub(super) fn definitions(write: bool) -> [Tool; 2] {
             json!({"type":"object","oneOf":native}),
         ),
         tool(
-            "lyra_accounts",
+            "hanaloom_accounts",
             if write {
-                "list 查看账号和额度，profiles 查绑定。sync 同步清单，refresh 刷新额度，login 请求打开官方登录供用户操作，activate 切换原工具的关联账号。可编辑标签、启停和增删登录目录引用。手动服务余额见 lyra_model_service。"
+                "list 查看账号和额度，profiles 查绑定。sync 同步清单，refresh 刷新额度，login 请求打开官方登录供用户操作，activate 切换原工具的关联账号。可编辑标签、启停和增删登录目录引用。手动服务余额见 hanaloom_model_service。"
             } else {
                 "分页查看已识别的 Agent 登录账号、额度和本机登录目录绑定的名称。"
             },

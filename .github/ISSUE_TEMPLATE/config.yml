@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: 私密安全报告
-    url: https://github.com/xiaoyeuzixi/Lyra/security/advisories/new
+    url: https://github.com/xiaoyeuzixi/Hanaloom/security/advisories/new
     about: 涉及隐私、凭据和安全问题时请勿公开提交。

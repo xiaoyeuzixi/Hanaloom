@@ -192,7 +192,7 @@ impl Store {
             || !state.sessions.iter().any(|session| {
                 session.id == root && !session.archived && session.project_id == target.project_id
             })
-            || !state.desktop_tools.lyra_tools
+            || !state.desktop_tools.hanaloom_tools
         {
             return Err(unavailable());
         }

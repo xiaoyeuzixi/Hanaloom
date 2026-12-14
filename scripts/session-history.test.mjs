@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import english from "../app/src/en.json" with { type: "json" };
 import {
   activeMembers,
   agentLabel,
@@ -38,6 +40,63 @@ import {
 } from "../app/src/features/team/taskModes.ts";
 import { closeTabs } from "../app/src/features/workspace/documentTabs.ts";
 import { localLinkPath } from "../app/src/features/workspace/localPath.ts";
+import { dateFormat, setLocale, subscribeLocale, systemLocale, tr } from "../app/src/i18n.ts";
+import { nativeText } from "../app/src/nativeText.ts";
+
+test("中英文切换会更新任务名、日期和状态，保留文件名和用户输入", () => {
+  const month = dateFormat({ month: "long", timeZone: "UTC" });
+  const date = new Date("2026-04-02T00:00:00Z");
+  const original = "正在创作失败 · 记录 {0} $&";
+  let changes = 0;
+  const off = subscribeLocale(() => changes++);
+  try {
+    assert.equal(month.format(date), "四月");
+    for (const tag of ["zh", "zh-TW", "zh_Hant", "ZH-cn"]) assert.equal(systemLocale(tag), "zh-CN");
+    for (const tag of ["en-US", "ja", "de-DE"]) assert.equal(systemLocale(tag), "en");
+    setLocale("en");
+    setLocale("en");
+    assert.equal(changes, 1);
+    assert.equal(month.format(date), "April");
+    assert.equal(taskModes.brainstorm.label, "Brainstorm");
+    assert.equal(usageTime(501), "Under 1 second");
+    assert.equal(
+      tr("已保存 {0}", original),
+      english["已保存 {0}"].replace("{0}", () => original),
+    );
+    assert.equal(nativeText(original), original);
+    assert.equal(nativeText("正在执行本地命令"), "Run local command");
+    assert.equal(
+      nativeText("执行本地命令失败；等待 Agent 下一步…"),
+      "Run local command · Failed · Waiting for the agent…",
+    );
+    assert.equal(
+      nativeText("无法读取图片 中秋.png，请重新选择。"),
+      "Couldn’t read image 中秋.png. Choose it again.",
+    );
+    setLocale("zh-CN");
+    assert.equal(taskModes.brainstorm.label, "头脑风暴");
+    assert.equal(nativeText("正在执行本地命令"), "正在执行本地命令");
+    assert.equal(changes, 2);
+  } finally {
+    off();
+    setLocale("zh-CN");
+  }
+});
+
+test("英文文案保留所有占位符，两份使用指南的章节数量相同", () => {
+  const slots = (value) => (value.match(/\{\d+\}/g) ?? []).sort();
+  for (const [source, translated] of Object.entries(english)) {
+    assert.ok(translated.trim(), source);
+    assert.deepEqual(slots(translated), slots(source), source);
+  }
+  const count = (suffix) =>
+    readFileSync(
+      new URL(`../app/src/features/window/usage-guide${suffix}.md`, import.meta.url),
+      "utf8",
+    ).split(/^## /m).length - 1;
+  assert.ok(count("") > 0);
+  assert.equal(count(".en"), count(""));
+});
 
 test("会话耗时区分缺失和零，超过一天时保留总小时数", () => {
   assert.equal(usageTime(null), "未记录");

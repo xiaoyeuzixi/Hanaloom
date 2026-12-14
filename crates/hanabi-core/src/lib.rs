@@ -36,7 +36,7 @@ pub use reasoning::*;
 pub use research::{
     SearchConnection, SearchEvidence, SearchProvider, WebPage, WebSource, search_query,
 };
-pub use storage::{DATABASE_NAME, ReadStore, Store};
+pub use storage::{DATABASE_NAME, ReadStore, Store, database_path};
 pub use update::*;
 pub use usage::*;
 pub use work::*;

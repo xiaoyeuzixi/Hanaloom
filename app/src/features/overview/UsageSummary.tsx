@@ -1,13 +1,15 @@
 import { useId, useState } from "react";
 import type { RunUsagePoint, UsageOverview, UsageTotals } from "../../generated/contracts";
+import { numberFormat, tr } from "../../i18n.ts";
 
-const numbers = new Intl.NumberFormat("zh-CN");
-export const percent = new Intl.NumberFormat("zh-CN", {
+const numbers = numberFormat();
+export const percent = numberFormat({
   style: "percent",
   maximumFractionDigits: 1,
 });
-const compact = new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 });
-export const tokens = (value: number | null) => (value === null ? "未上报" : numbers.format(value));
+const compact = numberFormat({ notation: "compact", maximumFractionDigits: 1 });
+export const tokens = (value: number | null) =>
+  value === null ? tr("未上报") : numbers.format(value);
 export const cacheRate = ({ cached, cacheInput }: UsageTotals) =>
   cached !== null && cacheInput ? cached / cacheInput : null;
 
@@ -39,7 +41,7 @@ function RecentRuns({ runs, runtimeName }: { runs: RunUsagePoint[]; runtimeName:
   if (!current || !strokes.length) {
     return (
       <p className="usage-trace-empty">
-        {current ? "最近运行尚未上报总 Token" : "完成一次运行后可查看用量走势"}
+        {current ? tr("最近运行尚未上报总 Token") : tr("完成一次运行后可查看用量走势")}
       </p>
     );
   }
@@ -50,7 +52,9 @@ function RecentRuns({ runs, runtimeName }: { runs: RunUsagePoint[]; runtimeName:
   return (
     <figure className="usage-trace">
       <figcaption>
-        <span>最近 {runs.length} 次运行</span>
+        <span>
+          {tr("最近")} {runs.length} {tr("次运行")}
+        </span>
         <span className="usage-point-detail">{detail}</span>
       </figcaption>
       <div className="usage-plot">
@@ -104,8 +108,8 @@ function RecentRuns({ runs, runtimeName }: { runs: RunUsagePoint[]; runtimeName:
               min={0}
               max={runs.length - 1}
               value={index}
-              aria-label="查看单次运行用量"
-              aria-valuetext={`最近 ${runs.length} 次中的第 ${index + 1} 次，${detail}`}
+              aria-label={tr("查看单次运行用量")}
+              aria-valuetext={tr("最近 {0} 次中的第 {1} 次，{2}", runs.length, index + 1, detail)}
               onChange={(event) => choose(event.currentTarget.valueAsNumber)}
               onPointerMove={(event) => {
                 if (event.pointerType !== "mouse" || event.buttons) return;
@@ -129,8 +133,8 @@ function RecentRuns({ runs, runtimeName }: { runs: RunUsagePoint[]; runtimeName:
         </span>
       </div>
       <div className="usage-plot-labels" aria-hidden="true">
-        <span>较早</span>
-        <span>最近</span>
+        <span>{tr("较早")}</span>
+        <span>{tr("最近")}</span>
       </div>
     </figure>
   );
@@ -141,7 +145,7 @@ function CacheGauge({ counts }: { counts: UsageTotals }) {
   const arc = "M 12 84 A 74 74 0 0 1 160 84";
   return (
     <section className="usage-cache" aria-labelledby="usage-cache-title">
-      <h2 id="usage-cache-title">输入缓存命中率</h2>
+      <h2 id="usage-cache-title">{tr("输入缓存命中率")}</h2>
       <div className="usage-gauge">
         <svg viewBox="0 0 172 92" aria-hidden="true">
           <path d={arc} className="usage-gauge-track" />
@@ -155,16 +159,16 @@ function CacheGauge({ counts }: { counts: UsageTotals }) {
           )}
         </svg>
         <strong className="usage-rate">
-          {ratio === null ? "暂无数据" : percent.format(ratio)}
+          {ratio === null ? tr("暂无数据") : percent.format(ratio)}
         </strong>
       </div>
       <dl className="usage-cache-facts">
         <div>
-          <dt>命中 Token</dt>
+          <dt>{tr("命中 Token")}</dt>
           <dd>{tokens(counts.cached)}</dd>
         </div>
         <div>
-          <dt>可比输入</dt>
+          <dt>{tr("可比输入")}</dt>
           <dd>{tokens(counts.cacheInput)}</dd>
         </div>
       </dl>
@@ -183,25 +187,25 @@ export function UsageSummary({
   return (
     <>
       <header className="usage-heading">
-        <h1>Token 用量</h1>
+        <h1>{tr("Token 用量")}</h1>
         <span>
-          {tokens(counts.reportedRuns)} / {tokens(counts.runs)} 次运行已上报
+          {tokens(counts.reportedRuns)} / {tokens(counts.runs)} {tr("次运行已上报")}
         </span>
       </header>
       <div className="usage-highlights">
         <div className="usage-hero">
           <div className="usage-hero-head">
             <div>
-              <h2>累计 Token</h2>
+              <h2>{tr("累计 Token")}</h2>
               <strong className="usage-total">{tokens(counts.total)}</strong>
             </div>
             <dl className="usage-io">
               <div>
-                <dt>输入</dt>
+                <dt>{tr("输入")}</dt>
                 <dd>{tokens(counts.input)}</dd>
               </div>
               <div>
-                <dt>输出</dt>
+                <dt>{tr("输出")}</dt>
                 <dd>{tokens(counts.output)}</dd>
               </div>
             </dl>

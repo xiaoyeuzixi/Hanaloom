@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import type { SearchConnection, SearchProvider, Snapshot } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { searchNames } from "../../state/search";
 import { errorMessage } from "../../state/useApplication";
 
@@ -38,7 +39,7 @@ export function WebSearch({
   const { provider, address, key, clearKey } = form;
   const changed = !!draft && draft.connectionId !== connectionId;
   const notice = changed
-    ? "搜索服务已在其他入口更新。载入当前设置后可继续编辑。"
+    ? tr("搜索服务已在其他入口更新。载入当前设置后可继续编辑。")
     : feedback?.connectionId === connectionId
       ? feedback.text
       : "";
@@ -69,10 +70,10 @@ export function WebSearch({
         connectionId: state.search?.id ?? null,
         text:
           action === "verify"
-            ? "已取得真实网页来源。"
+            ? tr("已取得真实网页来源。")
             : action === "save"
-              ? "已保存搜索服务。"
-              : "已移除搜索服务。",
+              ? tr("已保存搜索服务。")
+              : tr("已移除搜索服务。"),
       });
     } catch (e) {
       setFeedback({ connectionId, text: errorMessage(e) });
@@ -87,22 +88,22 @@ export function WebSearch({
           <Search size={16} />
         </span>
         <div>
-          <h3 id="web-search-title">网页搜索</h3>
-          <p>Agent 需要联网时自动使用。</p>
+          <h3 id="web-search-title">{tr("网页搜索")}</h3>
+          <p>{tr("Agent 需要联网时自动使用。")}</p>
         </div>
         <small className="web-search-state">
           {current
             ? connection.verifiedAt
-              ? "已验证"
-              : "待验证"
+              ? tr("已验证")
+              : tr("待验证")
             : !connection && provider === "mwmbl"
-              ? "默认服务"
-              : "未保存"}
+              ? tr("默认服务")
+              : tr("未保存")}
         </small>
       </header>
       <div className="web-search-settings">
         <label className="search-provider-select">
-          <span>搜索服务</span>
+          <span>{tr("搜索服务")}</span>
           <select
             value={provider}
             disabled={busy}
@@ -128,7 +129,7 @@ export function WebSearch({
         {provider !== "mwmbl" && (
           <div className="search-provider-fields">
             <label>
-              服务地址
+              {tr("服务地址")}
               <input
                 type="url"
                 value={address}
@@ -142,7 +143,7 @@ export function WebSearch({
               />
             </label>
             <label>
-              {provider === "deepseek" ? "搜索密钥" : "访问密钥（可选）"}
+              {provider === "deepseek" ? tr("搜索密钥") : tr("访问密钥（可选）")}
               <input
                 value={key}
                 type="password"
@@ -151,8 +152,8 @@ export function WebSearch({
                   connection?.credentialId &&
                   provider === connection.provider &&
                   address === connection.endpoint
-                    ? "已保存密钥"
-                    : "输入搜索服务密钥"
+                    ? tr("已保存密钥")
+                    : tr("输入搜索服务密钥")
                 }
                 onChange={(e) => setDraft({ ...form, key: e.target.value, clearKey: false })}
                 disabled={busy}
@@ -168,7 +169,7 @@ export function WebSearch({
                     checked={clearKey}
                     onChange={(e) => setDraft({ ...form, clearKey: e.target.checked, key: "" })}
                   />
-                  清除已保存密钥
+                  {tr("清除已保存密钥")}
                 </label>
               )}
           </div>
@@ -180,7 +181,7 @@ export function WebSearch({
             disabled={busy || changed || !!current}
             onClick={() => void submit("save")}
           >
-            保存
+            {tr("保存")}
           </button>
           {connection && (
             <button
@@ -189,7 +190,7 @@ export function WebSearch({
               disabled={busy || !current}
               onClick={() => void submit("verify")}
             >
-              验证搜索
+              {tr("验证搜索")}
             </button>
           )}
           {connection && (
@@ -199,7 +200,7 @@ export function WebSearch({
               disabled={busy || !current}
               onClick={() => void submit("remove")}
             >
-              移除服务
+              {tr("移除服务")}
             </button>
           )}
           {changed && (
@@ -212,11 +213,11 @@ export function WebSearch({
                 setFeedback(null);
               }}
             >
-              载入当前设置
+              {tr("载入当前设置")}
             </button>
           )}
         </div>
-        {(busy || notice) && <p role="status">{busy ? "正在处理…" : notice}</p>}
+        {(busy || notice) && <p role="status">{busy ? tr("正在处理…") : notice}</p>}
       </div>
     </section>
   );

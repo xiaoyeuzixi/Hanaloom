@@ -13,15 +13,25 @@ import { useMemo } from "react";
 import brandIcon from "../../icon.png";
 import { sessionGroups } from "../features/library/sessionHistory";
 import type { Snapshot, View } from "../generated/contracts";
-import { LyraWordmark } from "./LyraWordmark";
+import { tr } from "../i18n.ts";
 import { ProjectSessions } from "./ProjectSessions";
 
 export const viewNames: Record<View, string> = {
-  chat: "会话",
-  overview: "运行概览",
-  sessions: "全部会话",
-  tasks: "任务",
-  teams: "团队",
+  get chat() {
+    return tr("会话");
+  },
+  get overview() {
+    return tr("运行概览");
+  },
+  get sessions() {
+    return tr("全部会话");
+  },
+  get tasks() {
+    return tr("任务");
+  },
+  get teams() {
+    return tr("团队");
+  },
 };
 const navigation = [
   { id: "tasks", icon: ClipboardList },
@@ -53,24 +63,30 @@ export function Sidebar({
   onOpenSession: (id: string) => void;
 }) {
   const unavailable = !snapshot || busy;
+  const noProject = tr("未关联项目");
   const groups = useMemo(
     () =>
-      sessionGroups(snapshot?.projects ?? [], snapshot?.sessions ?? [], snapshot?.archivedProjects),
-    [snapshot],
+      sessionGroups(
+        snapshot?.projects ?? [],
+        snapshot?.sessions ?? [],
+        snapshot?.archivedProjects,
+        noProject,
+      ),
+    [snapshot, noProject],
   );
   const focused =
     snapshot?.view === "chat" ? (snapshot.activeSessionId ?? snapshot.chatDraft?.id) : undefined;
   return (
-    <aside id="app-navigation" className="sidebar" aria-label="应用导航">
+    <aside id="app-navigation" className="sidebar" aria-label={tr("应用导航")}>
       <div className="brand">
         <img className="brand-mark" src={brandIcon} alt="" width={34} height={34} />
-        <LyraWordmark />
+        <span className="brand-wordmark">{__APP_NAME__}</span>
         {onCollapse && (
           <button
             type="button"
             className="icon-button narrow-nav-close"
             onClick={onCollapse}
-            aria-label="收起导航"
+            aria-label={tr("收起导航")}
           >
             <PanelLeftClose size={17} aria-hidden="true" />
           </button>
@@ -84,14 +100,14 @@ export function Sidebar({
           onClick={() => onNewChat("")}
         >
           <SquarePen size={15} />
-          新建会话
+          {tr("新建会话")}
         </button>
         <button type="button" data-guide="new-task" disabled={unavailable} onClick={onNewTask}>
           <ListPlus size={16} />
-          新建任务
+          {tr("新建任务")}
         </button>
       </div>
-      <nav className="primary-nav" aria-label="主要功能">
+      <nav className="primary-nav" aria-label={tr("主要功能")}>
         {navigation.map(({ id, icon: Icon }) => (
           <button
             type="button"
@@ -108,12 +124,12 @@ export function Sidebar({
         ))}
       </nav>
       <div className="sidebar-section-heading">
-        <h2>项目会话</h2>
+        <h2>{tr("项目会话")}</h2>
         <button
           type="button"
           className="icon-button small"
-          aria-label="打开项目文件夹"
-          title="打开项目文件夹"
+          aria-label={tr("打开项目文件夹")}
+          title={tr("打开项目文件夹")}
           disabled={unavailable}
           onClick={onAddProject}
         >
@@ -148,7 +164,7 @@ export function Sidebar({
           onClick={() => onNavigate("overview")}
         >
           <ChartNoAxesColumn className="overview-nav-icon" size={17} strokeWidth={1.75} />
-          运行概览
+          {tr("运行概览")}
         </button>
         <button
           type="button"
@@ -157,7 +173,7 @@ export function Sidebar({
           onClick={onSettings}
         >
           <Settings size={17} />
-          设置
+          {tr("设置")}
           {updateHint && <span className="update-badge">{updateHint}</span>}
         </button>
       </div>

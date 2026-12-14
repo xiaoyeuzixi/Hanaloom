@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { modelGroups } from "../team/modelChoices";
 
@@ -17,11 +18,15 @@ export function ToolNativeModels({ runtimeId }: { runtimeId: string }) {
   }));
   return (
     <details>
-      <summary>工具已有模型 · {count}</summary>
-      <p className="field-hint">沿用这个工具的配置，仅供它自己使用。连接变更请在原工具中完成。</p>
+      <summary>
+        {tr("工具已有模型 ·")} {count}
+      </summary>
+      <p className="field-hint">
+        {tr("沿用这个工具的配置，仅供它自己使用。连接变更请在原工具中完成。")}
+      </p>
       <input
-        aria-label="搜索工具已有模型"
-        placeholder="搜索模型"
+        aria-label={tr("搜索工具已有模型")}
+        placeholder={tr("搜索模型")}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -44,14 +49,14 @@ export function ToolNativeModels({ runtimeId }: { runtimeId: string }) {
               </ul>
               {group.models.length > limit && (
                 <button className="text-button" type="button" onClick={() => setLimit(limit + 40)}>
-                  显示更多
+                  {tr("显示更多")}
                 </button>
               )}
             </section>
           ))}
       </div>
       {!matches.some((g) => g.models.length) && (
-        <p className="field-hint">没有匹配的型号；会话仍可使用工具当前模型。</p>
+        <p className="field-hint">{tr("没有匹配的型号；会话仍可使用工具当前模型。")}</p>
       )}
     </details>
   );

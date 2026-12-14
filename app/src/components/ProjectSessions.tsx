@@ -1,6 +1,7 @@
 import { ChevronRight, Folder, MessagesSquare, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ConversationLink } from "../features/library/sessionHistory";
+import { tr } from "../i18n.ts";
 import { RecordRow } from "./RecordMenu";
 
 export function ProjectSessions({
@@ -65,8 +66,8 @@ export function ProjectSessions({
             type="button"
             className="icon-button group-add"
             disabled={busy}
-            aria-label={`在「${group.name}」新建会话`}
-            title="新建会话"
+            aria-label={tr("在「{0}」新建会话", group.name)}
+            title={tr("新建会话")}
             onClick={() => onCreate(group.id)}
           >
             <Plus size={14} />
@@ -82,7 +83,7 @@ export function ProjectSessions({
             disabled={busy}
             onClick={onResumeDraft}
           >
-            新会话
+            {tr("新会话")}
           </button>
         )}
         {expanded &&
@@ -112,7 +113,7 @@ export function ProjectSessions({
             disabled={busy}
             onClick={() => onCreate(group.id)}
           >
-            开始第一条会话
+            {tr("开始第一条会话")}
           </button>
         )}
       </div>

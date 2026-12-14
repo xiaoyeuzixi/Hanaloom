@@ -1,13 +1,15 @@
 # Windows 安装和源码更新
 
-从 [Lyra 发布页](https://github.com/xiaoyeuzixi/Lyra/releases)下载 Windows x64 安装包 `Lyra_0.1.0-BETA.1_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
+从 [Hanaloom 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.2_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
+
+从 BETA.1 升级时，请先退出旧版，手动安装本版并保留应用数据。重新从「设置 → MCP」复制连接配置，将外部客户端的服务名改为 `hanaloom`，并刷新工具列表。
 
 ## 核对下载
 
 将安装程序和同一版本的 `SHA256SUMS.txt` 下载到同一目录，在该目录打开 PowerShell。
 
 ```powershell
-$file = 'Lyra_0.1.0-BETA.1_x64-setup.exe'
+$file = 'Hanaloom_0.1.0-BETA.2_x64-setup.exe'
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw '校验失败，请停止安装并重新从 GitHub 发布页下载。'
@@ -24,7 +26,7 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
 
 ### 遇到问题
 
-- **没有显示主窗口**。检查系统托盘和 WebView2 运行时。安装或升级前先正常退出已打开的 Lyra。
+- **没有显示主窗口**。检查系统托盘和 WebView2 运行时。安装或升级前先正常退出已打开的 Hanaloom。
 - **更新通道尚未开放**。自行编译的版本默认不包含发布公钥。安装官方包后即可使用应用内更新。
 - **检查或下载失败**。确认 GitHub Releases、GitHub API 和发布文件下载站点可访问，稍后重试。也可以手动下载同一发布页的安装包与校验文件。
 - **安装被拦截**。保存正在编辑的内容、完成或停止正在运行的任务，再回到主窗口确认。不要强行删除正在使用的安装目录。

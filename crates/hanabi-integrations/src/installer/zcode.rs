@@ -134,7 +134,7 @@ pub(super) fn install(
             return Ok(previous);
         }
     }
-    progress("installing", "正在准备供 Lyra 使用的 ZCode CLI…");
+    progress("installing", "正在准备供 Hanaloom 使用的 ZCode CLI…");
     let root = data.join("tools/zCode");
     fs::create_dir_all(&root).map_err(io_error)?;
     let stage = tempfile::Builder::new()

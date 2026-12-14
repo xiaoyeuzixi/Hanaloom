@@ -1,10 +1,10 @@
-Lyra · Windows x64 · Third-party notices
+Hanaloom · Windows x64 · Third-party notices
 
 This file indexes the Windows normal Cargo dependency graph and production
 npm packages, including transitive dependencies. The list is conservative.
 Some entries may be removed by the linker or the JavaScript bundler.
 For each package, [Lnnn] refers to the license or notice reproduced below.
-Repeated texts are included once. The MIT license of Lyra does not replace
+Repeated texts are included once. The MIT license of Hanaloom does not replace
 the terms of the listed software. For unchanged MPL-2.0 components, the
 corresponding source archives are available at the URLs in the index.
 See the adjacent folders for model data, agent icons, skills and desktop

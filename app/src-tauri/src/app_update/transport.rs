@@ -14,9 +14,10 @@ use tempfile::TempPath;
 use uuid::Uuid;
 use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
 
-pub(super) const RELEASES: &str = "https://github.com/xiaoyeuzixi/Lyra/releases";
-const RELEASE_INDEX: &str = "https://api.github.com/repos/xiaoyeuzixi/Lyra/releases?per_page=20";
-const ASSET_PATH: &str = "/xiaoyeuzixi/Lyra/releases/download/";
+pub(super) const RELEASES: &str = "https://github.com/xiaoyeuzixi/Hanaloom/releases";
+const RELEASE_INDEX: &str =
+    "https://api.github.com/repos/xiaoyeuzixi/Hanaloom/releases?per_page=20";
+const ASSET_PATH: &str = "/xiaoyeuzixi/Hanaloom/releases/download/";
 const PACKAGE_LIMIT: u32 = 256 * 1024 * 1024;
 const MANIFEST_LIMIT: u32 = 256 * 1024;
 const CDN: [&str; 2] = [
@@ -72,7 +73,7 @@ impl Channel {
             Url::parse(RELEASE_INDEX).ok()?
         };
         let mut client = Client::builder()
-            .user_agent("Lyra")
+            .user_agent("Hanaloom")
             .connect_timeout(Duration::from_secs(8))
             .redirect(reqwest::redirect::Policy::custom(move |redirect| {
                 let url = redirect.url();
@@ -270,7 +271,7 @@ impl Channel {
 }
 
 fn installer_name(version: &str, arch: &str) -> String {
-    format!("Lyra_{version}_{arch}-setup.exe")
+    format!("Hanaloom_{version}_{arch}-setup.exe")
 }
 
 fn latest_version(bytes: &[u8], arch: &str) -> Result<Version, AppError> {
@@ -437,7 +438,7 @@ mod tests {
         let mut partial = release("v5.0.0");
         partial["assets"][1]["state"] = json!("starter");
         let mut other_platform = release("v6.0.0");
-        other_platform["assets"][1]["name"] = json!("Lyra_6.0.0_arm64-setup.exe");
+        other_platform["assets"][1]["name"] = json!("Hanaloom_6.0.0_arm64-setup.exe");
         let list = json!([
             draft,
             incomplete,

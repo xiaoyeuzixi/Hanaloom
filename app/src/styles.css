@@ -218,6 +218,21 @@ p {
 .brand-mark {
   flex: none;
 }
+.brand-wordmark {
+  font:
+    700 22px / 34px "Segoe Script",
+    cursive;
+  letter-spacing: -1px;
+  padding-right: 5px;
+  color: transparent;
+  background: linear-gradient(112deg, #d23269, #ec6243);
+  background-clip: text;
+}
+@media (forced-colors: active) {
+  .brand-wordmark {
+    color: CanvasText;
+  }
+}
 :root[data-theme="dark"] .brand :is(.brand-mark, .brand-wordmark) {
   filter: brightness(1.2);
 }
@@ -731,12 +746,16 @@ p {
 }
 
 .settings-dialog[open] {
+  --settings-nav: 164px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: 164px minmax(0, 1fr);
+  grid-template-columns: var(--settings-nav) minmax(0, 1fr);
   width: min(884px, calc(100vw - 48px));
   height: min(628px, calc(100dvh - 56px));
   overflow: clip;
+}
+html:lang(en) .settings-dialog {
+  --settings-nav: 198px;
 }
 .settings-tabs {
   display: flex;
@@ -778,7 +797,7 @@ p {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .settings-dialog > .modal-header {
+  .settings-dialog[open] > .modal-header {
     background: var(--page);
   }
   .settings-tabs {
@@ -942,9 +961,9 @@ p {
   grid-column: 1 / -1;
   background: linear-gradient(
     to right,
-    var(--side) 163px,
-    var(--line) 163px 164px,
-    var(--page) 164px
+    var(--side) calc(var(--settings-nav) - 1px),
+    var(--line) calc(var(--settings-nav) - 1px) var(--settings-nav),
+    var(--page) var(--settings-nav)
   );
   padding-block: 15px 11px;
 }
@@ -1194,8 +1213,7 @@ summary::marker {
   min-height: 38px;
   min-width: min(108px, 33vw);
 }
-.exit-remember,
-.window-close-setting {
+.exit-remember {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1281,9 +1299,25 @@ summary::marker {
   padding: 0;
   accent-color: var(--accent);
 }
-.window-close-setting {
-  justify-content: space-between;
+.appearance-choice {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  font-size: 13px;
   color: var(--text);
+}
+.appearance-choice > span {
+  white-space: nowrap;
+}
+.appearance-choice select {
+  justify-self: end;
+  min-width: 0;
+  width: min(100%, 236px);
+  padding-block: 8px;
+}
+.theme-choices + .appearance-choice {
+  margin-top: 20px;
 }
 .settings-section + .settings-section {
   border-top: 1px solid var(--line);
@@ -1321,8 +1355,13 @@ summary::marker {
   margin-bottom: 12px;
 }
 .theme-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 16px;
 }
 .theme-choices button {
@@ -1334,6 +1373,7 @@ summary::marker {
   border-radius: 10px;
   padding: 12px 20px;
   min-width: 100px;
+  white-space: nowrap;
   font-size: 13px;
 }
 .theme-choices button[aria-pressed="true"] {

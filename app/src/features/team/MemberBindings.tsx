@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import type { ExtensionEntry, Member } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { skillVersionLabel } from "../../state/skillVersions";
 import { MemberSection } from "./MemberSection";
@@ -11,7 +12,7 @@ export function MemberBindings({
   member: Member;
   onChange: (m: Member) => void;
 }) {
-  const { extensions, lyraTools } = useIntegrations();
+  const { extensions, hanaloomTools } = useIntegrations();
   const services = extensions.filter((e) => e.kind === "mcp" && e.enabled);
   const enabled = services.filter((e) => !member.mcpIds || member.mcpIds.includes(e.id));
   const selected = (member.bindings ?? []).filter((b) => b.kind === "skill");
@@ -38,11 +39,15 @@ export function MemberBindings({
   }
   return (
     <>
-      {!lyraTools && (
-        <p className="field-hint">Lyra 扩展工具已关闭。下方选择会保留，新运行只使用原生工具。</p>
+      {!hanaloomTools && (
+        <p className="field-hint">
+          {tr("Hanaloom 扩展工具已关闭。下方选择会保留，新运行只使用原生工具。")}
+        </p>
       )}
-      <MemberSection label="MCP 服务" count={enabled.length}>
-        {services.length === 0 && <p className="field-hint">可在设置中安装并启用 MCP 服务。</p>}
+      <MemberSection label={tr("MCP 服务")} count={enabled.length}>
+        {services.length === 0 && (
+          <p className="field-hint">{tr("可在设置中安装并启用 MCP 服务。")}</p>
+        )}
         {services.length > 0 && (
           <>
             <div className="member-skill-list">
@@ -67,7 +72,9 @@ export function MemberBindings({
                       {checked && <Check size={12} />}
                     </span>
                     <span className="skill-name">{service.name}</span>
-                    <small>{service.tools.length} 个工具</small>
+                    <small>
+                      {service.tools.length} {tr("个工具")}
+                    </small>
                   </label>
                 );
               })}
@@ -83,21 +90,23 @@ export function MemberBindings({
                   onChange(next);
                 }}
               >
-                跟随全局
+                {tr("跟随全局")}
               </button>
               <button
                 className="text-button"
                 type="button"
                 onClick={() => onChange({ ...member, mcpIds: [] })}
               >
-                全部关闭
+                {tr("全部关闭")}
               </button>
             </div>
           </>
         )}
       </MemberSection>
-      <MemberSection label="技能" count={selected.length}>
-        {skills.length === 0 && <p className="field-hint">可在「设置 → 技能」中添加技能。</p>}
+      <MemberSection label={tr("技能")} count={selected.length}>
+        {skills.length === 0 && (
+          <p className="field-hint">{tr("可在「设置 → 技能」中添加技能。")}</p>
+        )}
         {skills.length > 0 && (
           <div className="member-skill-list">
             {skills.map((skill) => {
@@ -111,8 +120,8 @@ export function MemberBindings({
                   : "";
               const details = [
                 version,
-                skill.fileCount && `${skill.fileCount} 个配套文件`,
-                !skill.enabled && "已停用",
+                skill.fileCount && tr("{0} 个配套文件", skill.fileCount),
+                !skill.enabled && tr("已停用"),
               ]
                 .filter(Boolean)
                 .join(" · ");
@@ -143,7 +152,7 @@ export function MemberBindings({
               key={b.id}
               onClick={() => choose(b.id, false)}
             >
-              移除已失效的技能选择
+              {tr("移除已失效的技能选择")}
             </button>
           ))}
       </MemberSection>

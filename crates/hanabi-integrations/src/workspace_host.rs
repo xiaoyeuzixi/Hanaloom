@@ -31,7 +31,7 @@ use windows_sys::Win32::{
 mod view;
 pub(crate) use view::Workspace;
 
-const ENTRY: &str = "--lyra-workspace";
+const ENTRY: &str = "--hanaloom-workspace";
 
 fn failed() -> AppError {
     AppError::new(
@@ -40,7 +40,7 @@ fn failed() -> AppError {
     )
 }
 
-/// 仅初始化 Lyra 刚刚创建的空缓存。绝不对原项目、用户目录或系统目录修改完整性标签。
+/// 仅初始化 Hanaloom 刚刚创建的空缓存。绝不对原项目、用户目录或系统目录修改完整性标签。
 pub(crate) fn initialize_cache(profile: &Path) -> Result<(), AppError> {
     use windows_sys::Win32::{
         Foundation::LocalFree,
@@ -101,7 +101,7 @@ pub(crate) fn wrap(inner: &Command) -> Result<Command, AppError> {
 pub fn run_if_requested() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new(ENTRY)) {
         std::process::exit(run().unwrap_or_else(|()| {
-            eprintln!("lyra_workspace_start_failed");
+            eprintln!("hanaloom_workspace_start_failed");
             125
         }));
     }

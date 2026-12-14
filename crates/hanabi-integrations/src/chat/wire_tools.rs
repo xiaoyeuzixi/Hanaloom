@@ -270,25 +270,25 @@ mod tests {
     fn native_names_round_trip_and_wire_aliases_remain_distinct() {
         let prefix = "a".repeat(70);
         let request = json!({"tools":[{"type":"function","name":"exec_command"},
-            {"type":"namespace","name":"mcp__lyra","tools":[{"type":"function","name":"agent_start"}]},
+            {"type":"namespace","name":"mcp__hanaloom","tools":[{"type":"function","name":"agent_start"}]},
             {"type":"function","name":format!("{prefix}1")},{"type":"function","name":format!("{prefix}2")}]});
         let tools = Tools::parse(&request).unwrap();
         let defs = tools.definitions();
         assert_eq!(defs[0]["function"]["name"], "exec_command");
-        assert_eq!(defs[1]["function"]["name"], "mcp__lyra__agent_start");
+        assert_eq!(defs[1]["function"]["name"], "mcp__hanaloom__agent_start");
         assert_ne!(defs[2]["function"]["name"], defs[3]["function"]["name"]);
         assert!(
             defs.iter()
                 .all(|d| d["function"]["name"].as_str().unwrap().len() <= 64)
         );
         for name in [
-            "mcp__lyra__agent_start",
-            "mcp__lyra.agent_start",
+            "mcp__hanaloom__agent_start",
+            "mcp__hanaloom.agent_start",
             "agent_start",
         ] {
             let mut call = json!({"output":[{"type":"function_call","name":name,"arguments":"{}","call_id":"x"}]});
             tools.restore(&mut call).unwrap();
-            assert_eq!(call["output"][0]["namespace"], "mcp__lyra");
+            assert_eq!(call["output"][0]["namespace"], "mcp__hanaloom");
             assert_eq!(call["output"][0]["name"], "agent_start");
         }
     }

@@ -3,30 +3,43 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import type { AgentUsage, UsageOverview } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { chatChanges, watchChanges } from "../../state/coalesceReads";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage, native } from "../../state/useApplication";
 import { cacheRate, percent, tokens, UsageSummary } from "./UsageSummary";
 import "./overview.css";
 
-const measures = { total: "总量", input: "输入", output: "输出" } as const;
+const measures = {
+  get total() {
+    return tr("总量");
+  },
+  get input() {
+    return tr("输入");
+  },
+  get output() {
+    return tr("输出");
+  },
+} as const;
 type Measure = keyof typeof measures;
 
 function ModelDetails({ agent }: { agent: AgentUsage }) {
   return (
     <div className="usage-models">
       <p>
-        {agent.counts.runs} 次运行 · {agent.counts.reportedRuns} 次上报用量 ·{" "}
-        {agent.counts.cacheRuns} 次上报缓存
+        {agent.counts.runs} {tr("次运行 ·")} {agent.counts.reportedRuns} {tr("次上报用量 ·")}{" "}
+        {agent.counts.cacheRuns} {tr("次上报缓存")}
       </p>
       <table>
         <thead>
           <tr>
-            {["模型 / 服务", "总 Token", "输入", "输出", "缓存命中率"].map((label) => (
-              <th key={label} scope="col">
-                {label}
-              </th>
-            ))}
+            {[tr("模型 / 服务"), tr("总 Token"), tr("输入"), tr("输出"), tr("缓存命中率")].map(
+              (label) => (
+                <th key={label} scope="col">
+                  {label}
+                </th>
+              ),
+            )}
           </tr>
         </thead>
         <tbody>
@@ -35,15 +48,15 @@ function ModelDetails({ agent }: { agent: AgentUsage }) {
             return (
               <tr key={JSON.stringify([model.providerId, model.modelId])}>
                 <th scope="row">
-                  {model.modelId ?? "历史模型未知"}
+                  {model.modelId ?? tr("历史模型未知")}
                   <small title={model.providerId ?? undefined}>
-                    {model.providerName ?? model.providerId ?? "历史服务未知"}
+                    {model.providerName ?? model.providerId ?? tr("历史服务未知")}
                   </small>
                 </th>
                 <td>{tokens(model.counts.total)}</td>
                 <td>{tokens(model.counts.input)}</td>
                 <td>{tokens(model.counts.output)}</td>
-                <td>{rate === null ? "暂无数据" : percent.format(rate)}</td>
+                <td>{rate === null ? tr("暂无数据") : percent.format(rate)}</td>
               </tr>
             );
           })}
@@ -77,7 +90,7 @@ export function RunOverview() {
   if (!data)
     return (
       <p className="overview-state" role={error ? "alert" : "status"}>
-        {error || (native ? "正在读取本机运行记录…" : "在桌面应用中查看本机运行记录。")}
+        {error || (native ? tr("正在读取本机运行记录…") : tr("在桌面应用中查看本机运行记录。"))}
       </p>
     );
   const ranked = [...data.agents].sort(
@@ -85,7 +98,7 @@ export function RunOverview() {
   );
   const sum = data.counts[measure];
   return (
-    <section className="usage-overview" aria-label="运行概览">
+    <section className="usage-overview" aria-label={tr("运行概览")}>
       {error && (
         <p className="inline-message" role="alert">
           {error}
@@ -95,8 +108,8 @@ export function RunOverview() {
       {ranked.length > 0 ? (
         <section className="usage-ranking" aria-labelledby="usage-ranking-title">
           <header>
-            <h2 id="usage-ranking-title">Agent 用量</h2>
-            <fieldset className="usage-switch" aria-label="Agent 用量指标">
+            <h2 id="usage-ranking-title">{tr("Agent 用量")}</h2>
+            <fieldset className="usage-switch" aria-label={tr("Agent 用量指标")}>
               {(Object.keys(measures) as Measure[]).map((key) => (
                 <button
                   key={key}
@@ -110,8 +123,8 @@ export function RunOverview() {
             </fieldset>
           </header>
           <div className="usage-columns" aria-hidden="true">
-            <span>Agent 工具</span>
-            <span>占已上报用量</span>
+            <span>{tr("Agent 工具")}</span>
+            <span>{tr("占已上报用量")}</span>
             <span>Token</span>
           </div>
           {ranked.map((agent) => {
@@ -141,7 +154,7 @@ export function RunOverview() {
           })}
         </section>
       ) : (
-        <p className="usage-empty">完成一次会话后，这里会显示各个 Agent 的用量。</p>
+        <p className="usage-empty">{tr("完成一次会话后，这里会显示各个 Agent 的用量。")}</p>
       )}
     </section>
   );

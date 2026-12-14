@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
+import { tr } from "../../i18n.ts";
 
 export type MessageLocation = { sequence: number | null; before: number | null };
 
@@ -135,8 +136,8 @@ export function ChatHistory({
         <button
           type="button"
           className="chat-jump"
-          aria-label="回到最新消息"
-          title="回到最新消息"
+          aria-label={tr("回到最新消息")}
+          title={tr("回到最新消息")}
           aria-controls={id}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {

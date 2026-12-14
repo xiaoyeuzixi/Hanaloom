@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { ArrowLeft, ArrowRight, CornerDownLeft, Globe, Plus, RotateCw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BrowserBounds, BrowserCommand, BrowserPage } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { WorkspaceTabs } from "./WorkspaceTabs";
 
@@ -140,10 +141,10 @@ export function BrowserPane({ session, controllable }: { session: string; contro
     <div className="workspace-browser">
       {page && (
         <WorkspaceTabs
-          label="网页标签"
+          label={tr("网页标签")}
           selected={page.targetId}
           items={page.tabs.map((t) => {
-            const label = t.url === "about:blank" || !t.url ? "新标签页" : t.title || t.url;
+            const label = t.url === "about:blank" || !t.url ? tr("新标签页") : t.title || t.url;
             return { id: t.id, label, title: t.url || label, icon: <Globe size={13} /> };
           })}
           select={(id) => void act({ kind: "selectTab", id })}
@@ -152,8 +153,8 @@ export function BrowserPane({ session, controllable }: { session: string; contro
             <button
               type="button"
               className="icon-button small"
-              aria-label="新建网页标签"
-              title="新建网页标签"
+              aria-label={tr("新建网页标签")}
+              title={tr("新建网页标签")}
               disabled={busy}
               onClick={async () => {
                 await act({ kind: "newTab" });
@@ -182,8 +183,8 @@ export function BrowserPane({ session, controllable }: { session: string; contro
         <Globe size={14} />
         <input
           ref={input}
-          aria-label="网页地址"
-          placeholder="输入网页地址"
+          aria-label={tr("网页地址")}
+          placeholder={tr("输入网页地址")}
           value={address}
           onChange={(e) => setAddress(e.target.value)}
         />
@@ -191,8 +192,8 @@ export function BrowserPane({ session, controllable }: { session: string; contro
           className="icon-button small"
           type="submit"
           disabled={!address.trim() || busy}
-          aria-label="打开网页"
-          title="打开网页"
+          aria-label={tr("打开网页")}
+          title={tr("打开网页")}
         >
           <CornerDownLeft size={14} />
         </button>
@@ -203,7 +204,7 @@ export function BrowserPane({ session, controllable }: { session: string; contro
             className="icon-button small"
             type="button"
             disabled={!page.canBack || busy}
-            aria-label="后退"
+            aria-label={tr("后退")}
             onClick={() => void act({ kind: "back" })}
           >
             <ArrowLeft size={14} />
@@ -212,7 +213,7 @@ export function BrowserPane({ session, controllable }: { session: string; contro
             className="icon-button small"
             type="button"
             disabled={!page.canForward || busy}
-            aria-label="前进"
+            aria-label={tr("前进")}
             onClick={() => void act({ kind: "forward" })}
           >
             <ArrowRight size={14} />
@@ -221,7 +222,7 @@ export function BrowserPane({ session, controllable }: { session: string; contro
             className="icon-button small"
             type="button"
             disabled={busy}
-            aria-label="刷新网页"
+            aria-label={tr("刷新网页")}
             onClick={() => void act({ kind: "reload" })}
           >
             <RotateCw size={13} />
@@ -235,7 +236,7 @@ export function BrowserPane({ session, controllable }: { session: string; contro
               title={page.member ?? undefined}
               onClick={() => void act({ kind: page.agentEnabled ? "takeControl" : "giveControl" })}
             >
-              {page.agentEnabled ? "我来接管" : "交给 Agent"}
+              {page.agentEnabled ? tr("我来接管") : tr("交给 Agent")}
             </button>
           )}
         </div>
@@ -249,7 +250,7 @@ export function BrowserPane({ session, controllable }: { session: string; contro
         {!page && (
           <div className="workspace-empty">
             <Globe size={25} />
-            <p>{busy ? "正在打开网页…" : "输入网址，或在聊天中说「打开」并附上网址"}</p>
+            <p>{busy ? tr("正在打开网页…") : tr("输入网址，或在聊天中说「打开」并附上网址")}</p>
           </div>
         )}
       </div>

@@ -1,4 +1,4 @@
-use hanabi_core::{AppError, Command, Mutation, Snapshot, Store, Theme};
+use hanabi_core::{AppError, Command, Mutation, Snapshot, Store};
 use std::sync::{Arc, Mutex};
 use tauri::{Emitter, Manager, State};
 
@@ -7,26 +7,15 @@ pub struct ApplicationState(
     pub Result<Arc<hanabi_core::ReadStore>, AppError>,
 );
 
-pub(crate) fn apply_window_theme(app: &tauri::AppHandle, theme: Theme) {
-    let native_theme = match theme {
-        Theme::Light => tauri::Theme::Light,
-        Theme::Dark => tauri::Theme::Dark,
-    };
-    for label in ["main", crate::guide::LABEL] {
-        if let Some(window) = app.get_webview_window(label) {
-            // 标题栏由操作系统绘制，需跟随已保存的应用外观重新着色。
-            let _ = window.set_theme(Some(native_theme));
-        }
-    }
-    let _ = app.emit_to(crate::guide::LABEL, "guide-theme", theme);
-}
-
 pub(crate) fn apply_mutation(
     app: &tauri::AppHandle,
     store: &mut Store,
     mutation: Mutation,
 ) -> Result<(Snapshot, Vec<hanabi_core::DeletionEntry>), AppError> {
-    let changes_theme = matches!(mutation.command, Command::SetTheme { .. });
+    let changes_appearance = matches!(
+        mutation.command,
+        Command::SetTheme { .. } | Command::SetLanguage { .. }
+    );
     #[cfg(windows)]
     let changes_desktop = matches!(mutation.command, Command::SetDesktopTools { .. });
     #[cfg(windows)]
@@ -50,8 +39,8 @@ pub(crate) fn apply_mutation(
             .prune_archived(store);
     }
     // 在释放状态锁前将外观变更排入窗口事件循环，避免不同入口倒序着色。
-    if changes_theme {
-        apply_window_theme(app, committed.theme);
+    if changes_appearance {
+        crate::appearance::apply(app, committed.theme, committed.language);
     }
     Ok((committed, removed))
 }

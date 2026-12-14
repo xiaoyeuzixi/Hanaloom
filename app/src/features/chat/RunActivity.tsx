@@ -2,12 +2,14 @@ import { invoke } from "@tauri-apps/api/core";
 import { Check, ChevronRight, CircleAlert, Copy, ListChecks, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ActivityRow } from "../../generated/contracts";
+import { dateFormat, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { chatChanges, watchChanges } from "../../state/coalesceReads";
 import { errorMessage, native } from "../../state/useApplication";
 import { failedToolStep } from "./toolReceipt";
 import "./activity.css";
 
-const time = new Intl.DateTimeFormat("zh-CN", {
+const time = dateFormat({
   hour12: false,
   hour: "2-digit",
   minute: "2-digit",
@@ -58,7 +60,10 @@ function Step({
   const pending = step.phase === "started";
   const hasDetail = !!(step.input || step.output);
   const label = step.label.split("；等待 Agent")[0] ?? step.label;
-  const title = pending && !active ? `${label.replace(/^正在/u, "")} · 未收到回执` : label;
+  const title =
+    pending && !active
+      ? tr("{0} · 未收到回执", nativeText(label.replace(/^正在/u, "")))
+      : nativeText(label);
   const Icon = failed(row)
     ? CircleAlert
     : pending
@@ -90,18 +95,18 @@ function Step({
           <button
             className="activity-copy"
             type="button"
-            aria-label="复制本步内容"
+            aria-label={tr("复制本步内容")}
             onClick={() =>
               void navigator.clipboard
                 .writeText([step.input, step.output].filter(Boolean).join("\n\n"))
                 .then(
-                  () => setCopied("已复制"),
-                  () => setCopied("复制失败"),
+                  () => setCopied(tr("已复制")),
+                  () => setCopied(tr("复制失败")),
                 )
             }
           >
             <Copy size={12} />
-            {copied || "复制"}
+            {copied || tr("复制")}
           </button>
           {step.input && <pre>{step.input}</pre>}
           {step.output && <pre>{step.output}</pre>}
@@ -179,8 +184,12 @@ export function RunActivity({
         }}
       >
         <ChevronRight size={14} className="step-chevron" />
-        <span>{active ? current : "执行记录"}</span>
-        {rows.length > 0 && <small>{rows.length} 条</small>}
+        <span>{active ? nativeText(current) : tr("执行记录")}</span>
+        {rows.length > 0 && (
+          <small>
+            {rows.length} {tr("条")}
+          </small>
+        )}
       </button>
       {expanded && failures.length > 0 && (
         <button
@@ -188,13 +197,13 @@ export function RunActivity({
           className="activity-filter"
           aria-pressed={onlyFailures}
           onClick={() => setOnlyFailures(!onlyFailures)}
-          title="工具出错后 Agent 可以自行修正。任务结果以最终状态为准。"
+          title={tr("工具出错后 Agent 可以自行修正。任务结果以最终状态为准。")}
         >
-          {onlyFailures ? "查看全部记录" : `只看未成功的调用 · ${failures.length}`}
+          {onlyFailures ? tr("查看全部记录") : tr("只看未成功的调用 · {0}", failures.length)}
         </button>
       )}
       {error && <p role="alert">{error}</p>}
-      {expanded && !rows.length && !active && !error && <p>这一轮没有工具记录。</p>}
+      {expanded && !rows.length && !active && !error && <p>{tr("这一轮没有工具记录。")}</p>}
       {!!visible.length && (
         <ol className="activity-list">
           {visible.map((row) => (

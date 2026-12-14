@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { tr } from "../../i18n.ts";
 import "./usage-guide.css";
 
 const preference = "hanabi.usage-tour.seen";
@@ -219,7 +220,7 @@ export function UsageTour({
           />
         )}
         <small className="usage-tour-step">
-          界面引导 · {step + 1} / {steps.length}
+          {tr("界面引导 ·")} {step + 1} / {steps.length}
           <span className="usage-tour-progress" aria-hidden="true">
             {steps.map(([id], index) => (
               <span key={id} data-active={index === step} />
@@ -227,21 +228,21 @@ export function UsageTour({
           </span>
         </small>
         <h2 id={titleId} ref={heading} tabIndex={-1}>
-          {title}
+          {tr(title)}
         </h2>
-        <p id={descriptionId}>{text}</p>
+        <p id={descriptionId}>{tr(text)}</p>
         <div className="usage-tour-actions">
           <button type="button" className="text-button" onClick={onGuide}>
-            使用指南
+            {tr("使用指南")}
           </button>
           {!last && (
             <button type="button" className="text-button" onClick={onClose}>
-              跳过
+              {tr("跳过")}
             </button>
           )}
           {step > 0 && (
             <button type="button" className="secondary" onClick={() => setStep(step - 1)}>
-              上一步
+              {tr("上一步")}
             </button>
           )}
           <button
@@ -249,7 +250,7 @@ export function UsageTour({
             className="primary"
             onClick={() => (last ? onClose() : setStep(step + 1))}
           >
-            {last ? "完成" : "下一步"}
+            {last ? tr("完成") : tr("下一步")}
           </button>
         </div>
       </section>

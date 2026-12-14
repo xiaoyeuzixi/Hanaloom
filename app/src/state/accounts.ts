@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AccountRow, NativeProfile } from "../generated/contracts";
+import { tr } from "../i18n.ts";
 import { errorMessage, native } from "./useApplication";
 
 export function useAccounts(configKey: string, onError: (text: string) => void) {
@@ -41,7 +42,7 @@ export function loginProfiles(rows: AccountRow[]): NativeProfile[] {
         models: row.quota.models,
         protocol: "openAiResponses" as const,
         importable: false,
-        note: "使用此账号的工具登录。",
+        note: tr("使用此账号的工具登录。"),
       },
     ];
   });

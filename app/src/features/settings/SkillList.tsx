@@ -1,4 +1,5 @@
 import { type ReactNode, useId, useState } from "react";
+import { tr } from "../../i18n.ts";
 
 type NamedSkill = { id: string; name: string };
 
@@ -31,7 +32,7 @@ export function SkillList<T extends NamedSkill>({
           <label>
             <input
               type="checkbox"
-              aria-label={`全选${title}`}
+              aria-label={tr("全选{0}", title)}
               disabled={busy || !items.length}
               checked={items.length > 0 && checked.length === items.length}
               ref={(input) => {
@@ -40,7 +41,7 @@ export function SkillList<T extends NamedSkill>({
               }}
               onChange={(e) => setSelected(new Set(e.target.checked ? items.map((i) => i.id) : []))}
             />
-            全选
+            {tr("全选")}
           </label>
           <h4 className="skill-group-title">
             {title} <small>{items.length}</small>

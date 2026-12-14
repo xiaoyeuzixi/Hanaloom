@@ -5,6 +5,7 @@ import { type DragDropEvent, getCurrentWebview } from "@tauri-apps/api/webview";
 import { FileText, Folder, Paperclip, X } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { DroppedAttachment } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { readDraft, writeDraft } from "../../state/localDraft";
 import { errorMessage, native } from "../../state/useApplication";
 import { discardImage, fileDataUrl, imageLimit, imageName, stageImage } from "./ChatImages";
@@ -60,7 +61,7 @@ export function useAttachments(key: string, nativeImages = false) {
   }, [key, items]);
   function update(next: Attachment[]) {
     if (!writeDraft(key, next.length ? next : null) && next.length)
-      throw Error("本机草稿空间不足，请移除部分附件。");
+      throw Error(tr("本机草稿空间不足，请移除部分附件。"));
     setItems(next);
     for (const item of items)
       if (item.imageId && !next.some((v) => v.id === item.id))
@@ -104,11 +105,11 @@ export function MessageAttachments({
       await load(additions);
       if (!alive.current || additions.length === 0) return;
       const next = [...files.items, ...additions];
-      if (next.filter((v) => v.imageId).length > 4) throw Error("每条消息最多添加 4 张图片。");
+      if (next.filter((v) => v.imageId).length > 4) throw Error(tr("每条消息最多添加 4 张图片。"));
       if (next.reduce((sum, v) => sum + (v.imageBytes ?? 0), 0) > imageLimit * 2)
-        throw Error("本条消息的图片合计超过 16 MiB，请分次发送。");
+        throw Error(tr("本条消息的图片合计超过 16 MiB，请分次发送。"));
       if ([...next.map(attachmentText).filter(Boolean).join("\n\n")].length > messageLimit)
-        throw Error("附件合计超过 20,000 字，请分次添加。");
+        throw Error(tr("附件合计超过 20,000 字，请分次添加。"));
       files.update(next);
       saved = true;
       onError("");
@@ -124,9 +125,9 @@ export function MessageAttachments({
     }
   }
   async function imageAttachment(name: string, url: string | null): Promise<Attachment> {
-    if (!url) throw Error(`无法读取 ${name}，请确认图片可访问且小于等于 8 MiB。`);
+    if (!url) throw Error(tr("无法读取 {0}，请确认图片可访问且小于等于 8 MiB。", name));
     const preview = await thumbnail(url);
-    if (!preview) throw Error(`${name} 无法解码，请选择有效的图片。`);
+    if (!preview) throw Error(tr("{0} 无法解码，请选择有效的图片。", name));
     const image = await stageImage(name, url);
     return { ...image, id: image.imageId, name, body: "", preview };
   }
@@ -154,18 +155,18 @@ export function MessageAttachments({
     for (const file of picked) {
       const image = imageName.test(file.name) || /^image\/(png|jpeg|webp)$/.test(file.type);
       if (files.nativeImages && image) {
-        if (file.size > imageLimit) throw Error(`${file.name} 超过单张图片 8 MiB 的限制。`);
+        if (file.size > imageLimit) throw Error(tr("{0} 超过单张图片 8 MiB 的限制。", file.name));
         additions.push(await imageAttachment(file.name, await fileDataUrl(file)));
         continue;
       }
-      if (file.size > messageLimit * 4) throw Error(`${file.name} 超过单条消息的文本容量。`);
+      if (file.size > messageLimit * 4) throw Error(tr("{0} 超过单条消息的文本容量。", file.name));
       let body: string;
       try {
         body = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
       } catch {
-        throw Error(`${file.name} 需要 UTF-8 文本格式。`);
+        throw Error(tr("{0} 需要 UTF-8 文本格式。", file.name));
       }
-      if (body.includes("\0")) throw Error(`${file.name} 是二进制文件，当前支持文本附件。`);
+      if (body.includes("\0")) throw Error(tr("{0} 是二进制文件，当前支持文本附件。", file.name));
       additions.push({ id: crypto.randomUUID(), name: file.name, body });
     }
   }
@@ -266,14 +267,14 @@ export function MessageAttachments({
       {over && (
         <span className="attachment-drop-hint" role="status">
           <Folder size={18} />
-          松开以添加文件或文件夹
+          {tr("松开以添加文件或文件夹")}
         </span>
       )}
       <button
         type="button"
         className="icon-button"
-        aria-label={files.nativeImages ? "添加文件或图片" : "添加文本附件"}
-        title="选择文件，也可拖入或粘贴文件、文件夹和图片"
+        aria-label={files.nativeImages ? tr("添加文件或图片") : tr("添加文本附件")}
+        title={tr("选择文件，也可拖入或粘贴文件、文件夹和图片")}
         disabled={disabled || files.reading}
         onClick={() => input.current?.click()}
       >
@@ -283,8 +284,8 @@ export function MessageAttachments({
         <button
           type="button"
           className="icon-button"
-          aria-label="添加文件夹"
-          title="添加文件夹及其中的图片"
+          aria-label={tr("添加文件夹")}
+          title={tr("添加文件夹及其中的图片")}
           disabled={disabled || files.reading}
           onClick={() =>
             void add(async (additions) => {
@@ -317,7 +318,7 @@ export function MessageAttachments({
 export function AttachmentTray({
   files,
   disabled,
-  imageLabel = "图片",
+  imageLabel = tr("图片"),
 }: {
   files: ReturnType<typeof useAttachments>;
   disabled: boolean;
@@ -325,12 +326,12 @@ export function AttachmentTray({
 }) {
   if (!files.items.length) return null;
   return (
-    <ul className="attachment-tray" aria-label="待发送附件">
+    <ul className="attachment-tray" aria-label={tr("待发送附件")}>
       {files.items.map((file) => (
         <li key={file.id} className="attachment-card" title={file.name}>
           <span className="attachment-art">
             {file.preview ? (
-              <img alt={`${file.name} 缩略图`} src={file.preview} />
+              <img alt={tr("{0} 缩略图", file.name)} src={file.preview} />
             ) : file.directory ? (
               <Folder size={21} />
             ) : (
@@ -343,19 +344,19 @@ export function AttachmentTray({
               {file.imageId
                 ? imageLabel
                 : file.directory
-                  ? "文件夹"
+                  ? tr("文件夹")
                   : file.preview
-                    ? "图片"
-                    : "文件"}
-              {file.reference && " · 本机路径"}
+                    ? tr("图片")
+                    : tr("文件")}
+              {file.reference && tr(" · 本机路径")}
             </small>
           </span>
           <button
             type="button"
             className="attachment-remove"
             disabled={disabled || files.reading}
-            aria-label={`移除附件 ${file.name}`}
-            title={`移除 ${file.name}`}
+            aria-label={tr("移除附件 {0}", file.name)}
+            title={tr("移除 {0}", file.name)}
             onClick={() => files.update(files.items.filter((v) => v.id !== file.id))}
           >
             <X size={12} />

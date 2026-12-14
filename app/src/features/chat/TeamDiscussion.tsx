@@ -1,13 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
 import { MessagesSquare, Reply } from "lucide-react";
 import { memo, useEffect, useMemo, useState } from "react";
+import { useLocale } from "../../appearance";
 import { MarkdownBody } from "../../components/MarkdownBody";
 import type { TeamPost } from "../../generated/contracts";
+import { dateFormat, tr } from "../../i18n.ts";
 import { chatChanges, watchChanges } from "../../state/coalesceReads";
 import { errorMessage } from "../../state/useApplication";
 import "./team-discussion.css";
 
-const clock = new Intl.DateTimeFormat("zh-CN", {
+const clock = dateFormat({
   hour12: false,
   hour: "2-digit",
   minute: "2-digit",
@@ -17,24 +19,29 @@ const clock = new Intl.DateTimeFormat("zh-CN", {
 const historyPage = 20;
 
 const Post = memo(function Post({ post, parent }: { post: TeamPost; parent?: TeamPost }) {
+  useLocale();
   const [full, setFull] = useState(false);
   const long = post.text.length > 300;
   return (
     <li data-post={post.sequence} data-plan={post.plan}>
       <header>
-        <strong>{post.plan === "feedback" ? "你" : post.name}</strong>
+        <strong>{post.plan === "feedback" ? tr("你") : post.name}</strong>
         {post.plan && (
           <span>
             {post.plan === "propose"
-              ? `提交方案 #${post.sequence}`
+              ? tr("提交方案 #{0}", post.sequence)
               : post.plan === "agree"
-                ? `认可方案 #${post.replyTo}`
+                ? tr("认可方案 #{0}", post.replyTo)
                 : post.plan === "object"
-                  ? `对 #${post.replyTo} 提出异议`
-                  : "补充意见"}
+                  ? tr("对 #{0} 提出异议", post.replyTo)
+                  : tr("补充意见")}
           </span>
         )}
-        {post.to && <span>发给 {post.to}</span>}
+        {post.to && (
+          <span>
+            {tr("发给")} {post.to}
+          </span>
+        )}
         {parent && (
           <span title={parent.text}>
             <Reply size={12} /> {parent.name}
@@ -48,7 +55,7 @@ const Post = memo(function Post({ post, parent }: { post: TeamPost; parent?: Tea
       )}
       {long && (
         <button type="button" className="text-button" onClick={() => setFull(!full)}>
-          {full ? "收起" : "展开全文"}
+          {full ? tr("收起") : tr("展开全文")}
         </button>
       )}
     </li>
@@ -100,25 +107,29 @@ export function TeamDiscussion({
   if (!posts && !error) return null;
   const entries = independent ? (posts?.filter((p) => p.plan === "feedback") ?? []) : (posts ?? []);
   if (independent && !entries.length && !error) return null;
-  const title = independent ? "你的补充" : "团队群聊";
+  const title = independent ? tr("你的补充") : tr("团队群聊");
   return (
     <section className="team-discussion" aria-label={title}>
       <header>
         <MessagesSquare size={15} />
         <strong>{title}</strong>
-        {entries.length > 0 && <small>{entries.length} 条</small>}
+        {entries.length > 0 && (
+          <small>
+            {entries.length} {tr("条")}
+          </small>
+        )}
         {!!first && (
           <button
             type="button"
             className="text-button"
             onClick={() => setFirst(Math.max(0, first - historyPage))}
           >
-            查看更早发言
+            {tr("查看更早发言")}
           </button>
         )}
       </header>
       {error && <p role="alert">{error}</p>}
-      {!entries.length && !error && <p>{active ? "等待成员发言…" : "暂无群聊发言"}</p>}
+      {!entries.length && !error && <p>{active ? tr("等待成员发言…") : tr("暂无群聊发言")}</p>}
       <ol>
         {entries.slice(first).map((post) => (
           <Post key={post.sequence} post={post} parent={bySequence.get(post.replyTo ?? 0)} />

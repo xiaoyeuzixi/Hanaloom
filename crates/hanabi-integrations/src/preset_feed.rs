@@ -3,7 +3,7 @@ use std::process::Stdio;
 use std::time::Duration;
 use tokio::io::AsyncReadExt;
 
-const ENDPOINT: &str = "repos/xiaoyeuzixi/Lyra/contents/catalog/model-presets.json?ref=main";
+const ENDPOINT: &str = "repos/xiaoyeuzixi/Hanaloom/contents/catalog/model-presets.json?ref=main";
 const RAW: &str = "application/vnd.github.raw+json";
 
 fn unavailable() -> AppError {
@@ -16,7 +16,7 @@ fn unavailable() -> AppError {
 /// 只从发布仓库读取 JSON。私有阶段将身份验证留给用户已有的 GitHub CLI。
 pub async fn fetch() -> Result<PresetPackage, AppError> {
     let client = reqwest::Client::builder()
-        .user_agent("Lyra")
+        .user_agent("Hanaloom")
         .timeout(Duration::from_secs(6))
         .redirect(reqwest::redirect::Policy::none())
         .build()

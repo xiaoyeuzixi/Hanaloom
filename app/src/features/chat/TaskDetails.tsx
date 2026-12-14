@@ -13,6 +13,8 @@ import { AgentIcon } from "../../components/AgentIcon";
 import { MarkdownBody } from "../../components/MarkdownBody";
 import { Modal } from "../../components/Modal";
 import type { ChatStatus, TaskResults, TeamPlan, WorkTask } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { errorMessage } from "../../state/useApplication";
 import { ChatHistory } from "./ChatHistory";
 import { MemberDetails, runStatus } from "./MemberDetails";
@@ -37,7 +39,7 @@ type Props = {
 };
 
 function CopyText({ text }: { text: string }) {
-  const [state, set] = useState("");
+  const [state, set] = useState<"copied" | "failed" | "">("");
   useEffect(() => {
     if (!state) return;
     const timer = setTimeout(() => set(""), 1800);
@@ -49,13 +51,13 @@ function CopyText({ text }: { text: string }) {
       className="result-copy"
       onClick={() =>
         navigator.clipboard.writeText(text).then(
-          () => set("已复制"),
-          () => set("请手动复制"),
+          () => set("copied"),
+          () => set("failed"),
         )
       }
     >
-      {state === "已复制" ? <Check size={13} /> : <Copy size={13} />}
-      {state || "复制"}
+      {state === "copied" ? <Check size={13} /> : <Copy size={13} />}
+      {state === "copied" ? tr("已复制") : state === "failed" ? tr("请手动复制") : tr("复制")}
     </button>
   );
 }
@@ -108,7 +110,7 @@ function Results({ task, root, members, active, plan: currentPlan }: Props & { a
         <div className="result-incomplete">
           {incomplete.map((m) => (
             <p key={m.runId}>
-              {m.name} · {runStatus[m.status]}　{m.message}
+              {m.name} · {runStatus[m.status]}　{nativeText(m.message)}
             </p>
           ))}
         </div>
@@ -119,11 +121,11 @@ function Results({ task, root, members, active, plan: currentPlan }: Props & { a
             <strong>
               {plan.unanimous
                 ? plan.advisory
-                  ? "全员认可的推荐方案"
-                  : "全员认可的执行方案"
+                  ? tr("全员认可的推荐方案")
+                  : tr("全员认可的执行方案")
                 : active
-                  ? "正在复核的方案"
-                  : "尚未达成共识的方案"}
+                  ? tr("正在复核的方案")
+                  : tr("尚未达成共识的方案")}
               {` · #${plan.id}`}
             </strong>
             <CopyText text={plan.text} />
@@ -132,7 +134,7 @@ function Results({ task, root, members, active, plan: currentPlan }: Props & { a
         </section>
       ) : (
         <>
-          {plan && !active && <p className="result-note">尚未形成共同方案。</p>}
+          {plan && !active && <p className="result-note">{tr("尚未形成共同方案。")}</p>}
           {answers.map((m) => {
             const reply = byRun.get(m.runId);
             return (
@@ -153,7 +155,7 @@ function Results({ task, root, members, active, plan: currentPlan }: Props & { a
             );
           })}
           {!active && result && !plan && !answers.length && !incomplete.length && (
-            <p className="result-note">成员未留下最终回复。</p>
+            <p className="result-note">{tr("成员未留下最终回复。")}</p>
           )}
         </>
       )}
@@ -178,30 +180,30 @@ export function TaskDetails({ task, root, members, compact, plan }: Props) {
         : FileText;
   const stage = active
     ? task.mode === "brainstorm"
-      ? "正在独立构思"
+      ? tr("正在独立构思")
       : task.mode === "discussPlan"
-        ? "正在比较方案"
-        : "进行中"
+        ? tr("正在比较方案")
+        : tr("进行中")
     : plan && !plan.unanimous
-      ? "尚未达成共识"
+      ? tr("尚未达成共识")
       : done === members.length
-        ? "已完成"
-        : "未全部完成";
+        ? tr("已完成")
+        : tr("未全部完成");
   return (
-    <section className="task-output" aria-label="任务结果">
+    <section className="task-output" aria-label={tr("任务结果")}>
       <header className="task-overview" data-error={!!failed}>
         <Icon size={16} aria-hidden="true" />
         <strong>
           {task.mode === "brainstorm"
-            ? "创意集"
+            ? tr("创意集")
             : task.mode === "discussPlan" || task.mode === "discussThenBuild"
-              ? "讨论结果"
-              : "任务结果"}
+              ? tr("讨论结果")
+              : tr("任务结果")}
         </strong>
         <small role="status">
           {stage}
-          {members.length > 1 && ` · ${done}/${members.length} 人`}
-          {failed > 0 && ` · ${failed} 人异常`}
+          {members.length > 1 && tr(" · {0}/{1} 人", done, members.length)}
+          {failed > 0 && tr(" · {0} 人异常", failed)}
         </small>
         <button
           type="button"
@@ -212,7 +214,7 @@ export function TaskDetails({ task, root, members, compact, plan }: Props) {
             setOpen(true);
           }}
         >
-          查看详情 <ChevronRight size={15} />
+          {tr("查看详情")} <ChevronRight size={15} />
         </button>
       </header>
       {!compact && (
@@ -220,7 +222,7 @@ export function TaskDetails({ task, root, members, compact, plan }: Props) {
       )}
       {open && (
         <Modal
-          title={task.mode === "brainstorm" ? "独立构思记录" : "协作过程"}
+          title={task.mode === "brainstorm" ? tr("独立构思记录") : tr("协作过程")}
           className="task-detail"
           onClose={() => setOpen(false)}
         >

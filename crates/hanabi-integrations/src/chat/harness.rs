@@ -29,7 +29,7 @@ fn inject(patch: &mut Vec<serde_json::Value>, service: &str) -> Result<(), AppEr
 
 pub(super) fn mount_tools(profile: &Path, endpoint: &str) -> Result<(), AppError> {
     let failed = || AppError::new("tool_config", "无法挂载本轮 Harness 工具。");
-    let entry = profile.join("lyra-tools.mjs");
+    let entry = profile.join("hanaloom-tools.mjs");
     std::fs::write(&entry, include_bytes!("harness_tools.mjs")).map_err(|_| failed())?;
     let url = reqwest::Url::from_file_path(entry).map_err(|_| failed())?;
     let path = profile.join("run.patch.yml");
@@ -37,9 +37,9 @@ pub(super) fn mount_tools(profile: &Path, endpoint: &str) -> Result<(), AppError
         serde_json::from_slice(&std::fs::read(&path).map_err(|_| failed())?)
             .map_err(|_| failed())?;
     patch.push(
-        json!({"insert":[{"id":"lyra-tools","name":url.as_str(),"config":{"url":endpoint}}]}),
+        json!({"insert":[{"id":"hanaloom-tools","name":url.as_str(),"config":{"url":endpoint}}]}),
     );
-    inject(&mut patch, "lyraTools")?;
+    inject(&mut patch, "hanaloomTools")?;
     std::fs::write(path, serde_json::to_vec(&patch).map_err(|_| failed())?).map_err(|_| failed())
 }
 

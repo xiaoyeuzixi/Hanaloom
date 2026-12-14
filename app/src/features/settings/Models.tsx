@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { Provider, ProviderReferenceGroup } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage } from "../../state/useApplication";
 import { AgentAssignments } from "./AgentAssignments";
@@ -44,26 +45,26 @@ export function Models({ visible }: { visible: boolean }) {
     toolModels.filter((b) => b.providerIds.includes(provider.id)).map((b) => b.runtimeId);
   const usage = (provider: Provider) => {
     const assigned = assignedTo(provider);
-    if (assigned.length) return assigned.map(runtimeName).join("、");
-    return "尚未选择 Agent";
+    if (assigned.length) return assigned.map(runtimeName).join(tr("、"));
+    return tr("尚未选择 Agent");
   };
   const removeButton = (provider: Provider) => (
     <button
       type="button"
       className="text-button provider-remove"
-      aria-label={active ? undefined : `移除服务 ${provider.name}`}
+      aria-label={active ? undefined : tr("移除服务 {0}", provider.name)}
       disabled={!!working}
       onClick={() => {
         setFeedback("");
         setRemoving(provider.id);
       }}
     >
-      {active ? "移除此服务" : "移除"}
+      {active ? tr("移除此服务") : tr("移除")}
     </button>
   );
 
   return (
-    <section className="models-page" ref={focus} tabIndex={-1} aria-label="模型服务管理">
+    <section className="models-page" ref={focus} tabIndex={-1} aria-label={tr("模型服务管理")}>
       {form ? (
         <ProviderForm
           key={form === "new" ? "new" : form.id}
@@ -81,7 +82,7 @@ export function Models({ visible }: { visible: boolean }) {
             onClick={() => setSelected("")}
           >
             <ArrowLeft size={15} aria-hidden="true" />
-            模型服务
+            {tr("模型服务")}
           </button>
           <div className="section-heading service-heading">
             <div>
@@ -94,7 +95,7 @@ export function Models({ visible }: { visible: boolean }) {
               disabled={!!working}
               onClick={() => setForm(active)}
             >
-              编辑服务
+              {tr("编辑服务")}
             </button>
           </div>
           <AgentAssignments
@@ -116,9 +117,9 @@ export function Models({ visible }: { visible: boolean }) {
           <div className="section-heading">
             <div>
               <h3>
-                模型服务 <span className="service-count">{providers.length}</span>
+                {tr("模型服务")} <span className="service-count">{providers.length}</span>
               </h3>
-              <p>你添加的接口，可分配给多个 Agent。</p>
+              <p>{tr("你添加的接口，可分配给多个 Agent。")}</p>
             </div>
             <button
               type="button"
@@ -127,13 +128,13 @@ export function Models({ visible }: { visible: boolean }) {
               onClick={() => setForm("new")}
             >
               <Plus size={16} aria-hidden="true" />
-              添加服务
+              {tr("添加服务")}
             </button>
           </div>
           {providers.length > 0 && (
             <input
-              aria-label="搜索模型服务"
-              placeholder="搜索服务或 Agent"
+              aria-label={tr("搜索模型服务")}
+              placeholder={tr("搜索服务或 Agent")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -155,7 +156,7 @@ export function Models({ visible }: { visible: boolean }) {
                     <span className="provider-copy">
                       <strong>{provider.name}</strong>
                       <span>
-                        {provider.models.length} 个模型 · {usage(provider)}
+                        {provider.models.length} {tr("个模型 ·")} {usage(provider)}
                       </span>
                     </span>
                     <span className="provider-count service-balance-value">
@@ -168,14 +169,14 @@ export function Models({ visible }: { visible: boolean }) {
               ))}
           </div>
           {providers.length === 0 && (
-            <p className="service-empty">添加模型服务时，选择使用它的 Agent。</p>
+            <p className="service-empty">{tr("添加模型服务时，选择使用它的 Agent。")}</p>
           )}
           {providers.length > 0 &&
             !providers.some((p) =>
               `${p.name} ${usage(p)}`.toLowerCase().includes(query.trim().toLowerCase()),
-            ) && <p className="service-empty">没有匹配的服务，试试其他名称。</p>}
+            ) && <p className="service-empty">{tr("没有匹配的服务，试试其他名称。")}</p>}
           <p className="service-origin-note">
-            工具已有模型只供原工具使用，可在“Agent 工具”中查看。
+            {tr("工具已有模型只供原工具使用，可在“Agent 工具”中查看。")}
           </p>
         </div>
       )}
@@ -187,7 +188,7 @@ export function Models({ visible }: { visible: boolean }) {
           onRemoved={() => {
             setRemoving("");
             setSelected("");
-            setFeedback(`已移除「${target.name}」。`);
+            setFeedback(tr("已移除「{0}」。", target.name));
           }}
         />
       )}
@@ -196,7 +197,9 @@ export function Models({ visible }: { visible: boolean }) {
 }
 
 const referenceLabels: Record<ProviderReferenceGroup["kind"], string> = {
-  session: "会话",
+  get session() {
+    return tr("会话");
+  },
 };
 
 function ProviderRemoval({
@@ -232,25 +235,26 @@ function ProviderRemoval({
   }, [refresh]);
   const total = groups?.reduce((sum, group) => sum + group.total, 0) ?? 0;
   return (
-    <Modal title="移除模型服务" onClose={() => !working && close()}>
+    <Modal title={tr("移除模型服务")} onClose={() => !working && close()}>
       <div className="service-references">
-        <strong>「{name}」</strong>
+        <strong>{tr("「{0}」", name)}</strong>
         {total > 0 ? (
           <>
             <p role="status">
-              将移除此服务及其模型，影响 {total} 项配置。聊天记录保留，续聊时可更换模型。
+              {tr("将移除此服务及其模型，影响")} {total}{" "}
+              {tr("项配置。聊天记录保留，续聊时可更换模型。")}
             </p>
             <details>
-              <summary>查看受影响的配置</summary>
+              <summary>{tr("查看受影响的配置")}</summary>
               <ul>
                 {groups?.map(({ kind, total, names }) => (
                   <li key={kind}>
                     <strong>
-                      {referenceLabels[kind]} {total} 项
+                      {referenceLabels[kind]} {total} {tr("项")}
                     </strong>
                     <span>
-                      {names.map((label) => `「${label || "未命名"}」`).join("、")}
-                      {total > names.length && `，另有 ${total - names.length} 项`}
+                      {names.map((label) => tr("「{0}」", label || tr("未命名"))).join(tr("、"))}
+                      {total > names.length && tr("，另有 {0} 项", total - names.length)}
                     </span>
                   </li>
                 ))}
@@ -258,18 +262,18 @@ function ProviderRemoval({
             </details>
           </>
         ) : groups ? (
-          <p>将从本机移除此服务的连接、模型配置和 Agent 分配。重新使用时需要再次添加。</p>
+          <p>{tr("将从本机移除此服务的连接、模型配置和 Agent 分配。重新使用时需要再次添加。")}</p>
         ) : !error ? (
-          <p role="status">正在核对服务引用…</p>
+          <p role="status">{tr("正在核对服务引用…")}</p>
         ) : null}
         {(error || feedback) && <p role="alert">{error || feedback}</p>}
         <div className="modal-actions">
           <button type="button" className="secondary" disabled={!!working} onClick={close}>
-            取消
+            {tr("取消")}
           </button>
           {error ? (
             <button type="button" className="secondary" onClick={() => void refresh()}>
-              重新检查
+              {tr("重新检查")}
             </button>
           ) : (
             <button
@@ -277,13 +281,13 @@ function ProviderRemoval({
               className="primary destructive"
               disabled={!groups || !!working}
               onClick={() =>
-                void write("remove_provider", { providerId }, "正在移除…").then((next) => {
+                void write("remove_provider", { providerId }, tr("正在移除…")).then((next) => {
                   if (next) onRemoved();
                   else return refresh();
                 })
               }
             >
-              {working || "确认移除"}
+              {working || tr("确认移除")}
             </button>
           )}
         </div>

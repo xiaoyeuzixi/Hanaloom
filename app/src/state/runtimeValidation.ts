@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useRef, useState } from "react";
 import type { ChatPage, ChatStarted, Command, Session, Snapshot } from "../generated/contracts";
+import { tr } from "../i18n.ts";
 import { errorMessage, type useApplication } from "./useApplication";
 
 type Result = { runtime: string; status: string; sessionId?: string };
@@ -28,7 +29,7 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
     );
   };
   const checkCancelled = () => {
-    if (control.current.cancelled) throw new Error("验证已停止。");
+    if (control.current.cancelled) throw new Error(tr("验证已停止。"));
   };
   const start = async (
     runtimeIds: string[],
@@ -39,25 +40,25 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
     if (control.current.running || !runtimeIds.length) return;
     control.current = { running: true, cancelled: false, runId: "", installing: "" };
     setRunning(true);
-    setResults(runtimeIds.map((runtime) => ({ runtime, status: "等待验证" })));
+    setResults(runtimeIds.map((runtime) => ({ runtime, status: tr("等待验证") })));
     try {
       for (const runtime of runtimeIds) {
         if (control.current.cancelled) {
-          update(runtime, "已跳过");
+          update(runtime, tr("已跳过"));
           continue;
         }
         try {
           let snapshot = await read();
           checkCancelled();
           if (snapshot.disabledRuntimes.includes(runtime)) {
-            update(runtime, "已停用，跳过");
+            update(runtime, tr("已停用，跳过"));
             continue;
           }
           const provider = snapshot.providers.find((p) => p.id === providerId);
           if (provider?.source !== "manual" || provider.credential.kind === "native")
-            throw new Error("请选择自己添加的模型服务。");
+            throw new Error(tr("请选择自己添加的模型服务。"));
           if (!runnable.has(runtime)) {
-            update(runtime, "正在通过应用安装…");
+            update(runtime, tr("正在通过应用安装…"));
             control.current.installing = runtime;
             const installed = await invoke<Snapshot>("install_tool", {
               expectedRevision: snapshot.revision,
@@ -67,7 +68,7 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
             const operation = [...installed.toolOperations]
               .reverse()
               .find((o) => o.runtimeId === runtime);
-            if (!operation) throw new Error("安装任务未创建。");
+            if (!operation) throw new Error(tr("安装任务未创建。"));
             const deadline = Date.now() + 600_000;
             while (true) {
               checkCancelled();
@@ -79,7 +80,7 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
               }
               if (Date.now() > deadline) {
                 await invoke("cancel_tool_install", { runtimeId: runtime });
-                throw new Error("安装超时，已请求停止。");
+                throw new Error(tr("安装超时，已请求停止。"));
               }
               await pause();
             }
@@ -98,13 +99,13 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
           const marker = `HB-${crypto.randomUUID().slice(0, 8)}`;
           const session: Session = {
             id: crypto.randomUUID(),
-            title: `调用验证 · ${runtime}`,
+            title: tr("调用验证 · {0}", runtime),
             projectId: "",
             archived: false,
             members: [
               {
                 id: crypto.randomUUID(),
-                name: "验证成员",
+                name: tr("验证成员"),
                 runtime,
                 prompt: "每次回复必须以 VERIFIED: 开头。不要调用任何工具。",
                 reasoning: "officialDefault",
@@ -123,7 +124,7 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
           ];
           for (const [round, text] of prompts.entries()) {
             checkCancelled();
-            update(runtime, `正在验证第 ${round + 1}/2 轮…`, session.id);
+            update(runtime, tr("正在验证第 {0}/2 轮…", round + 1), session.id);
             const requestId = crypto.randomUUID();
             let started: ChatStarted | undefined;
             // 安装完成后的版本检查也会提交快照；只重试明确的冲突，复用请求 ID 防重复运行。
@@ -150,7 +151,7 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
                   throw error;
               }
             }
-            if (!started) throw new Error("无法开始验证会话，请重试。");
+            if (!started) throw new Error(tr("无法开始验证会话，请重试。"));
             control.current.runId = started.run.id;
             const deadline = Date.now() + 180_000;
             while (true) {
@@ -171,20 +172,20 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
                   !/\b42\b/.test(reply) ||
                   !reply.trimStart().startsWith("VERIFIED:")
                 )
-                  throw new Error("回复已返回，但提示词、计算或上下文验证未通过；请查看会话。");
+                  throw new Error(tr("回复已返回，但提示词、计算或上下文验证未通过；请查看会话。"));
                 break;
               }
               if (Date.now() > deadline) {
                 await invoke("chat_cancel", { runId: started.run.id });
-                throw new Error("调用超时，已请求停止。");
+                throw new Error(tr("调用超时，已请求停止。"));
               }
               await pause();
             }
             control.current.runId = "";
           }
-          update(runtime, "通过 · 真实回复、提示词和两轮上下文", session.id);
+          update(runtime, tr("通过 · 真实回复、提示词和两轮上下文"), session.id);
         } catch (e) {
-          update(runtime, control.current.cancelled ? "已停止" : errorMessage(e));
+          update(runtime, control.current.cancelled ? tr("已停止") : errorMessage(e));
         } finally {
           // 启动命令返回前也可能点击停止；拿到真实句柄后必须补发取消。
           const cleanup = await Promise.allSettled([
@@ -196,7 +197,7 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
               : []),
           ]);
           if (cleanup.some((result) => result.status === "rejected"))
-            update(runtime, "停止请求未确认，请在会话或工具管理中检查运行状态。");
+            update(runtime, tr("停止请求未确认，请在会话或工具管理中检查运行状态。"));
           control.current.runId = "";
           control.current.installing = "";
         }

@@ -12,7 +12,7 @@ const [
   steps = "[]",
   localPort = "",
 ] = process.argv.slice(1);
-const origin = localPort ? `http://127.0.0.1:${localPort}` : "https://lyra-preview.invalid";
+const origin = localPort ? `http://127.0.0.1:${localPort}` : "https://hanaloom-preview.invalid";
 const viewport = { width: Number(width), height: Number(height) };
 
 async function asset(root, name) {

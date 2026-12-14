@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { ChevronDown, ChevronUp, FileDiff, GitBranch, Plus } from "lucide-react";
 import { createContext, useContext, useMemo, useState } from "react";
 import type { TurnFile, WorkspaceAction } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { ChangeTree } from "./ChangeTree";
 import { fileMenuEvents, WorkspaceLinks } from "./fileMenu";
@@ -26,7 +27,7 @@ function Totals({ files }: { files: TurnFile[] }) {
   const live = files.filter((f) => !f.undone && !f.image);
   if (!live.length) return null;
   return (
-    <span className="review-totals" title="增加和删除的行数">
+    <span className="review-totals" title={tr("增加和删除的行数")}>
       <b>+{live.reduce((n, f) => n + f.added, 0)}</b>{" "}
       <span>−{live.reduce((n, f) => n + f.removed, 0)}</span>
     </span>
@@ -46,9 +47,11 @@ export function ChangeBadge() {
       className="review-badge"
       type="button"
       onClick={() => show()}
-      title="查看本次会话的文件和各轮差异"
+      title={tr("查看本次会话的文件和各轮差异")}
     >
-      <span>{count} 个文件已更改</span>
+      <span>
+        {count} {tr("个文件已更改")}
+      </span>
       {live.length === count && <Totals files={live} />}
     </button>
   );
@@ -65,16 +68,16 @@ export function TurnCard({ run }: { run: string }) {
   const created = rows.filter((file) => file.created && !file.undone).length;
   const paths = new Set(rows.map((file) => file.path));
   return (
-    <section className="turn-edits" aria-label="本轮文件变更">
+    <section className="turn-edits" aria-label={tr("本轮文件变更")}>
       <div className="turn-edits-head">
         <FileDiff size={17} />
         <div>
           <strong>
             {child
-              ? `协作修改了 ${paths.size} 个文件`
+              ? tr("协作修改了 {0} 个文件", paths.size)
               : created === rows.length
-                ? `创建了 ${created} 个文件`
-                : `编辑了 ${rows.length} 个文件`}
+                ? tr("创建了 {0} 个文件", created)
+                : tr("编辑了 {0} 个文件", rows.length)}
           </strong>
           {paths.size === rows.length && <Totals files={rows} />}
         </div>
@@ -99,7 +102,7 @@ export function TurnCard({ run }: { run: string }) {
               }
             }}
           >
-            撤销
+            {tr("撤销")}
           </button>
         )}
         <button
@@ -107,7 +110,7 @@ export function TurnCard({ run }: { run: string }) {
           className="turn-review"
           onClick={() => show(undefined, child ? undefined : run)}
         >
-          查看变更
+          {tr("查看变更")}
         </button>
       </div>
       {error && (
@@ -128,11 +131,11 @@ export function TurnCard({ run }: { run: string }) {
           <span title={f.path}>{f.path}</span>
           {child && <small>{f.member}</small>}
           {f.undone ? (
-            <small>已撤销</small>
+            <small>{tr("已撤销")}</small>
           ) : f.image ? (
             <FileStatus file={f} />
           ) : f.created ? (
-            <small>新建</small>
+            <small>{tr("新建")}</small>
           ) : (
             <Totals files={[f]} />
           )}
@@ -145,7 +148,7 @@ export function TurnCard({ run }: { run: string }) {
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "收起文件" : `再显示 ${rows.length - 3} 个文件`}
+          {expanded ? tr("收起文件") : tr("再显示 {0} 个文件", rows.length - 3)}
           {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </button>
       )}
@@ -178,16 +181,21 @@ export function ConversationEdits({
     <div className="conversation-edits">
       {run && (
         <button type="button" className="text-button" onClick={clear}>
-          查看整个会话
+          {tr("查看整个会话")}
         </button>
       )}
       {!groups.length && (
-        <p className="workspace-note">{filter ? "没有匹配的文件" : "此会话暂无已记录的文件修改"}</p>
+        <p className="workspace-note">
+          {filter ? tr("没有匹配的文件") : tr("此会话暂无已记录的文件修改")}
+        </p>
       )}
       {groups.map(({ id, items }) => (
         <section className="workspace-changes" key={id}>
           <h3>
-            {items[0]?.member} <small>· {items.length} 个文件</small>
+            {items[0]?.member}{" "}
+            <small>
+              · {items.length} {tr("个文件")}
+            </small>
           </h3>
           {asTree ? (
             <ChangeTree
@@ -220,8 +228,8 @@ export function ConversationEdits({
   );
 }
 function FileStatus({ file }: { file: TurnFile }) {
-  if (file.undone) return <small>已撤销</small>;
-  if (file.image) return <small>图片</small>;
+  if (file.undone) return <small>{tr("已撤销")}</small>;
+  if (file.image) return <small>{tr("图片")}</small>;
   return <Totals files={[file]} />;
 }
 export function BranchBar({
@@ -245,7 +253,7 @@ export function BranchBar({
     <div className="workspace-branch">
       <div>
         <GitBranch size={14} />
-        <span>{git ? (branch ?? "分离的 HEAD") : "尚未使用 Git"}</span>
+        <span>{git ? (branch ?? tr("分离的 HEAD")) : tr("尚未使用 Git")}</span>
         {editable && (
           <button
             type="button"
@@ -260,10 +268,10 @@ export function BranchBar({
             {git ? (
               <>
                 <Plus size={13} />
-                新建分支
+                {tr("新建分支")}
               </>
             ) : (
-              "初始化 Git"
+              tr("初始化 Git")
             )}
           </button>
         )}
@@ -290,7 +298,7 @@ export function BranchBar({
           }}
         >
           <label>
-            分支名称
+            {tr("分支名称")}
             <input
               autoComplete="off"
               value={name}
@@ -300,10 +308,10 @@ export function BranchBar({
           </label>
           <div>
             <button type="button" className="text-button" onClick={() => setForm(false)}>
-              取消
+              {tr("取消")}
             </button>
             <button type="submit" className="turn-review" disabled={busy || !name.trim()}>
-              {git ? "创建并切换" : "初始化"}
+              {git ? tr("创建并切换") : tr("初始化")}
             </button>
           </div>
         </form>

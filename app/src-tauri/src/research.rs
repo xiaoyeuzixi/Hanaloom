@@ -84,10 +84,15 @@ pub async fn save_web_sources(
     let id = uuid::Uuid::parse_str(&run_id)
         .map_err(|_| AppError::new("run_missing", "发言编号无效。"))?;
     let markdown = with_store(&state, move |s| s.evidence_markdown(&run_id)).await?;
+    let (title, name) = if crate::appearance::window_english(&window).await {
+        ("Save web sources", "Web-sources")
+    } else {
+        ("保存网页来源", "网页来源")
+    };
     save_text(
         window,
-        "保存网页来源",
-        format!("网页来源-{}.md", &id.simple().to_string()[..12]),
+        title,
+        format!("{name}-{}.md", &id.simple().to_string()[..12]),
         markdown,
         None,
         Format::Markdown,
@@ -112,10 +117,15 @@ pub async fn save_conversation_document(
 ) -> Result<Option<String>, AppError> {
     let id = uuid::Uuid::parse_str(&session_id)
         .map_err(|_| AppError::new("session_missing", "会话编号无效。"))?;
+    let (title, name) = if crate::appearance::window_english(&window).await {
+        ("Save conversation", "Conversation")
+    } else {
+        ("保存会话记录", "会话记录")
+    };
     save_text(
         window,
-        "保存会话记录",
-        format!("会话记录-{}.md", &id.simple().to_string()[..12]),
+        title,
+        format!("{name}-{}.md", &id.simple().to_string()[..12]),
         markdown,
         project_directory,
         Format::Markdown,

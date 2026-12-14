@@ -4,6 +4,7 @@ import { BookOpen, Cable, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { ExtensionEntry, ExtensionKind, Snapshot } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { skillVersionLabel } from "../../state/skillVersions";
 import { errorMessage } from "../../state/useApplication";
@@ -13,17 +14,33 @@ import "./extensions.css";
 
 const sections = {
   mcp: {
-    title: "供 Agent 调用的服务",
-    add: "添加服务",
-    empty: "还没有 MCP 服务",
-    hint: "启用后，Agent 可以按需调用服务提供的工具。",
+    get title() {
+      return tr("供 Agent 调用的服务");
+    },
+    get add() {
+      return tr("添加服务");
+    },
+    get empty() {
+      return tr("还没有 MCP 服务");
+    },
+    get hint() {
+      return tr("启用后，Agent 可以按需调用服务提供的工具。");
+    },
     icon: Cable,
   },
   skill: {
-    title: "技能",
-    add: "安装技能",
-    empty: "还没有安装技能",
-    hint: "启用后，可在会话的 Agent 设置里选择技能。",
+    get title() {
+      return tr("技能");
+    },
+    get add() {
+      return tr("安装技能");
+    },
+    get empty() {
+      return tr("还没有安装技能");
+    },
+    get hint() {
+      return tr("启用后，可在会话的 Agent 设置里选择技能。");
+    },
     icon: BookOpen,
   },
 } as const;
@@ -60,7 +77,7 @@ export function ExtensionSettings({
     }
   }
   async function install(path: string, source: "local" | "github" = "local") {
-    await act("正在安装", async () => {
+    await act(tr("正在安装"), async () => {
       const [next, id] = await (source === "github"
         ? invoke<[Snapshot, string]>("skill_import_github", { url: path })
         : invoke<[Snapshot, string]>("extension_import", { kind, path }));
@@ -71,18 +88,25 @@ export function ExtensionSettings({
         const installed = items.some((e) => e.id === id);
         const newVersion = !installed && items.some((e) => e.name === item.name);
         const version = skillVersionLabel(item, next.extensions);
-        const status = installed ? "已安装" : "已添加";
-        const switchHint = newVersion ? "。可在 Agent 设置中选择此版本。" : "";
+        const status = installed ? tr("已安装") : tr("已添加");
+        const switchHint = newVersion ? tr("。可在 Agent 设置中选择此版本。") : "";
         setNotice(
-          `${status}「${item.name}」 · ${version}${item.enabled ? "" : " · 已停用"}${switchHint}`,
+          tr(
+            "{0}「{1}」 · {2}{3}{4}",
+            status,
+            item.name,
+            version,
+            item.enabled ? "" : tr(" · 已停用"),
+            switchHint,
+          ),
         );
       }
     });
   }
   const toggle = (item: ExtensionEntry, enabled: boolean) =>
-    act("正在保存", async () => {
+    act(tr("正在保存"), async () => {
       accept(await invoke<Snapshot>("extension_change", { id: item.id, revision, enabled }));
-      setNotice(`已${enabled ? "启用" : "停用"}「${item.name}」`);
+      setNotice(tr("已{0}「{1}」", enabled ? tr("启用") : tr("停用"), item.name));
     });
   function askToRemove(targets: ExtensionEntry[]) {
     setNotice("");
@@ -92,18 +116,22 @@ export function ExtensionSettings({
     if (!removal?.targets[0]) return;
     const { targets, revision } = removal;
     const first = removal.targets[0];
-    void act("正在移除", async () => {
+    void act(tr("正在移除"), async () => {
       const ids = targets.map((item) => item.id);
       const next = await (kind === "skill"
         ? invoke<Snapshot>("skill_remove_many", { ids, revision })
         : invoke<Snapshot>("extension_change", { id: first.id, enabled: null, revision }));
       accept(next);
       setRemoval(undefined);
-      setNotice(targets.length === 1 ? `已移除「${first.name}」` : `已移除 ${ids.length} 个技能`);
+      setNotice(
+        targets.length === 1
+          ? tr("已移除「{0}」", first.name)
+          : tr("已移除 {0} 个技能", ids.length),
+      );
     });
   }
   return (
-    <section className="extension-settings" aria-label={`${section.title}设置`}>
+    <section className="extension-settings" aria-label={tr("{0}设置", section.title)}>
       <header className="extension-heading">
         <div>
           <h3>{section.title}</h3>
@@ -135,10 +163,10 @@ export function ExtensionSettings({
           busy={!!pending}
           cancel={() => setAdding(false)}
           submit={(name, config) =>
-            act("正在连接并读取工具", async () => {
+            act(tr("正在连接并读取工具"), async () => {
               accept(await invoke<Snapshot>("extension_connect", { name, config }));
               setAdding(false);
-              setNotice("已连接。");
+              setNotice(tr("已连接。"));
             })
           }
         />
@@ -151,10 +179,10 @@ export function ExtensionSettings({
       )}
       <div className="installed-extensions">
         <SkillList
-          title={kind === "skill" ? `已添加到 ${__APP_NAME__}` : undefined}
+          title={kind === "skill" ? tr("已添加到 {0}", __APP_NAME__) : undefined}
           items={items}
           busy={!!pending}
-          action="批量移除"
+          action={tr("批量移除")}
           apply={askToRemove}
         >
           {(item, rowId) => {
@@ -166,12 +194,14 @@ export function ExtensionSettings({
                     {kind === "skill" ? <label htmlFor={rowId}>{item.name}</label> : item.name}
                   </strong>
                   <small id={`${rowId}-detail`}>
-                    {version} · {item.enabled ? "已启用" : "已停用"}
-                    {kind === "skill" && !!item.fileCount && ` · ${item.fileCount} 个配套文件`}
+                    {version} · {item.enabled ? tr("已启用") : tr("已停用")}
+                    {kind === "skill" &&
+                      !!item.fileCount &&
+                      tr(" · {0} 个配套文件", item.fileCount)}
                   </small>
                   {(item.description || item.sourceUrl) && (
                     <details className="extension-description">
-                      <summary>说明</summary>
+                      <summary>{tr("说明")}</summary>
                       {item.description && <p>{item.description}</p>}
                       {item.sourceUrl && (
                         <button
@@ -185,7 +215,7 @@ export function ExtensionSettings({
                             }
                           }}
                         >
-                          GitHub 来源
+                          {tr("GitHub 来源")}
                         </button>
                       )}
                     </details>
@@ -198,13 +228,13 @@ export function ExtensionSettings({
                       className="text-button"
                       disabled={!!pending}
                       onClick={() =>
-                        act("正在检测", async () => {
+                        act(tr("正在检测"), async () => {
                           const n = await invoke<number>("extension_probe", { id: item.id });
-                          setNotice(`${item.name} 连接正常，发现 ${n} 个工具。`);
+                          setNotice(tr("{0} 连接正常，发现 {1} 个工具。", item.name, n));
                         })
                       }
                     >
-                      检测连接
+                      {tr("检测连接")}
                     </button>
                   )}
                   <button
@@ -213,7 +243,7 @@ export function ExtensionSettings({
                     disabled={!!pending}
                     onClick={() => toggle(item, !item.enabled)}
                   >
-                    {item.enabled ? "停用" : "启用"}
+                    {item.enabled ? tr("停用") : tr("启用")}
                   </button>
                   <button
                     type="button"
@@ -221,16 +251,18 @@ export function ExtensionSettings({
                     disabled={!!pending}
                     onClick={() => askToRemove([item])}
                   >
-                    移除
+                    {tr("移除")}
                   </button>
                 </div>
                 {kind === "mcp" && item.tools.length > 0 && (
                   <details>
-                    <summary>{item.tools.length} 个工具</summary>
+                    <summary>
+                      {item.tools.length} {tr("个工具")}
+                    </summary>
                     <ul>
                       {item.tools.map((t) => (
                         <li key={t.name}>
-                          <strong>{t.name}</strong> · {t.readOnly ? "只读" : "需要完全权限"}
+                          <strong>{t.name}</strong> · {t.readOnly ? tr("只读") : tr("需要完全权限")}
                           {t.description && <small>{t.description}</small>}
                         </li>
                       ))}
@@ -245,7 +277,11 @@ export function ExtensionSettings({
       {removal && (
         <Modal
           className="record-dialog"
-          title={kind === "skill" ? `移除 ${removal.targets.length} 个技能？` : "移除 MCP 服务？"}
+          title={
+            kind === "skill"
+              ? tr("移除 {0} 个技能？", removal.targets.length)
+              : tr("移除 MCP 服务？")
+          }
           onClose={() => {
             if (!pending) setRemoval(undefined);
           }}
@@ -261,8 +297,8 @@ export function ExtensionSettings({
             </ul>
             {kind === "skill" && (
               <p>
-                只移除 {__APP_NAME__}{" "}
-                内的副本，原始文件会保留。已绑定这些技能的成员需要重新选择技能。
+                {tr("只移除")} {__APP_NAME__}{" "}
+                {tr("内的副本，原始文件会保留。已绑定这些技能的成员需要重新选择技能。")}
               </p>
             )}
             {notice && <p role="alert">{notice}</p>}
@@ -274,7 +310,7 @@ export function ExtensionSettings({
               disabled={!!pending}
               onClick={() => setRemoval(undefined)}
             >
-              取消
+              {tr("取消")}
             </button>
             <button
               type="button"
@@ -282,7 +318,7 @@ export function ExtensionSettings({
               disabled={!!pending}
               onClick={remove}
             >
-              {pending || "确认移除"}
+              {pending || tr("确认移除")}
             </button>
           </footer>
         </Modal>
@@ -324,7 +360,7 @@ function McpForm({
         try {
           env = JSON.parse(get("env") || "{}");
         } catch {
-          setProblem("环境变量需填写 JSON 对象。");
+          setProblem(tr("环境变量需填写 JSON 对象。"));
           return;
         }
         if (
@@ -333,7 +369,7 @@ function McpForm({
           Array.isArray(env) ||
           Object.values(env).some((v) => typeof v !== "string")
         ) {
-          setProblem("环境变量的名称和值都需要是文本。");
+          setProblem(tr("环境变量的名称和值都需要是文本。"));
           return;
         }
         void submit(name, {
@@ -345,10 +381,10 @@ function McpForm({
       }}
     >
       <label>
-        服务名称
+        {tr("服务名称")}
         <input name="name" required maxLength={80} autoComplete="off" />
       </label>
-      <fieldset className="theme-choices" aria-label="连接方式">
+      <fieldset className="theme-choices" aria-label={tr("连接方式")}>
         {(["http", "stdio"] as const).map((v) => (
           <button
             type="button"
@@ -357,20 +393,20 @@ function McpForm({
             aria-pressed={mode === v}
             onClick={() => setMode(v)}
           >
-            {v === "http" ? "远程 HTTP" : "本地程序"}
+            {v === "http" ? tr("远程 HTTP") : tr("本地程序")}
           </button>
         ))}
       </fieldset>
       {mode === "http" ? (
         <>
           <label>
-            服务地址
+            {tr("服务地址")}
             <input name="url" type="url" required placeholder="https://example.com/mcp" />
           </label>
           <details>
-            <summary>认证</summary>
+            <summary>{tr("认证")}</summary>
             <label>
-              Bearer 密钥
+              {tr("Bearer 密钥")}
               <input name="bearer" type="password" autoComplete="off" />
             </label>
           </details>
@@ -378,17 +414,17 @@ function McpForm({
       ) : (
         <>
           <label>
-            启动程序
-            <input name="command" required placeholder="可执行程序名称或完整路径" />
+            {tr("启动程序")}
+            <input name="command" required placeholder={tr("可执行程序名称或完整路径")} />
           </label>
           <label>
-            启动参数
-            <textarea name="args" rows={2} placeholder="每行一个参数" />
+            {tr("启动参数")}
+            <textarea name="args" rows={2} placeholder={tr("每行一个参数")} />
           </label>
           <details>
-            <summary>环境变量</summary>
+            <summary>{tr("环境变量")}</summary>
             <label>
-              变量 JSON
+              {tr("变量 JSON")}
               <textarea
                 name="env"
                 rows={2}
@@ -398,16 +434,16 @@ function McpForm({
               />
             </label>
           </details>
-          <small>连接时会在本机启动该程序。</small>
+          <small>{tr("连接时会在本机启动该程序。")}</small>
         </>
       )}
       {problem && <p role="alert">{problem}</p>}
       <div className="modal-actions">
         <button type="button" className="secondary" disabled={busy} onClick={cancel}>
-          取消
+          {tr("取消")}
         </button>
         <button type="submit" className="primary" disabled={busy}>
-          连接并保存
+          {tr("连接并保存")}
         </button>
       </div>
     </form>

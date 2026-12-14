@@ -2,9 +2,11 @@ import type { Element, ElementContent, Root } from "hast";
 import { memo, useContext, useState } from "react";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useLocale } from "../appearance";
 import { fileMenuEvents, WorkspaceLinks } from "../features/workspace/fileMenu";
 import { localLinkPath } from "../features/workspace/localPath";
 import type { WebSource } from "../generated/contracts";
+import { tr } from "../i18n.ts";
 import { WebPageReader } from "./WebPageReader";
 
 // 只转换正文中的引用，代码和现有链接保留 Markdown 自己的语义。
@@ -60,6 +62,7 @@ export const MarkdownBody = memo(function MarkdownBody({
   fileBase?: string;
   fileRoot?: string;
 }) {
+  useLocale();
   const links = useContext(WorkspaceLinks);
   const [reading, setReading] = useState<{ source: WebSource; paragraph: number } | null>(null);
   return (
@@ -88,7 +91,7 @@ export const MarkdownBody = memo(function MarkdownBody({
                     title={found.title}
                     onClick={() => setReading({ source: found, paragraph: Number(number) })}
                   >
-                    {new URL(found.url).hostname} · 第 {number} 段
+                    {new URL(found.url).hostname} {tr("· 第")} {number} {tr("段")}
                   </button>
                 );
               }
@@ -99,7 +102,7 @@ export const MarkdownBody = memo(function MarkdownBody({
                   target="_blank"
                   rel="noreferrer"
                   title={found.title}
-                  aria-label={`打开来源：${found.title}`}
+                  aria-label={tr("打开来源：{0}", found.title)}
                 >
                   {new URL(found.url).hostname}
                 </a>

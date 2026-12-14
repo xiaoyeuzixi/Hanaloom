@@ -1,4 +1,4 @@
-name: Lyra checks
+name: Hanaloom checks
 
 on:
   pull_request:

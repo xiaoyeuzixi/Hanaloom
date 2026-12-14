@@ -196,7 +196,7 @@ impl Workspace {
         {
             return Err(AppError::new(
                 "workspace_root",
-                "请选择与 Lyra 运行缓存分开的项目目录。",
+                "请选择与 Hanaloom 运行缓存分开的项目目录。",
             ));
         }
         let mut excluded = BTreeSet::new();

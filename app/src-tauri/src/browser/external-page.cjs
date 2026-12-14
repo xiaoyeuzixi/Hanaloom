@@ -32,9 +32,9 @@ async function connect() {
   try {
     connection = await tools.createBrowserWithInfo(
       config,
-      { clientName: "Lyra", cwd: process.cwd() },
+      { clientName: "Hanaloom", cwd: process.cwd() },
       options,
-      { title: "Lyra", workspaceDir: process.cwd() },
+      { title: "Hanaloom", workspaceDir: process.cwd() },
     );
   } catch (error) {
     if (error.message.startsWith("Playwright Extension not found")) throw new Error("extension");

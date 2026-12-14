@@ -3,6 +3,7 @@ import { ArrowUpRight, FolderOpen, UsersRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import type { Snapshot, TaskMemberActivity, WorkTask } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { chatChanges, watchChanges } from "../../state/coalesceReads";
 import { errorMessage } from "../../state/useApplication";
 import { taskModes, teamLabel } from "../team/taskModes";
@@ -41,20 +42,20 @@ function useMembers(id: string) {
   const status =
     error ||
     (!members
-      ? "读取中…"
+      ? tr("读取中…")
       : !members.length
-        ? "待启动"
+        ? tr("待启动")
         : stopped === members.length
-          ? "已全部停止"
+          ? tr("已全部停止")
           : paused && approved !== members.length
-            ? "讨论已暂停"
+            ? tr("讨论已暂停")
             : reviewing
-              ? `${approved}/${members.length} 人认可`
+              ? tr("{0}/{1} 人认可", approved, members.length)
               : active
-                ? `${active} 人运行中`
+                ? tr("{0} 人运行中", active)
                 : done === members.length
-                  ? `${done} 人已完成`
-                  : `${done} 人完成`);
+                  ? tr("{0} 人已完成", done)
+                  : tr("{0} 人完成", done));
   return { members, active, status, errors, done, reviewing };
 }
 
@@ -74,7 +75,7 @@ export function TaskLink({ task, snapshot, open }: Props) {
       </span>
       <small data-live={!!active}>
         {status}
-        {errors > 0 && ` · ${errors} 异常`}
+        {errors > 0 && tr(" · {0} 异常", errors)}
       </small>
       <ArrowUpRight size={14} />
     </button>
@@ -95,13 +96,13 @@ function MemberLine({
     item.status === "running" || item.status === "completed" ? item.position : undefined;
   const label =
     position === "agreed"
-      ? "已认可"
+      ? tr("已认可")
       : position === "objected"
-        ? "有异议"
+        ? tr("有异议")
         : position === "waiting"
           ? busy(item)
-            ? "讨论中"
-            : "未表态"
+            ? tr("讨论中")
+            : tr("未表态")
           : runStatus[item.status];
   return (
     <button type="button" className="task-member" data-state={item.status} onClick={inspect}>
@@ -145,14 +146,14 @@ export function TaskActivity({ task, snapshot, open }: Props) {
   const current = snapshot.activeSessionId === session.id;
   const total = members?.length || task.startMembers.length;
   return (
-    <section className="project-team" aria-label={`${teamLabel(task)}的执行情况`}>
+    <section className="project-team" aria-label={tr("{0}的执行情况", teamLabel(task))}>
       <div className="task-project-name" title={project?.path}>
         <FolderOpen size={16} />
-        <strong>{project?.name ?? "未关联项目"}</strong>
+        <strong>{project?.name ?? tr("未关联项目")}</strong>
       </div>
       <div className="task-team-title">
         <span>
-          {taskModes[task.mode].label} · {total} 人
+          {taskModes[task.mode].label} · {total} {tr("人")}
         </span>
         <h3>{teamLabel(task)}</h3>
         {session.title !== project?.name && session.title !== teamLabel(task) && (
@@ -160,15 +161,21 @@ export function TaskActivity({ task, snapshot, open }: Props) {
         )}
         {!current && (
           <button type="button" className="text-button" onClick={() => open(session.id)}>
-            打开任务 <ArrowUpRight size={13} />
+            {tr("打开任务")} <ArrowUpRight size={13} />
           </button>
         )}
       </div>
       <div className="task-counts" data-live={!!active}>
         <strong>{status}</strong>
-        {errors > 0 && <span className="activity-error">{errors} 人异常</span>}
+        {errors > 0 && (
+          <span className="activity-error">
+            {errors} {tr("人异常")}
+          </span>
+        )}
         {active > 0 && (
-          <span>{reviewing ? `${active} 人讨论中` : `${done} / ${total} 已完成`}</span>
+          <span>
+            {reviewing ? tr("{0} 人讨论中", active) : tr("{0} / {1} 已完成", done, total)}
+          </span>
         )}
       </div>
       {members?.[0] && (
@@ -188,7 +195,7 @@ export function TaskActivity({ task, snapshot, open }: Props) {
               <div className="task-member" key={m.id}>
                 <AgentIcon runtime={m.runtime} size={16} />
                 <strong>{m.name}</strong>
-                <small>已选择</small>
+                <small>{tr("已选择")}</small>
               </div>
             ))}
         {members?.slice(0, showAll ? undefined : 12).map((item) => (
@@ -201,7 +208,7 @@ export function TaskActivity({ task, snapshot, open }: Props) {
         ))}
         {!!members && members.length > 12 && (
           <button className="text-button" type="button" onClick={() => setAll(!showAll)}>
-            {showAll ? "收起" : `查看全部 ${members.length} 人`}
+            {showAll ? tr("收起") : tr("查看全部 {0} 人", members.length)}
           </button>
         )}
       </div>

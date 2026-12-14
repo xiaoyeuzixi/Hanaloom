@@ -165,7 +165,7 @@ impl ChatService {
         let id = root.run.id.clone();
         let session = root.run.session_id.clone();
         std::thread::Builder::new()
-            .name("lyra-review-timeout".into())
+            .name("hanaloom-review-timeout".into())
             .spawn(move || {
                 let mut guard = ReviewGuard::new(Instant::now());
                 loop {

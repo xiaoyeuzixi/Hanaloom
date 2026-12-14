@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HistoryCursor, HistoryResults } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage } from "../../state/useApplication";
 import type { HistoryItem } from "./sessionHistory";
@@ -68,18 +69,18 @@ export function HistoryMatches({
   if (!error && !results)
     return busy && !hasNames ? (
       <p className="field-hint" role="status">
-        正在搜索聊天正文…
+        {tr("正在搜索聊天正文…")}
       </p>
     ) : null;
   if (!error && !results?.hits.length)
     return hasNames ? null : (
       <p className="empty-state" role="status">
-        没有符合条件的会话或消息
+        {tr("没有符合条件的会话或消息")}
       </p>
     );
   return (
-    <section className="session-library-group history-matches" aria-label="聊天正文">
-      <h2>聊天正文</h2>
+    <section className="session-library-group history-matches" aria-label={tr("聊天正文")}>
+      <h2>{tr("聊天正文")}</h2>
       <div className="library-list">
         {results?.hits.map((hit) => {
           const item = items.get(hit.sessionId);
@@ -97,7 +98,11 @@ export function HistoryMatches({
                 </span>
                 <span className="history-excerpt">
                   <strong>
-                    {hit.speaker === "助手" && hit.runtime ? runtimeName(hit.runtime) : hit.speaker}
+                    {hit.speaker === "助手" && hit.runtime
+                      ? runtimeName(hit.runtime)
+                      : hit.speaker === "助手" || hit.speaker === "用户" || hit.speaker === "系统"
+                        ? tr(hit.speaker)
+                        : hit.speaker}
                   </strong>
                   {hit.leading}
                   <mark>{hit.matched}</mark>
@@ -117,7 +122,7 @@ export function HistoryMatches({
           disabled={busy}
           onClick={() => void read(results?.nextCursor ?? null)}
         >
-          {busy ? "正在读取…" : error ? "重试搜索" : "更多匹配消息"}
+          {busy ? tr("正在读取…") : error ? tr("重试搜索") : tr("更多匹配消息")}
         </button>
       )}
     </section>

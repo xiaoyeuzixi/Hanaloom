@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 import type { RunCacheAction, RunCacheResult } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage, native } from "../../state/useApplication";
 import { DiagnosticsExport } from "./DiagnosticsExport";
 
@@ -59,20 +60,24 @@ export function RunCacheSection() {
   const canClean = (result?.profiles ?? 0) > 0;
   return (
     <section className="settings-section" aria-labelledby="run-cache-heading">
-      <h3 id="run-cache-heading">本机存储</h3>
+      <h3 id="run-cache-heading">{tr("本机存储")}</h3>
       <div className="storage-setting-row">
         <div>
-          <strong>运行缓存</strong>
+          <strong>{tr("运行缓存")}</strong>
           <p className="field-hint" role="status">
             {operation === "clean"
-              ? "正在清理…"
+              ? tr("正在清理…")
               : result
                 ? result.removed
-                  ? `已清理 ${formatSize(result.removedBytes)} · 剩余可清理 ${formatSize(result.bytes)}`
-                  : `可清理 ${formatSize(result.bytes)}`
+                  ? tr(
+                      "已清理 {0} · 剩余可清理 {1}",
+                      formatSize(result.removedBytes),
+                      formatSize(result.bytes),
+                    )
+                  : tr("可清理 {0}", formatSize(result.bytes))
                 : error
-                  ? "缓存大小暂不可用"
-                  : "正在检查缓存…"}
+                  ? tr("缓存大小暂不可用")
+                  : tr("正在检查缓存…")}
           </p>
         </div>
         <button
@@ -81,13 +86,17 @@ export function RunCacheSection() {
           disabled={!native || !!operation || (!result && !error)}
           onClick={() => void run(canClean ? "clean" : "inspect")}
         >
-          {operation === "clean" ? "正在清理…" : canClean ? "清理缓存" : "重新检查"}
+          {operation === "clean" ? tr("正在清理…") : canClean ? tr("清理缓存") : tr("重新检查")}
         </button>
       </div>
-      <p className="field-hint">清理已退出 Agent 的临时配置。会话、项目文件和交付物安全保留。</p>
+      <p className="field-hint">
+        {tr("清理已退出 Agent 的临时配置。会话、项目文件和交付物安全保留。")}
+      </p>
       {error && <p role="alert">{error}</p>}
       {!!result?.errors && (
-        <p role="alert">有 {result.errors} 个临时目录无法处理，可稍后重新检查。</p>
+        <p role="alert">
+          {tr("有")} {result.errors} {tr("个临时目录无法处理，可稍后重新检查。")}
+        </p>
       )}
       <DiagnosticsExport />
     </section>

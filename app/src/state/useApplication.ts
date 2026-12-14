@@ -2,15 +2,17 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppError, ChatStart, ChatStarted, Command, Snapshot } from "../generated/contracts";
+import { tr } from "../i18n.ts";
+import { nativeText } from "../nativeText";
 import { coalesceReads } from "./coalesceReads";
 
 export const native = isTauri();
 
 export function errorMessage(error: unknown): string {
   if (typeof error === "object" && error !== null && "message" in error) {
-    return String((error as AppError).message);
+    return nativeText(String((error as AppError).message));
   }
-  return "操作未完成，请重试。你的输入已保留。";
+  return tr("操作未完成，请重试。你的输入已保留。");
 }
 
 export function useApplication() {
@@ -33,7 +35,7 @@ export function useApplication() {
       knownRevision: current.current?.revision ?? null,
     });
     if (next) accept(next);
-    if (!current.current) throw new Error("应用状态尚未就绪。");
+    if (!current.current) throw new Error(tr("应用状态尚未就绪。"));
     return current.current;
   }, [accept]);
   const refresh = useCallback(async () => {
@@ -81,7 +83,7 @@ export function useApplication() {
           else unlisten = stop;
         })
         .catch(() => {
-          if (!disposed) setError("实时同步连接失败，重新聚焦窗口可刷新状态。");
+          if (!disposed) setError(tr("实时同步连接失败，重新聚焦窗口可刷新状态。"));
         })
         .finally(reads.refresh);
       window.addEventListener("focus", reads.refresh);

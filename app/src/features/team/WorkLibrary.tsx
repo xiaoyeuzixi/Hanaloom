@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocale } from "../../appearance";
 import { AgentIcon } from "../../components/AgentIcon";
 import { CompactSelect } from "../../components/CompactSelect";
 import { Modal } from "../../components/Modal";
@@ -40,6 +41,7 @@ import type {
   TeamPrompt,
   WorkTask,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { chatChanges, watchChanges } from "../../state/coalesceReads";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage } from "../../state/useApplication";
@@ -81,7 +83,7 @@ const modeIcons = {
 
 function ModePicker({ mode, choose }: { mode: TaskMode; choose: (id: TaskMode) => void }) {
   return (
-    <fieldset className="task-kinds" aria-label="任务类型">
+    <fieldset className="task-kinds" aria-label={tr("任务类型")}>
       {taskModeIds.map((id) => {
         const Icon = modeIcons[id];
         const { label, hint } = taskModes[id];
@@ -108,18 +110,18 @@ function ModePicker({ mode, choose }: { mode: TaskMode; choose: (id: TaskMode) =
 function ModeGuide({ mode }: { mode: TaskMode }) {
   const { purpose, daily, coding } = taskModes[mode];
   return (
-    <aside className="task-guide" aria-label="适用场景" aria-live="polite" aria-atomic="true">
+    <aside className="task-guide" aria-label={tr("适用场景")} aria-live="polite" aria-atomic="true">
       <div key={mode}>
         <strong>{purpose}</strong>
         <dl>
           <dt>
             <Coffee size={14} aria-hidden="true" />
-            日常
+            {tr("日常")}
           </dt>
           <dd>{daily}</dd>
           <dt>
             <CodeXml size={14} aria-hidden="true" />
-            编程
+            {tr("编程")}
           </dt>
           <dd>{coding}</dd>
         </dl>
@@ -138,23 +140,23 @@ function CollaborationPicker({
   discussion: boolean;
 }) {
   return (
-    <fieldset className="collaboration-picker" aria-label="协作方式">
+    <fieldset className="collaboration-picker" aria-label={tr("协作方式")}>
       <button type="button" aria-pressed={!hosted} onClick={() => choose(false)}>
         <strong>
           <UsersRound size={15} />
-          自主协作
+          {tr("自主协作")}
         </strong>
         <small>
-          {discussion ? "适合交换不同观点，成员直接交流" : "适合分工清楚、能各自验证的工作"}
+          {discussion ? tr("适合交换不同观点，成员直接交流") : tr("适合分工清楚、能各自验证的工作")}
         </small>
       </button>
       <button type="button" aria-pressed={hosted} onClick={() => choose(true)}>
         <strong>
           <MessagesSquare size={15} />
-          有主持人 <span>+1 人</span>
+          {tr("有主持人")} <span>{tr("+1 人")}</span>
         </strong>
         <small>
-          {discussion ? "适合梳理分歧，成员仍独立判断" : "适合跨模块协调、处理冲突和汇总"}
+          {discussion ? tr("适合梳理分歧，成员仍独立判断") : tr("适合跨模块协调、处理冲突和汇总")}
         </small>
       </button>
     </fieldset>
@@ -174,7 +176,7 @@ function BatchMembers({
 }) {
   const { runtimeName } = useIntegrations();
   const [sourceId, select] = useState(roster.at(-1)?.id);
-  const [prefix, rename] = useState("成员");
+  const [prefix, rename] = useState(tr("成员"));
   const remaining = limit - roster.length;
   const [amount, setAmount] = useState(String(Math.min(5, remaining)));
   const source = roster.find((m) => m.id === sourceId);
@@ -182,7 +184,7 @@ function BatchMembers({
   const valid = source && Number.isInteger(count) && count > 0 && count <= remaining;
   if (!source) return null;
   return (
-    <Modal title="批量添加成员" className="work-batch" onClose={close}>
+    <Modal title={tr("批量添加成员")} className="work-batch" onClose={close}>
       <form
         className="dialog-body"
         onSubmit={(event) => {
@@ -191,9 +193,9 @@ function BatchMembers({
         }}
       >
         <div className="model-field">
-          <span>沿用成员配置</span>
+          <span>{tr("沿用成员配置")}</span>
           <CompactSelect
-            aria-label="沿用成员配置"
+            aria-label={tr("沿用成员配置")}
             value={source.id}
             label={`${source.name} · ${runtimeName(source.runtime)}`}
             onValueChange={select}
@@ -207,7 +209,7 @@ function BatchMembers({
         </div>
         <div className="batch-entry">
           <label>
-            名称前缀
+            {tr("名称前缀")}
             <input
               value={prefix}
               maxLength={36}
@@ -216,7 +218,7 @@ function BatchMembers({
             />
           </label>
           <label>
-            添加人数
+            {tr("添加人数")}
             <input
               type="number"
               min={1}
@@ -228,14 +230,15 @@ function BatchMembers({
           </label>
         </div>
         <p className="field-hint">
-          最多 {limit} 位成员，还可添加 {remaining} 位。沿用所选成员的配置和分工。
+          {tr("最多")} {limit} {tr("位成员，还可添加")} {remaining}{" "}
+          {tr("位。沿用所选成员的配置和分工。")}
         </p>
         <div className="dialog-actions">
           <button className="secondary" type="button" onClick={close}>
-            取消
+            {tr("取消")}
           </button>
           <button className="primary" type="submit" disabled={!valid}>
-            {valid ? `添加 ${count} 人` : "添加成员"}
+            {valid ? tr("添加 {0} 人", count) : tr("添加成员")}
           </button>
         </div>
       </form>
@@ -332,32 +335,34 @@ export function WorkLibrary({
   const create = () => edit(teams ? { type: "team" } : { type: "task" });
   const Icon = teams ? UsersRound : ClipboardList;
   return (
-    <section className="work-library" aria-label={teams ? "团队管理" : "任务管理"}>
+    <section className="work-library" aria-label={teams ? tr("团队管理") : tr("任务管理")}>
       <header className="work-toolbar">
         {!teams && (
           <div className="work-segments">
-            {["全部", "待启动", "运行中", "已结束"].map((label) => (
+            {(["全部", "待启动", "运行中", "已结束"] as const).map((label) => (
               <button
                 key={label}
                 type="button"
                 aria-pressed={tab === label}
                 onClick={() => setTab(label)}
               >
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
         )}
         {!teams && (
           <CompactSelect
-            aria-label="筛选任务类型"
+            aria-label={tr("筛选任务类型")}
             value={kind}
             label={
-              taskModeIds.find((k) => k === kind) ? taskModes[kind as TaskMode].label : "全部类型"
+              taskModeIds.find((k) => k === kind)
+                ? taskModes[kind as TaskMode].label
+                : tr("全部类型")
             }
             onValueChange={setKind}
           >
-            <option value="">全部类型</option>
+            <option value="">{tr("全部类型")}</option>
             {taskModeIds.map((k) => (
               <option key={k} value={k}>
                 {taskModes[k].label}
@@ -369,34 +374,34 @@ export function WorkLibrary({
           <Search size={15} />
           <input
             type="search"
-            aria-label={teams ? "搜索团队" : "搜索任务"}
+            aria-label={teams ? tr("搜索团队") : tr("搜索任务")}
             value={search}
-            placeholder={teams ? "搜索团队或成员" : "搜索任务或项目"}
+            placeholder={teams ? tr("搜索团队或成员") : tr("搜索任务或项目")}
             onChange={(e) => query(e.target.value)}
           />
         </label>
         <button type="button" className="primary" disabled={busy} onClick={create}>
           <Plus size={16} />
-          {teams ? "新建团队" : "新建任务"}
+          {teams ? tr("新建团队") : tr("新建任务")}
         </button>
       </header>
       {!teams && !runs ? (
-        <p className="field-hint">正在读取任务…</p>
+        <p className="field-hint">{tr("正在读取任务…")}</p>
       ) : count === 0 ? (
         <div className="work-empty">
           <Icon size={30} strokeWidth={1.5} />
           <h2>
             {needle || (!teams && (tab !== "全部" || kind))
-              ? "没有匹配的记录"
+              ? tr("没有匹配的记录")
               : teams
-                ? "组建你的团队"
-                : "从一个目标开始"}
+                ? tr("组建你的团队")
+                : tr("从一个目标开始")}
           </h2>
           {!needle && (teams || (!kind && tab === "全部")) && (
             <p>
               {teams
-                ? "保存常用的 Agent 和分工，下次创建任务时可以直接选用。"
-                : "选择任务类型和成员，也可以先保存目标。"}
+                ? tr("保存常用的 Agent 和分工，下次创建任务时可以直接选用。")
+                : tr("选择任务类型和成员，也可以先保存目标。")}
             </p>
           )}
         </div>
@@ -414,12 +419,12 @@ export function WorkLibrary({
                     <span>
                       <strong>{team.name}</strong>
                       <small>
-                        {team.members.length} 名成员 ·{" "}
-                        {projects.get(team.projectId) ?? "未关联项目"} ·{" "}
+                        {team.members.length} {tr("名成员 ·")}{" "}
+                        {projects.get(team.projectId) ?? tr("未关联项目")} ·{" "}
                         {team.members
                           .slice(0, 5)
                           .map((m) => m.name)
-                          .join("、")}
+                          .join(tr("、"))}
                       </small>
                     </span>
                   </button>
@@ -428,13 +433,13 @@ export function WorkLibrary({
                     className="work-use"
                     onClick={() => edit({ type: "task", team })}
                   >
-                    用此团队新建任务
+                    {tr("用此团队新建任务")}
                     <ChevronRight size={14} />
                   </button>
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`编辑团队 ${team.name}`}
+                    aria-label={tr("编辑团队 {0}", team.name)}
                     onClick={() => edit({ type: "team", team })}
                   >
                     <Pencil size={15} />
@@ -442,7 +447,7 @@ export function WorkLibrary({
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`删除团队 ${team.name}`}
+                    aria-label={tr("删除团队 {0}", team.name)}
                     onClick={() => {
                       report("");
                       ask(team);
@@ -461,20 +466,24 @@ export function WorkLibrary({
                   >
                     <span className="work-indicator" data-status={run?.status ?? "idle"}>
                       <i />
-                      {run ? runStatus[run.status] : "待启动"}
+                      {run ? runStatus[run.status] : tr("待启动")}
                     </span>
                     <span>
                       <strong>{session.title}</strong>
                       <small>
                         {[
                           taskModes[task.mode].label,
-                          task.hostId ? "有主持人" : "",
+                          task.hostId ? tr("有主持人") : "",
                           project,
                           teamLabel(task),
                           run
-                            ? `${run.agents} 位参与`
-                            : `已选 ${task.startMembers.length} / ${task.collaborators.length + 1} 人`,
-                          run?.errors ? `${run.errors} 次异常` : "",
+                            ? tr("{0} 位参与", run.agents)
+                            : tr(
+                                "已选 {0} / {1} 人",
+                                task.startMembers.length,
+                                task.collaborators.length + 1,
+                              ),
+                          run?.errors ? tr("{0} 次异常", run.errors) : "",
                         ]
                           .filter(Boolean)
                           .join(" · ")}
@@ -493,20 +502,20 @@ export function WorkLibrary({
                       }
                     >
                       {task.startMembers.length === 0
-                        ? "选择成员"
-                        : `启动 ${task.startMembers.length} 人`}
+                        ? tr("选择成员")
+                        : tr("启动 {0} 人", task.startMembers.length)}
                     </button>
                   ) : (
                     <button type="button" className="work-use" onClick={() => open(session.id)}>
-                      打开会话
+                      {tr("打开会话")}
                       <ChevronRight size={14} />
                     </button>
                   )}
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`复制任务 ${session.title}`}
-                    title="复制为新任务"
+                    aria-label={tr("复制任务 {0}", session.title)}
+                    title={tr("复制为新任务")}
                     onClick={() => edit({ type: "task", task, copy: true })}
                   >
                     <Copy size={15} />
@@ -516,13 +525,17 @@ export function WorkLibrary({
         </div>
       )}
       {remove && (
-        <Modal title="删除团队？" onClose={() => ask(undefined)}>
+        <Modal title={tr("删除团队？")} onClose={() => ask(undefined)}>
           <div className="dialog-body">
-            <p>删除「{remove.name}」后，已经创建的任务仍保留原成员和分工。</p>
+            <p>
+              {tr("删除「")}
+              {remove.name}
+              {tr("」后，已经创建的任务仍保留原成员和分工。")}
+            </p>
             {failed && <p role="alert">{failed}</p>}
             <div className="dialog-actions">
               <button type="button" className="secondary" onClick={() => ask(undefined)}>
-                取消
+                {tr("取消")}
               </button>
               <button
                 type="button"
@@ -530,10 +543,10 @@ export function WorkLibrary({
                 disabled={busy}
                 onClick={async () => {
                   if (await mutate({ type: "deleteTeam", teamId: remove.id })) ask(undefined);
-                  else report("删除未完成，请检查团队是否有更新。");
+                  else report(tr("删除未完成，请检查团队是否有更新。"));
                 }}
               >
-                删除团队
+                {tr("删除团队")}
               </button>
             </div>
           </div>
@@ -565,6 +578,7 @@ const RosterRow = memo(function RosterRow({
   toggle: (id: string, checked: boolean) => void;
   remove?: (id: string) => void;
 }) {
+  useLocale();
   const { runtimeName } = useIntegrations();
   return (
     <div className="work-member" data-selected={checked ?? false}>
@@ -573,7 +587,7 @@ const RosterRow = memo(function RosterRow({
           <input
             type={single ? "radio" : "checkbox"}
             name={single ? "single-member" : undefined}
-            aria-label={`启动 ${m.name}`}
+            aria-label={tr("启动 {0}", m.name)}
             checked={checked}
             disabled={disabled}
             onChange={(event) => toggle(m.id, event.target.checked)}
@@ -584,20 +598,20 @@ const RosterRow = memo(function RosterRow({
       <button
         type="button"
         className="work-body"
-        aria-label={`配置 ${m.name}`}
+        aria-label={tr("配置 {0}", m.name)}
         onClick={() => edit(m)}
       >
         <AgentIcon runtime={m.runtime} size={22} />
         <span>
           <strong>
             {m.name}
-            {primary && <em>会话窗口</em>}
+            {primary && <em>{tr("会话窗口")}</em>}
           </strong>
           <small>
             {runtimeName(m.runtime)} ·{" "}
-            {m.model?.modelId ?? m.nativeModel?.modelId ?? "工具默认模型"}
+            {m.model?.modelId ?? m.nativeModel?.modelId ?? tr("工具默认模型")}
             {` · ${permissionLabels[m.permission]}`}
-            {personal ? " · 个人提示词" : ""}
+            {personal ? tr(" · 个人提示词") : ""}
           </small>
         </span>
         <Pencil size={14} />
@@ -606,7 +620,7 @@ const RosterRow = memo(function RosterRow({
         <button
           className="icon-button"
           type="button"
-          aria-label={`移除 ${m.name}`}
+          aria-label={tr("移除 {0}", m.name)}
           onClick={() => remove(m.id)}
         >
           <X size={15} />
@@ -665,7 +679,7 @@ export function WorkEditor({
     teamEdit
       ? (edit.team?.name ?? "")
       : (production?.session.title ??
-          Array.from(`${original?.title ?? ""}${retry ? " · 重试" : copy ? " 副本" : ""}`)
+          Array.from(`${original?.title ?? ""}${retry ? tr(" · 重试") : copy ? tr(" 副本") : ""}`)
             .slice(0, 120)
             .join("")),
   );
@@ -698,7 +712,7 @@ export function WorkEditor({
     if (task && original)
       return [...original.members, ...task.collaborators].filter((m) => m.id !== originalHost);
     const selected = snapshot.sessions.find((s) => s.id === snapshot.activeSessionId)?.members[0];
-    const primary = { ...createMember("成员 1"), ...initialAgent };
+    const primary = { ...createMember(tr("成员 1")), ...initialAgent };
     if (selected) {
       primary.runtime = selected.runtime;
       primary.model = selected.model;
@@ -751,8 +765,9 @@ export function WorkEditor({
   );
   const limit = teamEdit ? rosterLimit : workerLimit(mode, host);
   const hostSource = roster.find((member) => member.id === selectedIds[0]) ?? primary;
-  let hostName = "主持人";
-  for (let i = 2; roster.some((member) => member.name === hostName); i++) hostName = `主持人 ${i}`;
+  let hostName = tr("主持人");
+  for (let i = 2; roster.some((member) => member.name === hostName); i++)
+    hostName = tr("主持人 {0}", i);
   const facilitator = configuredHost ?? { ...hostSource, id: hostId, name: hostName, prompt: "" };
   const activeHost =
     !teamEdit && host
@@ -783,7 +798,7 @@ export function WorkEditor({
     (teamEdit || (!tooMany && !needsSwarm && goalLength <= 20000));
   const filter = members.length > 8 ? rosterQuery.toLowerCase().trim() : "";
   function add() {
-    const m = createMember(`成员 ${roster.length + 1}`);
+    const m = createMember(tr("成员 {0}", roster.length + 1));
     const first = roster[0];
     if (first) {
       m.runtime = first.runtime;
@@ -836,7 +851,7 @@ export function WorkEditor({
       if (!saved) return;
       if (start) {
         if ((await launch(id, saved.revision)) || producing) close();
-        else fail("任务已保存，尚未成功启动。");
+        else fail(tr("任务已保存，尚未成功启动。"));
       } else {
         if (snapshot.view !== "tasks") await mutate({ type: "navigate", view: "tasks" });
         close();
@@ -852,15 +867,15 @@ export function WorkEditor({
       title={
         teamEdit
           ? edit.team
-            ? "编辑团队"
-            : "新建团队"
+            ? tr("编辑团队")
+            : tr("新建团队")
           : producing
-            ? "制作成员与权限"
+            ? tr("制作成员与权限")
             : retry
-              ? "重新创建任务"
+              ? tr("重新创建任务")
               : task && !copy
-                ? "编辑任务"
-                : "新建任务"
+                ? tr("编辑任务")
+                : tr("新建任务")
       }
       onClose={() => {
         if (!disabled) close();
@@ -880,43 +895,45 @@ export function WorkEditor({
         <div className="work-fields" ref={fields}>
           {!teamEdit && !producing && <ModeGuide mode={mode} />}
           <label>
-            {teamEdit ? "团队名称" : "任务名称"}
+            {teamEdit ? tr("团队名称") : tr("任务名称")}
             <input
-              aria-label={teamEdit ? "团队名称" : "任务名称"}
+              aria-label={teamEdit ? tr("团队名称") : tr("任务名称")}
               maxLength={teamEdit ? 80 : 120}
               value={name}
-              placeholder={teamEdit ? "给团队取个名字" : "可选，留空时使用目标首行"}
+              placeholder={teamEdit ? tr("给团队取个名字") : tr("可选，留空时使用目标首行")}
               onChange={(e) => rename(e.target.value)}
             />
           </label>
           {!teamEdit && (
             <>
               <label>
-                {producing ? "全员认可的方案" : "任务目标"}
+                {producing ? tr("全员认可的方案") : tr("任务目标")}
                 <textarea
                   readOnly={producing}
                   rows={producing ? 7 : 4}
                   value={goal}
-                  placeholder="希望完成什么？可以写下交付物和重要要求。"
+                  placeholder={tr("希望完成什么？可以写下交付物和重要要求。")}
                   onChange={(e) => setGoal(e.target.value)}
                 />
               </label>
               {producing && (
-                <p className="field-hint">要改方案，请回到会话补充意见，让团队继续讨论。</p>
+                <p className="field-hint">{tr("要改方案，请回到会话补充意见，让团队继续讨论。")}</p>
               )}
               {goalLength > 20000 && (
-                <p role="alert">已保留全部内容。请精简 {goalLength - 20000} 字后保存。</p>
+                <p role="alert">
+                  {tr("已保留全部内容。请精简")} {goalLength - 20000} {tr("字后保存。")}
+                </p>
               )}
             </>
           )}
           <div className="work-context">
             <Folder size={15} />
             <CompactSelect
-              aria-label={teamEdit ? "团队项目" : "任务项目"}
+              aria-label={teamEdit ? tr("团队项目") : tr("任务项目")}
               value={project}
               label={
                 snapshot.projects.find((p) => p.id === project)?.name ??
-                (producing ? "自动创建独立项目" : "不使用项目")
+                (producing ? tr("自动创建独立项目") : tr("不使用项目"))
               }
               onValueChange={async (value) => {
                 if (value !== "__pick__") {
@@ -927,7 +944,7 @@ export function WorkEditor({
                   const path = await folderPicker({
                     directory: true,
                     multiple: false,
-                    title: "打开项目文件夹",
+                    title: tr("打开项目文件夹"),
                   });
                   if (!path) return;
                   const next = await mutate({ type: "addProject", path });
@@ -937,27 +954,27 @@ export function WorkEditor({
                 }
               }}
             >
-              <option value="">{producing ? "自动创建独立项目" : "不使用项目"}</option>
+              <option value="">{producing ? tr("自动创建独立项目") : tr("不使用项目")}</option>
               {snapshot.projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-              <option value="__pick__">打开项目文件夹…</option>
+              <option value="__pick__">{tr("打开项目文件夹…")}</option>
             </CompactSelect>
             {discussion && (
               <span className="work-readonly">
                 {mode === "discussThenBuild"
-                  ? "全员只读讨论，认可方案后等你确认制作"
+                  ? tr("全员只读讨论，认可方案后等你确认制作")
                   : mode === "discussPlan"
-                    ? "全员只读，认可同一版方案后结束"
-                    : "独立构思，只读，互不可见"}
+                    ? tr("全员只读，认可同一版方案后结束")
+                    : tr("独立构思，只读，互不可见")}
               </span>
             )}
           </div>
           {producing && !discussion && (
             <p className="field-hint">
-              已选中原讨论成员。点击成员可调整文件权限和分工，确认后直接开始制作。
+              {tr("已选中原讨论成员。点击成员可调整文件权限和分工，确认后直接开始制作。")}
             </p>
           )}
           {!teamEdit && !single && mode !== "brainstorm" && !producing && (
@@ -967,32 +984,33 @@ export function WorkEditor({
             <button
               className="work-body work-host"
               type="button"
-              aria-label="单独设置主持人"
+              aria-label={tr("单独设置主持人")}
               onClick={() => editMember(facilitator)}
             >
               <AgentIcon runtime={activeHost.runtime} size={22} />
               <span>
                 <strong>
-                  {activeHost.name}
-                  {activeHost.name !== "主持人" && " · 主持人"}
+                  {activeHost.name === "主持人" ? tr("主持人") : activeHost.name + tr(" · 主持人")}
                 </strong>
                 <small>
                   {runtimeName(activeHost.runtime)} ·{" "}
-                  {activeHost.model?.modelId ?? activeHost.nativeModel?.modelId ?? "工具默认模型"}
-                  {` · ${permissionLabels[activeHost.permission]} · ${configuredHost ? "独立配置" : "沿用首位工作成员的配置"}`}
+                  {activeHost.model?.modelId ??
+                    activeHost.nativeModel?.modelId ??
+                    tr("工具默认模型")}
+                  {` · ${permissionLabels[activeHost.permission]} · ${configuredHost ? tr("独立配置") : tr("沿用首位工作成员的配置")}`}
                 </small>
               </span>
               <span className="work-host-edit">
                 <Pencil size={13} />
-                单独设置
+                {tr("单独设置")}
               </span>
             </button>
           )}
           {!teamEdit && snapshot.teams.length > 0 && (
             <CompactSelect
-              aria-label="选择团队"
+              aria-label={tr("选择团队")}
               value={picked}
-              label={teamName ?? "临时组队"}
+              label={teamName ?? tr("临时组队")}
               onValueChange={(value) => {
                 const team = snapshot.teams.find((t) => t.id === value);
                 if (team) {
@@ -1014,7 +1032,7 @@ export function WorkEditor({
                 } else {
                   pick("");
                   setTeamName(null);
-                  setRoster([{ ...createMember("成员 1"), ...initialAgent }]);
+                  setRoster([{ ...createMember(tr("成员 1")), ...initialAgent }]);
                   setPreset({ ...noPreset, modes: { [hostId]: preset.modes[hostId] ?? "append" } });
                   setPrompts({
                     ...prompts,
@@ -1025,10 +1043,10 @@ export function WorkEditor({
                 }
               }}
             >
-              <option value="">临时组队</option>
+              <option value="">{tr("临时组队")}</option>
               {snapshot.teams.map((team) => (
                 <option key={team.id} value={team.id}>
-                  {team.name} · {team.members.length} 人
+                  {team.name} · {team.members.length} {tr("人")}
                 </option>
               ))}
             </CompactSelect>
@@ -1042,18 +1060,18 @@ export function WorkEditor({
           />
           <div className="roster-toolbar">
             <strong>
-              {teamEdit ? "成员" : "本次启动"}{" "}
+              {teamEdit ? tr("成员") : tr("本次启动")}{" "}
               <span aria-live="polite">
                 {teamEdit
                   ? `${members.length} / ${limit}`
-                  : `已选 ${selected.size} / 上限 ${limit} 人`}
+                  : tr("已选 {0} / 上限 {1} 人", selected.size, limit)}
               </span>
             </strong>
             {members.length > 8 && (
               <input
                 type="search"
-                aria-label="查找成员"
-                placeholder="查找成员或工具"
+                aria-label={tr("查找成员")}
+                placeholder={tr("查找成员或工具")}
                 value={rosterQuery}
                 onChange={(e) => searchMembers(e.target.value)}
               />
@@ -1062,11 +1080,11 @@ export function WorkEditor({
               <>
                 <button type="button" className="work-use" onClick={add}>
                   <Plus size={14} />
-                  添加成员
+                  {tr("添加成员")}
                 </button>
                 <button type="button" className="work-use" onClick={() => setBatch(true)}>
                   <UserRoundPlus size={14} />
-                  批量添加
+                  {tr("批量添加")}
                 </button>
               </>
             )}
@@ -1074,18 +1092,20 @@ export function WorkEditor({
           {!teamEdit && (
             <div className="roster-selection">
               <span>
-                {host ? `${selected.size} 位工作成员 + 1 位主持人` : `名单 ${members.length} 人`}
-                {` · 当前并发上限 ${snapshot.maxConcurrentRuns} 人`}
+                {host
+                  ? tr("{0} 位工作成员 + 1 位主持人", selected.size)
+                  : tr("名单 {0} 人", members.length)}
+                {tr(" · 当前并发上限 {0} 人", snapshot.maxConcurrentRuns)}
               </span>
               {!single && (
                 <button
                   type="button"
                   className="text-button"
                   disabled={members.length > limit}
-                  title={members.length > limit ? `最多选择 ${limit} 人` : undefined}
+                  title={members.length > limit ? tr("最多选择 {0} 人", limit) : undefined}
                   onClick={() => selectMembers(members.map((m) => m.id))}
                 >
-                  全选
+                  {tr("全选")}
                 </button>
               )}
               <button
@@ -1094,7 +1114,7 @@ export function WorkEditor({
                 disabled={!selected.size}
                 onClick={() => selectMembers([])}
               >
-                清空
+                {tr("清空")}
               </button>
             </div>
           )}
@@ -1123,40 +1143,45 @@ export function WorkEditor({
           {!teamEdit && !single && mode !== "swarm" && members.length >= limit && !producing && (
             <p className="field-hint" role={needsSwarm ? "alert" : undefined}>
               {needsSwarm
-                ? `已超过 ${limit} 位工作成员上限，请减少勾选或`
-                : "如需 10 位及以上工作成员，请"}
+                ? tr("已超过 {0} 位工作成员上限，请减少勾选或", limit)
+                : tr("如需 10 位及以上工作成员，请")}
               <button type="button" className="text-button" onClick={() => setMode("swarm")}>
-                切换到 Agent 集群
+                {tr("切换到 Agent 集群")}
               </button>
             </p>
           )}
           {tooMany && (
             <p className="field-hint" role="alert">
-              主持人需要一个名额，当前名单已满 {rosterLimit} 人。
+              {tr("主持人需要一个名额，当前名单已满")} {rosterLimit} {tr("人。")}
             </p>
           )}
           {!single && !teamEdit && !teamName && (
             <button type="button" className="work-use save-as-team" onClick={() => template(true)}>
               <BookmarkPlus size={14} />
-              存为团队
+              {tr("存为团队")}
             </button>
           )}
           <p className="field-hint">
             {teamEdit
-              ? "保存团队只保留名单、项目和预设。点击成员可设置工具、模型、权限和提示词。"
+              ? tr("保存团队只保留名单、项目和预设。点击成员可设置工具、模型、权限和提示词。")
               : single
-                ? "这位 Agent 独立完成本次请求，仍可为新任务创建团队。"
+                ? tr("这位 Agent 独立完成本次请求，仍可为新任务创建团队。")
                 : mode === "brainstorm"
-                  ? "每个人只收到你的要求和自己的历史答案。补充要求会分别发给仍在构思的成员。"
+                  ? tr("每个人只收到你的要求和自己的历史答案。补充要求会分别发给仍在构思的成员。")
                   : selected.size
                     ? host
-                      ? "主持人负责协调和汇总。成员可以直接交流，具体分工由你指定或交给团队协商。"
-                      : "第一位勾选的成员显示在会话窗口。成员可以直接交流，回复可在运行详情中查看。"
-                    : "暂时不选人也可以保存任务。"}
+                      ? tr(
+                          "主持人负责协调和汇总。成员可以直接交流，具体分工由你指定或交给团队协商。",
+                        )
+                      : tr(
+                          "第一位勾选的成员显示在会话窗口。成员可以直接交流，回复可在运行详情中查看。",
+                        )
+                    : tr("暂时不选人也可以保存任务。")}
           </p>
           {!teamEdit && total > snapshot.maxConcurrentRuns && (
             <p className="field-hint">
-              当前并发上限为 {snapshot.maxConcurrentRuns}。可以先保存任务，调整并发上限后再启动。
+              {tr("当前并发上限为")} {snapshot.maxConcurrentRuns}
+              {tr("。可以先保存任务，调整并发上限后再启动。")}
             </p>
           )}
           {(error || issue) && <p role="alert">{[issue, error].filter(Boolean).join(" ")}</p>}
@@ -1164,7 +1189,7 @@ export function WorkEditor({
       </div>
       <footer className="modal-actions">
         <button type="button" className="secondary" disabled={disabled} onClick={close}>
-          取消
+          {tr("取消")}
         </button>
         {teamEdit ? (
           <button
@@ -1174,7 +1199,7 @@ export function WorkEditor({
             onClick={() => void save(false)}
           >
             <Check size={15} />
-            保存团队
+            {tr("保存团队")}
           </button>
         ) : (
           <>
@@ -1185,7 +1210,7 @@ export function WorkEditor({
                 disabled={!canSave}
                 onClick={() => void save(false)}
               >
-                保存任务
+                {tr("保存任务")}
               </button>
             )}
             <button
@@ -1195,8 +1220,8 @@ export function WorkEditor({
               onClick={() => void save(true)}
             >
               {selected.size
-                ? `${producing ? "确认方案并制作 ·" : "启动"} ${total} 人`
-                : "请先选择成员"}
+                ? tr("{0} {1} 人", producing ? tr("确认方案并制作 ·") : tr("启动"), total)
+                : tr("请先选择成员")}
             </button>
           </>
         )}
@@ -1223,7 +1248,7 @@ export function WorkEditor({
         />
       )}
       {savingTemplate && (
-        <Modal title="存为团队" onClose={() => template(false)}>
+        <Modal title={tr("存为团队")} onClose={() => template(false)}>
           <form
             className="dialog-body"
             onSubmit={async (e) => {
@@ -1244,7 +1269,7 @@ export function WorkEditor({
             }}
           >
             <label>
-              团队名称
+              {tr("团队名称")}
               <input
                 maxLength={80}
                 required
@@ -1255,10 +1280,10 @@ export function WorkEditor({
             {error && <p role="alert">{error}</p>}
             <div className="dialog-actions">
               <button type="button" className="secondary" onClick={() => template(false)}>
-                取消
+                {tr("取消")}
               </button>
               <button type="submit" className="primary" disabled={!templateName.trim() || disabled}>
-                保存团队
+                {tr("保存团队")}
               </button>
             </div>
           </form>
@@ -1267,7 +1292,7 @@ export function WorkEditor({
       {editing && (
         <MemberEditor
           key={editing.id}
-          title={editing.id === hostId ? "主持人设置" : undefined}
+          title={editing.id === hostId ? tr("主持人设置") : undefined}
           member={discussion ? { ...editing, permission: "readOnly" } : editing}
           permissionCeiling={discussion ? "readOnly" : "full"}
           preset={preset}

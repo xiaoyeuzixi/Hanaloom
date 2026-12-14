@@ -175,6 +175,7 @@ pub(super) fn view(s: &mut Store, query: StateQuery) -> Result<Value, AppError> 
     }
     if include(Section::Settings) {
         result["theme"] = json!(data.theme);
+        result["language"] = json!(data.language);
         result["reducedMotion"] = json!(data.reduced_motion);
         result["windowCloseBehavior"] = json!(data.window_close_behavior);
         result["desktopTools"] = json!(data.desktop_tools);

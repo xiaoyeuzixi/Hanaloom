@@ -1,4 +1,6 @@
 import { memo, useLayoutEffect, useRef } from "react";
+import { useLocale } from "../../appearance";
+import { tr } from "../../i18n.ts";
 import type { Point, Route } from "./panorama";
 
 type Props = {
@@ -86,6 +88,7 @@ function brush(dark: boolean) {
 
 /** 所有真实收发共用一个画布与时钟。收包时间按序号保留，滚轮、移动和新回执不会重播旧光束。 */
 function Field({ width, height, points, routes, moving, paused, focus }: Props) {
+  useLocale();
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLCanvasElement | null>(null);
   const clock = useRef({ elapsed: 0, starts: new Map<number, number>() });
@@ -255,7 +258,7 @@ function Field({ width, height, points, routes, moving, paused, focus }: Props) 
   }, [width, height, points, routes, moving, paused, focus]);
   return (
     <canvas
-      aria-label="成员间的收发路径"
+      aria-label={tr("成员间的收发路径")}
       ref={canvas}
       data-paths={routes.length}
       data-moving={moving}

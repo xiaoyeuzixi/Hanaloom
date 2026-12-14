@@ -35,7 +35,7 @@ pub fn client() -> Result<Client, AppError> {
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(40))
-        .user_agent("Lyra/0.1")
+        .user_agent("Hanaloom/0.1")
         .build()
         .map_err(|_| AppError::new("network", "无法初始化网络连接。"))
 }

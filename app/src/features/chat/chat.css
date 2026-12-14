@@ -128,7 +128,7 @@
   overflow: hidden;
 }
 .long-request summary::after {
-  content: "展开全文";
+  content: attr(data-more);
   color: var(--accent);
   font-size: 12px;
 }
@@ -141,7 +141,7 @@
   display: none;
 }
 .long-request[open] summary::after {
-  content: "收起全文";
+  content: attr(data-less);
 }
 .agent-reply-card {
   display: grid;

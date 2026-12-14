@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { type ReactNode, useContext, useLayoutEffect, useRef } from "react";
+import { tr } from "../../i18n.ts";
 import { type FileTarget, fileMenuEvents, WorkspaceLinks } from "./fileMenu";
 
 type Item = { id: string; label: string; title: string; icon: ReactNode; file?: FileTarget };
@@ -78,8 +79,8 @@ export function WorkspaceTabs({
             <button
               type="button"
               className="worktab-close"
-              aria-label={`关闭 ${item.label}`}
-              title={`关闭 ${item.label}`}
+              aria-label={tr("关闭 {0}", item.label)}
+              title={tr("关闭 {0}", item.label)}
               onClick={() => close(item.id)}
             >
               <X size={12} />

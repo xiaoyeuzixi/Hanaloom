@@ -328,7 +328,7 @@ fn use_code_catalog(protocol: &ApiProtocol, permission: &hanabi_core::Permission
 
 fn code_catalog(model: &hanabi_core::UsageModel) -> Value {
     // Codex 的自定义目录必须声明工具回执裁剪策略。沿用实际上下文，未知时覆盖
-    // Lyra 可表示的所有上下文长度；此字段不会作为模型生成上限发送给服务。
+    // Hanaloom 可表示的所有上下文长度；此字段不会作为模型生成上限发送给服务。
     let tool_context = model
         .preset
         .as_ref()
@@ -337,7 +337,7 @@ fn code_catalog(model: &hanabi_core::UsageModel) -> Value {
     let mut entry = serde_json::json!({
         "slug": model.model_id,
         "display_name": model.model_id,
-        "description": "Lyra",
+        "description": "Hanaloom",
         "visibility": "list",
         "priority": 1,
         "supported_in_api": true,
@@ -413,7 +413,7 @@ fn build(
         "sandbox_workspace_write.exclude_slash_tmp=true".into(),
         format!("model={}", config_string(model)),
         "shell_environment_policy.inherit=\"core\"".into(),
-        "shell_environment_policy.exclude=[\"HANABI_MODEL_KEY\",\"LYRA_TOOLS_TOKEN\"]".into(),
+        "shell_environment_policy.exclude=[\"HANABI_MODEL_KEY\",\"HANALOOM_TOOLS_TOKEN\"]".into(),
         "windows.sandbox=\"unelevated\"".into(),
         "features.shell_tool=true".into(),
     ];
@@ -447,12 +447,12 @@ fn build(
             command
                 .env("CODEX_HOME", profile.path())
                 .env("HANABI_MODEL_KEY", route.token.as_str());
-            // 隔离的临时目录没有用户插件，技能和 MCP 由 Lyra 按本轮绑定提供。
+            // 隔离的临时目录没有用户插件，技能和 MCP 由 Hanaloom 按本轮绑定提供。
             // 跳过插件目录同步与分析上报，仍等 CLI 正常退出，保留结束事件后的失败。
             overrides.extend([
                 "analytics.enabled=false".into(),
                 "model_provider=\"hanabi\"".into(),
-                "model_providers.hanabi.name=\"Lyra\"".into(),
+                "model_providers.hanabi.name=\"Hanaloom\"".into(),
                 format!(
                     "model_providers.hanabi.base_url={}",
                     config_string(&route.endpoint)

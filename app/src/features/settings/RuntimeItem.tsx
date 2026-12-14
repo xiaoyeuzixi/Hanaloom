@@ -3,6 +3,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import type { RuntimeEntry } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { useIntegrations } from "../../state/integrations";
 import { ToolNativeModels } from "./ToolNativeModels";
 
@@ -37,8 +39,8 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
   const versionLabel = incompatible
     ? update?.status === "incompatible"
       ? update.message
-      : "此安装的运行入口或版本尚未确认兼容。"
-    : update?.message || "尚未检查更新";
+      : tr("此安装的运行入口或版本尚未确认兼容。")
+    : update?.message || tr("尚未检查更新");
   return (
     <article className="runtime-item" aria-label={runtimeName(runtime.id)}>
       <div className="runtime-heading">
@@ -49,9 +51,9 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
           </h4>
           <p>
             {runtime.installed
-              ? `${runtime.installedVersion ?? "版本未知"} · ${runtime.usingSystem ? "系统安装" : "应用管理"}`
-              : "未安装"}
-            {disabled ? " · 已停用" : ""}
+              ? `${runtime.installedVersion ?? tr("版本未知")} · ${runtime.usingSystem ? tr("系统安装") : tr("应用管理")}`
+              : tr("未安装")}
+            {disabled ? tr(" · 已停用") : ""}
           </p>
           {runtime.installed && (
             <p
@@ -59,7 +61,7 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
               role="status"
               data-version={disabled ? undefined : update?.status}
             >
-              {versionLabel}
+              {nativeText(versionLabel)}
             </p>
           )}
         </div>
@@ -73,11 +75,11 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
                 void write(
                   "install_tool",
                   { runtimeId: runtime.id },
-                  incompatible ? "正在安装兼容版本…" : "正在开始更新…",
+                  incompatible ? tr("正在安装兼容版本…") : tr("正在开始更新…"),
                 )
               }
             >
-              {incompatible ? "安装兼容版本" : "更新"}
+              {incompatible ? tr("安装兼容版本") : tr("更新")}
             </button>
           )}
           {!busy && !runtime.installed && runtime.installable && (
@@ -85,12 +87,16 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
               className="secondary"
               type="button"
               disabled={!!working}
-              onClick={() => void write("install_tool", { runtimeId: runtime.id }, "正在开始安装…")}
+              onClick={() =>
+                void write("install_tool", { runtimeId: runtime.id }, tr("正在开始安装…"))
+              }
             >
-              安装
+              {tr("安装")}
             </button>
           )}
-          {!runtime.installed && !runtime.installable && <span className="field-hint">待适配</span>}
+          {!runtime.installed && !runtime.installable && (
+            <span className="field-hint">{tr("待适配")}</span>
+          )}
           <button
             className="text-button"
             type="button"
@@ -99,19 +105,19 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
               void configure({ type: "setToolEnabled", runtimeId: runtime.id, enabled: disabled })
             }
           >
-            {disabled ? "启用" : "停用"}
+            {disabled ? tr("启用") : tr("停用")}
           </button>
         </div>
       </div>
       {operation && (busy || ["failed", "interrupted", "cancelled"].includes(operation.phase)) && (
         <div className="runtime-progress" role="status">
-          <span>{operation.message}</span>
+          <span>{nativeText(operation.message)}</span>
           {busy && operation.phase !== "uninstalling" && (
             <button
               className="text-button"
               type="button"
               onClick={() =>
-                void run("正在取消…", () =>
+                void run(tr("正在取消…"), () =>
                   invoke("cancel_tool_install", {
                     runtimeId: runtime.id,
                     operationId: operation.id,
@@ -119,17 +125,17 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
                 )
               }
             >
-              取消
+              {tr("取消")}
             </button>
           )}
         </div>
       )}
       <details className="runtime-details">
-        <summary>模型与配置</summary>
+        <summary>{tr("模型与配置")}</summary>
         <ToolNativeModels runtimeId={runtime.id} />
         <details>
-          <summary>分配我的模型服务</summary>
-          <p className="field-hint">只列出你添加的服务。工具原有模型只供它自己使用。</p>
+          <summary>{tr("分配我的模型服务")}</summary>
+          <p className="field-hint">{tr("只列出你添加的服务。工具原有模型只供它自己使用。")}</p>
           {providers.map((provider) => (
             <label className="assignment-option" key={provider.id}>
               <input
@@ -151,7 +157,7 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
               {provider.name}
             </label>
           ))}
-          {!providers.length && <p className="field-hint">先在模型服务中添加接口。</p>}
+          {!providers.length && <p className="field-hint">{tr("先在模型服务中添加接口。")}</p>}
         </details>
       </details>
       <details
@@ -160,19 +166,20 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
           if (!e.currentTarget.open) setConfirming(false);
         }}
       >
-        <summary>管理</summary>
-        <p className="field-hint">{runtime.note}</p>
+        <summary>{tr("管理")}</summary>
+        <p className="field-hint">{nativeText(runtime.note)}</p>
         {update && (
           <p className="field-hint">
-            最近检查：{new Date(update.checkedAt * 1000).toLocaleString("zh-CN")}
+            {tr("最近检查：")}
+            {new Date(update.checkedAt * 1000).toLocaleString(currentLocale())}
           </p>
         )}
-        <p className="field-hint">停用后不会再用于新会话和成员，已有配置与历史保留。</p>
+        <p className="field-hint">{tr("停用后不会再用于新会话和成员，已有配置与历史保留。")}</p>
         {runtime.usingSystem && (
           <p className="field-hint">
             {runtime.runnable
-              ? "会话直接使用此系统安装。卸载请使用原安装方式。"
-              : "此系统安装由原安装器管理。"}
+              ? tr("会话直接使用此系统安装。卸载请使用原安装方式。")
+              : tr("此系统安装由原安装器管理。")}
           </p>
         )}
         {runtime.runnable && runtime.usingSystem && !runtime.managed && runtime.installable && (
@@ -180,9 +187,11 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
             className="text-button"
             type="button"
             disabled={!!working || !!busy}
-            onClick={() => void write("install_tool", { runtimeId: runtime.id }, "正在开始安装…")}
+            onClick={() =>
+              void write("install_tool", { runtimeId: runtime.id }, tr("正在开始安装…"))
+            }
           >
-            安装供 {__APP_NAME__} 使用的版本
+            {tr("安装供")} {__APP_NAME__} {tr("使用的版本")}
           </button>
         )}
         {runtime.managed && (
@@ -190,8 +199,8 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
             {confirming ? (
               <>
                 <p>
-                  卸载 {runtimeName(runtime.id)}{" "}
-                  的应用内版本并停用？模型配置、会话和系统安装的版本会保留。
+                  {tr("卸载")} {runtimeName(runtime.id)}{" "}
+                  {tr("的应用内版本并停用？模型配置、会话和系统安装的版本会保留。")}
                 </p>
                 <div className="inline-form">
                   <button
@@ -199,21 +208,23 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
                     type="button"
                     disabled={!!working || !!busy}
                     onClick={() =>
-                      void write("uninstall_tool", { runtimeId: runtime.id }, "正在开始卸载…").then(
-                        (next) => {
-                          if (next) setConfirming(false);
-                        },
-                      )
+                      void write(
+                        "uninstall_tool",
+                        { runtimeId: runtime.id },
+                        tr("正在开始卸载…"),
+                      ).then((next) => {
+                        if (next) setConfirming(false);
+                      })
                     }
                   >
-                    确认卸载
+                    {tr("确认卸载")}
                   </button>
                   <button
                     className="text-button"
                     type="button"
                     onClick={() => setConfirming(false)}
                   >
-                    取消
+                    {tr("取消")}
                   </button>
                 </div>
               </>
@@ -224,7 +235,7 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
                 disabled={!!working || !!busy}
                 onClick={() => setConfirming(true)}
               >
-                卸载应用内版本
+                {tr("卸载应用内版本")}
               </button>
             )}
           </div>
@@ -234,9 +245,9 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
             className="text-button"
             type="button"
             disabled={!!working}
-            onClick={() => void run("正在打开来源…", () => openUrl(runtime.sourceUrl))}
+            onClick={() => void run(tr("正在打开来源…"), () => openUrl(runtime.sourceUrl))}
           >
-            官方来源与说明
+            {tr("官方来源与说明")}
           </button>
         )}
       </details>

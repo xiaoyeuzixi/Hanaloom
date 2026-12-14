@@ -146,7 +146,7 @@ pub(super) fn definition(write: bool) -> Tool {
         ]);
     }
     tool(
-        "lyra_extensions",
+        "hanaloom_extensions",
         if write {
             "list 列出技能和 MCP，inspect 查看详情。discoverSkills 发现本机技能，importDiscovered 用发现的 id 安装。import 用绝对路径，importGithub 用 SKILL.md 永久链接。connectHttp 连接远端服务，connectStdio 会启动本机程序并读取工具目录。setEnabled 启停，remove 移除，removeSkills 批量移除技能，probe 检测可用性。写入带 expectedRevision。"
         } else {

@@ -2,6 +2,58 @@ use hanabi_core::*;
 use rusqlite::Connection;
 
 #[test]
+fn language_and_theme_are_independent_persisted_preferences() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = temp.path().join("appearance.db");
+    let mut store = Store::open(&db).unwrap();
+    let initial = store.snapshot().unwrap();
+    let mut legacy = serde_json::to_value(&initial).unwrap();
+    legacy.as_object_mut().unwrap().remove("language");
+    assert_eq!(
+        serde_json::from_value::<Snapshot>(legacy).unwrap().language,
+        Language::System
+    );
+    let system = store
+        .apply(Mutation {
+            expected_revision: initial.revision,
+            command: Command::SetTheme {
+                theme: Theme::System,
+            },
+        })
+        .unwrap();
+    let mut revision = system.revision;
+    for (tag, language) in [
+        ("zh-CN", Language::Chinese),
+        ("system", Language::System),
+        ("en", Language::English),
+    ] {
+        let command =
+            serde_json::from_value(serde_json::json!({"type":"setLanguage","language":tag}))
+                .unwrap();
+        let result = store
+            .apply(Mutation {
+                expected_revision: revision,
+                command,
+            })
+            .unwrap();
+        assert_eq!(result.language, language);
+        assert_eq!(result.theme, Theme::System);
+        assert_eq!(result.sessions, initial.sessions);
+        revision = result.revision;
+    }
+    assert!(
+        serde_json::from_value::<Command>(
+            serde_json::json!({"type":"setLanguage","language":"fr"})
+        )
+        .is_err()
+    );
+    drop(store);
+    let saved = Store::open(&db).unwrap().snapshot().unwrap();
+    assert_eq!(saved.language, Language::English);
+    assert_eq!(saved.theme, Theme::System);
+}
+
+#[test]
 fn version_one_upgrade_backs_up_once_and_preserves_the_snapshot() {
     let temp = tempfile::tempdir().unwrap();
     let db = temp.path().join("state.db");

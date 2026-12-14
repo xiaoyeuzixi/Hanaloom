@@ -4,13 +4,21 @@ import { History } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { ControlHistoryPage, ControlOutcome } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { coalesceReads } from "../../state/coalesceReads";
 import { errorMessage } from "../../state/useApplication";
 
 const outcomes: Record<ControlOutcome, string> = {
-  completed: "已完成",
-  rejected: "未执行",
-  unconfirmed: "待核对",
+  get completed() {
+    return tr("已完成");
+  },
+  get rejected() {
+    return tr("未执行");
+  },
+  get unconfirmed() {
+    return tr("待核对");
+  },
 };
 
 export function ControlHistory({ session }: { session: string }) {
@@ -20,9 +28,9 @@ export function ControlHistory({ session }: { session: string }) {
       <button
         type="button"
         className="icon-button small"
-        aria-label="操控记录"
+        aria-label={tr("操控记录")}
         aria-haspopup="dialog"
-        title="操控记录"
+        title={tr("操控记录")}
         onClick={() => setOpen(true)}
       >
         <History size={16} aria-hidden="true" />
@@ -66,10 +74,10 @@ function HistoryDialog({ session, close }: { session: string; close: () => void 
   }, [session, before]);
   const next = page?.nextBefore;
   return (
-    <Modal title="操控记录" className="control-history-modal" onClose={close}>
+    <Modal title={tr("操控记录")} className="control-history-modal" onClose={close}>
       <section className="control-history" aria-labelledby={heading}>
         <p id={heading} className="control-history-caption">
-          外部 MCP · 当前会话
+          {tr("外部 MCP · 当前会话")}
         </p>
         {error && (
           <p className="workspace-note" role="alert">
@@ -78,19 +86,19 @@ function HistoryDialog({ session, close }: { session: string; close: () => void 
         )}
         {!page && !error && (
           <p className="workspace-note" role="status">
-            正在读取操控记录…
+            {tr("正在读取操控记录…")}
           </p>
         )}
-        {page && !page.receipts.length && <p className="workspace-note">暂无操控记录</p>}
+        {page && !page.receipts.length && <p className="workspace-note">{tr("暂无操控记录")}</p>}
         <ul className="control-history-list">
           {page?.receipts.map((receipt) => (
             <li key={receipt.sequence}>
               <div>
-                <strong>{receipt.action}</strong>
+                <strong>{nativeText(receipt.action)}</strong>
                 <small>
-                  {receipt.surface === "browser" ? "浏览器" : "桌面"} ·{" "}
+                  {receipt.surface === "browser" ? tr("浏览器") : tr("桌面")} ·{" "}
                   <time dateTime={receipt.recordedAt}>
-                    {new Date(receipt.recordedAt).toLocaleString()}
+                    {new Date(receipt.recordedAt).toLocaleString(currentLocale())}
                   </time>
                 </small>
               </div>
@@ -99,7 +107,7 @@ function HistoryDialog({ session, close }: { session: string; close: () => void 
           ))}
         </ul>
         {(before !== undefined || next != null) && (
-          <nav className="workspace-pages" aria-label="操控记录分页">
+          <nav className="workspace-pages" aria-label={tr("操控记录分页")}>
             <button
               type="button"
               disabled={!before}
@@ -108,9 +116,9 @@ function HistoryDialog({ session, close }: { session: string; close: () => void 
                 setCursors(cursors.slice(0, -1));
               }}
             >
-              较新记录
+              {tr("较新记录")}
             </button>
-            <span>第 {cursors.length + 1} 页</span>
+            <span>{tr("第 {0} 页", cursors.length + 1)}</span>
             <button
               type="button"
               disabled={!next}
@@ -120,7 +128,7 @@ function HistoryDialog({ session, close }: { session: string; close: () => void 
                 setCursors([...cursors, next]);
               }}
             >
-              较早记录
+              {tr("较早记录")}
             </button>
           </nav>
         )}

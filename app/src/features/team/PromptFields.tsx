@@ -9,6 +9,7 @@ import type {
   SessionPrompts,
   TeamPrompt,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage } from "../../state/useApplication";
 
@@ -32,12 +33,12 @@ export function PromptField({
   const { teams } = useIntegrations();
   const [show, toggle] = useState(false);
   const choices: Record<PromptMode, string> = personal
-    ? { inherit: "沿用团队", append: "追加个人提示词", replace: "只用个人提示词" }
-    : { inherit: "沿用预设", append: "追加", replace: "替换" };
+    ? { inherit: tr("沿用团队"), append: tr("追加个人提示词"), replace: tr("只用个人提示词") }
+    : { inherit: tr("沿用预设"), append: tr("追加"), replace: tr("替换") };
   const templates = show
     ? teams.flatMap((team) =>
         [
-          { id: team.id, label: `${team.name} · 全员`, text: team.preset.shared },
+          { id: team.id, label: tr("{0} · 全员", team.name), text: team.preset.shared },
           ...team.members.map((m) => ({
             id: `${team.id}/${m.id}`,
             label: `${team.name} · ${m.name}`,
@@ -52,7 +53,7 @@ export function PromptField({
         <span>{label}</span>
         {!shared && (
           <CompactSelect
-            aria-label={`${label}应用方式`}
+            aria-label={tr("{0}应用方式", label)}
             value={layer.mode}
             label={choices[layer.mode]}
             onValueChange={(mode) => change({ ...layer, mode: mode as PromptMode })}
@@ -71,13 +72,13 @@ export function PromptField({
             aria-expanded={show}
             onClick={() => toggle(!show)}
           >
-            选用模板
+            {tr("选用模板")}
           </button>
         )}
       </div>
       {show && (
         <div className="prompt-templates">
-          {!templates.length && <small>保存带提示词的团队后即可复用。</small>}
+          {!templates.length && <small>{tr("保存带提示词的团队后即可复用。")}</small>}
           {templates.map((item) => (
             <button
               type="button"
@@ -100,8 +101,8 @@ export function PromptField({
           maxLength={12000}
           placeholder={
             layer.mode === "replace"
-              ? "替换已有提示词，留空则清除"
-              : "可选，写下希望 Agent 遵守的要求"
+              ? tr("替换已有提示词，留空则清除")
+              : tr("可选，写下希望 Agent 遵守的要求")
           }
           value={layer.text}
           onChange={(e) => change({ ...layer, text: e.target.value })}
@@ -128,32 +129,32 @@ export function PromptPanel({
     <details className="member-section prompt-panel">
       <summary>
         <ChevronRight size={14} />
-        提示词
+        {tr("提示词")}
         <small>
           {[
-            preset.shared && "团队预设",
-            prompts && (prompts.shared.text || prompts.shared.mode === "replace") && "本次会话",
+            preset.shared && tr("团队预设"),
+            prompts && (prompts.shared.text || prompts.shared.mode === "replace") && tr("本次会话"),
           ]
             .filter(Boolean)
-            .join(" · ") || "可选"}
+            .join(" · ") || tr("可选")}
         </small>
       </summary>
       {(!single || preset.shared) && (
         <PromptField
           shared
-          label="团队提示词"
+          label={tr("团队提示词")}
           layer={{ mode: "append", text: preset.shared }}
           change={({ text }) => updatePreset({ ...preset, shared: text })}
         />
       )}
       {prompts && (
         <PromptField
-          label={single ? "本次会话" : "本次会话 · 全员"}
+          label={single ? tr("本次会话") : tr("本次会话 · 全员")}
           layer={prompts.shared}
           change={(shared) => updatePrompts({ ...prompts, shared })}
         />
       )}
-      <p className="field-hint">点成员姓名可单独设置并预览。会话提示词只在本次生效。</p>
+      <p className="field-hint">{tr("点成员姓名可单独设置并预览。会话提示词只在本次生效。")}</p>
     </details>
   );
 }
@@ -199,13 +200,13 @@ export function PromptPreview({
         }}
       >
         <Eye size={14} />
-        {showing ? "收起预览" : "预览实际提示词"}
+        {showing ? tr("收起预览") : tr("预览实际提示词")}
       </button>
       {showing &&
         (result.error ? (
           <p role="alert">{result.error}</p>
         ) : (
-          <pre>{result.text || "未附加提示词"}</pre>
+          <pre>{result.text || tr("未附加提示词")}</pre>
         ))}
     </div>
   );

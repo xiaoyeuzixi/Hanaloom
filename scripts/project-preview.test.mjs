@@ -1,4 +1,4 @@
-// 使用 Lyra 已装好的浏览器内核。测试页面和服务均在本机，项目内不写验收文件。
+// 使用 Hanaloom 已装好的浏览器内核。测试页面和服务均在本机，项目内不写验收文件。
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -12,13 +12,13 @@ const source = await readFile(
   new URL("../app/src-tauri/src/browser/project-preview.cjs", import.meta.url),
   "utf8",
 );
-const driver = process.env.LYRA_PLAYWRIGHT_DRIVER;
+const driver = process.env.HANALOOM_PLAYWRIGHT_DRIVER;
 const run = promisify(execFile);
 
 test("项目预览识别客户端路由，联调只访问匹配的本地入口且不重放提交", {
   skip: !driver,
 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "lyra-preview-"));
+  const root = await mkdtemp(join(tmpdir(), "hanaloom-preview-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   async function listen(handle) {
     const server = createServer(handle);

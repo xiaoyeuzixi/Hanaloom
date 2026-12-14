@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { WebPage, WebSource } from "../generated/contracts";
+import { currentLocale, tr } from "../i18n.ts";
 import { errorMessage } from "../state/useApplication";
 import { Modal } from "./Modal";
 import "./web-page-reader.css";
@@ -58,8 +59,9 @@ export function WebPageReader({
         </a>
         {page && (
           <span>
-            {new Date(page.fetchedAt * 1000).toLocaleString()} · {page.paragraphs.length} 段
-            {page.truncated && " · 已截断"}
+            {new Date(page.fetchedAt * 1000).toLocaleString(currentLocale())} ·{" "}
+            {page.paragraphs.length} {tr("段")}
+            {page.truncated && tr(" · 已截断")}
           </span>
         )}
       </div>
@@ -68,11 +70,11 @@ export function WebPageReader({
           <div role="alert">
             {error}{" "}
             <button type="button" className="text-button" onClick={() => retry(attempt + 1)}>
-              重试
+              {tr("重试")}
             </button>
           </div>
         ) : (
-          !page && <p role="status">正在读取正文…</p>
+          !page && <p role="status">{tr("正在读取正文…")}</p>
         )}
         {page?.paragraphs.map((text, i) => (
           <label
@@ -86,7 +88,7 @@ export function WebPageReader({
               type="radio"
               name="web-paragraph"
               checked={selected === i + 1}
-              aria-label={`第 ${i + 1} 段`}
+              aria-label={tr("第 {0} 段", i + 1)}
               onChange={() => select(i + 1)}
             />
             <span aria-hidden="true">{i + 1}</span>
@@ -105,7 +107,7 @@ export function WebPageReader({
               close();
             }}
           >
-            {selected ? `引用第 ${selected} 段` : "选择段落以引用"}
+            {selected ? tr("引用第 {0} 段", selected) : tr("选择段落以引用")}
           </button>
         </footer>
       )}

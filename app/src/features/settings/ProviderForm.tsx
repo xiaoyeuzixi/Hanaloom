@@ -6,13 +6,16 @@ import type {
   Provider,
   SaveProviderInput,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations, useModelDraft } from "../../state/integrations";
 import { errorMessage } from "../../state/useApplication";
 import { AgentAssignments } from "./AgentAssignments";
 import { ProviderModels } from "./ProviderModels";
 
 export const protocolNames: Record<ApiProtocol, string> = {
-  openAiChat: "OpenAI 兼容 · Chat Completions",
+  get openAiChat() {
+    return tr("OpenAI 兼容 · Chat Completions");
+  },
   openAiResponses: "OpenAI · Responses",
   anthropic: "Anthropic · Messages",
   gemini: "Google Gemini",
@@ -69,7 +72,7 @@ export function ProviderForm({
     value.protocol === provider.protocol &&
     value.authKind === provider.authKind;
   const missingAgent = !provider && !value.runtimeIds?.length;
-  const keyLabel = value.authKind === "bearer" ? "Bearer Token" : "API 密钥";
+  const keyLabel = value.authKind === "bearer" ? "Bearer Token" : tr("API 密钥");
   const cannotSave = !!working || loading || missingAgent || !!manual?.trim() || conflict;
 
   function changeConnection(change: Partial<SaveProviderInput>) {
@@ -124,25 +127,25 @@ export function ProviderForm({
         });
       }}
     >
-      <h3>{provider ? "编辑模型服务" : "添加模型服务"}</h3>
+      <h3>{provider ? tr("编辑模型服务") : tr("添加模型服务")}</h3>
       {conflict && (
         <p className="provider-error" role="alert">
-          此服务已被其他入口更新。请先保留需要的输入，取消后重新打开服务。
+          {tr("此服务已被其他入口更新。请先保留需要的输入，取消后重新打开服务。")}
         </p>
       )}
-      <fieldset className="provider-connection" aria-label="连接信息" disabled={!!working}>
+      <fieldset className="provider-connection" aria-label={tr("连接信息")} disabled={!!working}>
         <label>
-          服务名称
+          {tr("服务名称")}
           <input
             required
             maxLength={80}
-            placeholder="例如 DeepSeek"
+            placeholder={tr("例如 DeepSeek")}
             value={value.name}
             onChange={(e) => setValue({ ...value, name: e.target.value })}
           />
         </label>
         <label>
-          接口协议
+          {tr("接口协议")}
           <select
             value={value.protocol}
             onChange={(e) => {
@@ -158,7 +161,7 @@ export function ProviderForm({
           </select>
         </label>
         <label>
-          请求地址
+          {tr("请求地址")}
           <input
             required
             type="url"
@@ -171,7 +174,7 @@ export function ProviderForm({
         </label>
         <div className="provider-auth">
           <select
-            aria-label="认证方式"
+            aria-label={tr("认证方式")}
             value={value.noAuth ? "none" : value.authKind}
             onChange={(e) =>
               changeConnection({
@@ -181,12 +184,12 @@ export function ProviderForm({
               })
             }
           >
-            <option value="apiKey">API 密钥</option>
+            <option value="apiKey">{tr("API 密钥")}</option>
             {value.protocol === "anthropic" && <option value="bearer">Bearer Token</option>}
-            <option value="none">无需密钥</option>
+            <option value="none">{tr("无需密钥")}</option>
           </select>
           {value.noAuth ? (
-            <span>适用于免密的本地或私有服务</span>
+            <span>{tr("适用于免密的本地或私有服务")}</span>
           ) : (
             <input
               type="password"
@@ -195,10 +198,10 @@ export function ProviderForm({
               required={!canReuseKey}
               placeholder={
                 canReuseKey
-                  ? "留空保留现有密钥"
+                  ? tr("留空保留现有密钥")
                   : provider && provider.credential.kind !== "none"
-                    ? "连接已更改，请重新填写密钥"
-                    : "仅保存在本机 Windows 凭据管理器"
+                    ? tr("连接已更改，请重新填写密钥")
+                    : tr("仅保存在本机 Windows 凭据管理器")
               }
               value={value.apiKey ?? ""}
               onChange={(e) => changeConnection({ apiKey: e.target.value })}
@@ -228,10 +231,10 @@ export function ProviderForm({
       />
       <footer className="modal-actions">
         <button type="button" className="secondary" disabled={!!working} onClick={() => onDone()}>
-          取消
+          {tr("取消")}
         </button>
         <button type="submit" className="primary" disabled={cannotSave}>
-          {working ? "正在保存…" : provider ? "保存更改" : "添加并分配"}
+          {working ? tr("正在保存…") : provider ? tr("保存更改") : tr("添加并分配")}
         </button>
       </footer>
     </form>

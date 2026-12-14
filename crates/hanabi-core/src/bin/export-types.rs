@@ -7,6 +7,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = ts_rs::Config::default();
     let declarations = [
         Theme::decl(&config),
+        Language::decl(&config),
         WindowCloseBehavior::decl(&config),
         DesktopTools::decl(&config),
         View::decl(&config),

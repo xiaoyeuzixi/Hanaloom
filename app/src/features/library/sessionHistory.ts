@@ -1,4 +1,5 @@
 import type { Command, Project, Session, Snapshot } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 
 export type ApplyCommand = (command: Command) => Promise<Snapshot | null>;
 export type HistoryItem = {
@@ -23,7 +24,7 @@ export function groupHistory(
   const names = new Map(snapshot.projects.map((p) => [p.id, p.name]));
   const hidden = new Map(snapshot.archivedProjects.map((p) => [p.id, p]));
   const items: HistoryItem[] = [];
-  const kind = archived ? "已归档" : "会话";
+  const kind = archived ? tr("已归档") : tr("会话");
   for (const session of snapshot.sessions.slice().reverse()) {
     const archivedProject = hidden.get(session.projectId);
     if (Boolean(session.archived || archivedProject) !== archived) continue;
@@ -32,7 +33,7 @@ export function groupHistory(
       title: session.title,
       session,
       archivedProject,
-      project: archivedProject?.name ?? names.get(session.projectId) ?? "未关联项目",
+      project: archivedProject?.name ?? names.get(session.projectId) ?? tr("未关联项目"),
     });
   }
   return items.length ? [{ kind, items }] : [];
@@ -44,8 +45,9 @@ export function sessionGroups(
   projects: Project[],
   sessions: Session[],
   archivedProjects: Project[] = [],
+  noProject = tr("未关联项目"),
 ) {
-  const groups = [...projects, { id: "", name: "未关联项目", path: "" }].map((p) => ({
+  const groups = [...projects, { id: "", name: noProject, path: "" }].map((p) => ({
     ...p,
     sessions: [] as ConversationLink[],
   }));

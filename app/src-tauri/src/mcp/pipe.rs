@@ -94,7 +94,7 @@ fn user_sid() -> io::Result<String> {
 }
 
 fn address(identifier: &str, sid: &str) -> String {
-    format!(r"\\.\pipe\lyra-v2-{identifier}-{sid}")
+    format!(r"\\.\pipe\hanaloom-v2-{identifier}-{sid}")
 }
 
 fn create(sid: &str, address: &str, first: bool) -> io::Result<NamedPipeServer> {
@@ -240,7 +240,7 @@ fn timed_out() -> AppError {
 fn unavailable() -> AppError {
     AppError::new(
         "mcp_unavailable",
-        "无法连接 Lyra，请确认桌面程序和外部访问设置。",
+        "无法连接 Hanaloom，请确认桌面程序和外部访问设置。",
     )
 }
 
@@ -301,7 +301,7 @@ impl Client {
     }
 
     pub(super) async fn call(&self, name: &str, args: Value) -> Result<Value, AppError> {
-        let mut pipe = timeout(IO_TIMEOUT, self.open(name == "lyra_show_window"))
+        let mut pipe = timeout(IO_TIMEOUT, self.open(name == "hanaloom_show_window"))
             .await
             .map_err(|_| timed_out())??;
         let request = Request {

@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import type { ChatImage } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 
 export const imageName = /\.(png|jpe?g|webp)$/i;
 export const imageLimit = 8 * 1024 * 1024;
@@ -28,7 +29,7 @@ export function fileDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("无法读取图片，请重新选择。"));
+    reader.onerror = () => reject(new Error(tr("无法读取图片，请重新选择。")));
     reader.readAsDataURL(file);
   });
 }
@@ -91,7 +92,7 @@ function SentImage({ runId, image }: { runId: string; image: ChatImage }) {
       {src && <img src={src} alt={image.name} />}
       <figcaption>
         {image.name}
-        {failed && " · 读取失败"}
+        {failed && tr(" · 读取失败")}
       </figcaption>
     </figure>
   );

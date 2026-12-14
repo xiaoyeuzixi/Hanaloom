@@ -5,6 +5,9 @@
 !.env.*.example
 *.pem
 *.key
+*.key.pub
+*.dpapi
+*.exe.sig
 *.p12
 *.pfx
 *.keystore
@@ -13,6 +16,7 @@ auth.json
 
 # Runtime data, staging, and build output
 .local/
+.hanaloom/
 .hanabi/
 .staging/
 .codex/

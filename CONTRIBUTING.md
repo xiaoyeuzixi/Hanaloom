@@ -1,16 +1,16 @@
-# 参与 Lyra 开发
+# 参与 Hanaloom 开发
 
 欢迎提交代码、补充测试、改进界面和文档。还没写过 Rust 也可以从复现问题、完善中文说明或检查键盘操作开始。
 
 ## 提交改动
 
-1. 搜索已有的 [Issue](https://github.com/xiaoyeuzixi/Lyra/issues)。修复明确的小问题可以直接提交 PR。涉及数据格式、权限、更新、内置提示词或跨模块改动时，请先讨论目标和兼容性。**内置提示词、工具说明和主持人职责的改动需要维护者事先同意**。
+1. 搜索已有的 [Issue](https://github.com/xiaoyeuzixi/Hanaloom/issues)。修复明确的小问题可以直接提交 PR。涉及数据格式、权限、更新、内置提示词或跨模块改动时，请先讨论目标和兼容性。**内置提示词、工具说明和主持人职责的改动需要维护者事先同意**。
 2. Fork 本仓库，在自己的仓库中从 `main` 创建分支。按 [安装文档](INSTALL.md) 准备 Windows 环境。
 
    ```powershell
-   git clone https://github.com/YOUR-USERNAME/Lyra.git
-   Set-Location Lyra
-   git remote add upstream https://github.com/xiaoyeuzixi/Lyra.git
+   git clone https://github.com/YOUR-USERNAME/Hanaloom.git
+   Set-Location Hanaloom
+   git remote add upstream https://github.com/xiaoyeuzixi/Hanaloom.git
    git switch -c fix/describe-the-change
    npm ci
    ```
@@ -32,7 +32,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-修改 Rust 数据契约后先运行 `npm run types:generate`，将生成结果与源文件一并提交。修改网页预览时，还可以在准备好 Playwright Core 和匹配的 Chromium 后设置 `LYRA_PLAYWRIGHT_DRIVER` 为模块绝对路径，运行 `npm run test:preview`。未配置驱动时，该用例会标记为跳过。
+修改 Rust 数据契约后先运行 `npm run types:generate`，将生成结果与源文件一并提交。修改网页预览时，还可以在准备好 Playwright Core 和匹配的 Chromium 后设置 `HANALOOM_PLAYWRIGHT_DRIVER` 为模块绝对路径，运行 `npm run test:preview`。未配置驱动时，该用例会标记为跳过。
 
 提交前用 `git diff --cached --check` 检查空白字符。请使用虚构输入和临时目录，避免把密钥、可识别的聊天记录、电脑用户名和私人服务地址放进代码、日志或截图。
 

@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { RecordMenu, RecordMenuContext, type RecordMenuRequest } from "../../components/RecordMenu";
 import type { DeletionEntry } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { writeDraft } from "../../state/localDraft";
 import { errorMessage, native } from "../../state/useApplication";
 import type { ApplyCommand } from "./sessionHistory";
@@ -106,7 +107,7 @@ function RecordDialog({
   const [scope, setScope] = useState<DeletionEntry[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const project = target.kind === "project";
-  const noun = project ? "项目" : "会话";
+  const noun = project ? tr("项目") : tr("会话");
   useEffect(() => {
     if (project) return;
     let active = true;
@@ -139,7 +140,7 @@ function RecordDialog({
   }
   return (
     <Modal
-      title={`永久删除${noun}？`}
+      title={tr("永久删除{0}？", noun)}
       onClose={() => {
         if (!busy) close();
       }}
@@ -148,14 +149,16 @@ function RecordDialog({
       <div className="record-body">
         <strong className="record-name">{target.name}</strong>
         <p>
-          <strong>删除后无法恢复。</strong>
+          <strong>{tr("删除后无法恢复。")}</strong>
           {project
-            ? "磁盘文件会保留，已有会话移到「未关联项目」。"
-            : "会话中的消息、续聊和运行记录将一并删除。"}
+            ? tr("磁盘文件会保留，已有会话移到「未关联项目」。")
+            : tr("会话中的消息、续聊和运行记录将一并删除。")}
         </p>
         {scope && scope.length > 1 && (
           <>
-            <p>以下 {scope.length - 1} 条关联会话也将永久删除。</p>
+            <p>
+              {tr("以下")} {scope.length - 1} {tr("条关联会话也将永久删除。")}
+            </p>
             <ul className="deletion-scope">
               {scope.slice(1).map((s) => (
                 <li key={s.id}>{s.title}</li>
@@ -163,12 +166,12 @@ function RecordDialog({
             </ul>
           </>
         )}
-        {!project && !scope && !loadError && <p role="status">正在核对关联会话…</p>}
+        {!project && !scope && !loadError && <p role="status">{tr("正在核对关联会话…")}</p>}
         {(loadError || (failed && error)) && <p role="alert">{loadError || error}</p>}
       </div>
       <footer className="modal-actions">
         <button className="secondary" type="button" onClick={close} disabled={busy}>
-          取消
+          {tr("取消")}
         </button>
         <button
           className="primary destructive"
@@ -176,7 +179,8 @@ function RecordDialog({
           disabled={busy || (!project && !scope?.length)}
           onClick={() => void remove()}
         >
-          永久删除{noun}
+          {tr("永久删除")}
+          {noun}
         </button>
       </footer>
     </Modal>

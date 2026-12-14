@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { CircleStop, Globe } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import type { BrowserControlCommand } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { useControlState } from "./useControlState";
 
@@ -35,16 +36,18 @@ export function BrowserControls({
     return (
       <button className="text-button browser-target-name" type="button" onClick={showPage}>
         <Globe size={14} aria-hidden="true" />
-        <span>{taskPages.length} 个采集网页</span>
+        <span>
+          {taskPages.length} {tr("个采集网页")}
+        </span>
       </button>
     );
   }
   if (!target || (target.kind === "builtin" && (inside || !target.revision))) return null;
   const label = target.connecting
-    ? `等待 ${target.title} 确认`
+    ? tr("等待 {0} 确认", target.title)
     : target.connected
-      ? target.title || "网页"
-      : `${target.title || "网页"} · 已断开`;
+      ? target.title || tr("网页")
+      : tr("{0} · 已断开", target.title || tr("网页"));
   return (
     <div className="browser-target-bar">
       {target.kind === "builtin" && showPage ? (
@@ -74,14 +77,14 @@ export function BrowserControls({
           type="button"
           onClick={() => void run({ kind: target.revision ? "takeControl" : "giveControl" })}
         >
-          {target.revision ? "我来接管" : "交给 Agent"}
+          {target.revision ? tr("我来接管") : tr("交给 Agent")}
         </button>
       )}
       <button
         className="icon-button small"
         type="button"
-        aria-label="停止浏览器操控"
-        title="停止浏览器操控"
+        aria-label={tr("停止浏览器操控")}
+        title={tr("停止浏览器操控")}
         onClick={() => void run({ kind: "stop" })}
       >
         <CircleStop size={15} aria-hidden="true" />
@@ -114,15 +117,15 @@ export function TaskBrowserViews({
     <>
       <div className="task-page-toolbar">
         <select
-          aria-label="浏览器页面"
+          aria-label={tr("浏览器页面")}
           value={target?.runId ?? ""}
           onChange={(event) => setSelected(event.target.value)}
         >
-          {manual && <option value="">会话浏览器</option>}
-          <optgroup label="成员采集网页">
+          {manual && <option value="">{tr("会话浏览器")}</option>}
+          <optgroup label={tr("成员采集网页")}>
             {taskPages.map((page) => (
               <option key={page.runId} value={page.runId}>
-                {page.member} · 网页 {page.number}
+                {page.member} {tr("· 网页")} {page.number}
               </option>
             ))}
           </optgroup>
@@ -131,8 +134,8 @@ export function TaskBrowserViews({
           <button
             className="icon-button small"
             type="button"
-            aria-label="停止选中网页"
-            title="停止选中网页"
+            aria-label={tr("停止选中网页")}
+            title={tr("停止选中网页")}
             onClick={() => void run({ kind: "stopTaskPage", runId: target.runId })}
           >
             <CircleStop size={16} aria-hidden="true" />
@@ -151,7 +154,7 @@ export function TaskBrowserViews({
           </small>
           {target.connecting ? (
             <p className="task-page-address" role="status">
-              正在打开网页…
+              {tr("正在打开网页…")}
             </p>
           ) : (
             <TaskPagePreview key={target.runId} sessionId={sessionId} runId={target.runId} />
@@ -191,8 +194,8 @@ function TaskPagePreview({ sessionId, runId }: { sessionId: string; runId: strin
   }, [sessionId, runId]);
   return (
     <div className="task-page-preview">
-      {frame && <img src={`data:image/jpeg;base64,${frame}`} alt="选中的成员网页画面" />}
-      {(!frame || error) && <p role="status">{error || "正在读取画面…"}</p>}
+      {frame && <img src={`data:image/jpeg;base64,${frame}`} alt={tr("选中的成员网页画面")} />}
+      {(!frame || error) && <p role="status">{error || tr("正在读取画面…")}</p>}
     </div>
   );
 }

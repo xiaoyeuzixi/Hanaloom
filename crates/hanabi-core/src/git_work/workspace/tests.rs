@@ -7,7 +7,7 @@ impl Repo<'_> {
         self.require(
             &[
                 "-c",
-                "user.name=Lyra Test",
+                "user.name=Hanaloom Test",
                 "-c",
                 "user.email=test@example.invalid",
                 "commit",

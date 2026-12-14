@@ -10,6 +10,7 @@ import type {
   SessionPrompts,
   TeamPrompt,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { memberModel, selectableEfforts } from "../../state/modelPresets";
 import { MemberBindings } from "./MemberBindings";
@@ -35,7 +36,7 @@ export function createMember(name = "Agent", prompt = ""): Member {
 }
 
 export function MemberEditor({
-  title = "Agent 设置",
+  title = tr("Agent 设置"),
   member,
   permissionCeiling,
   preset,
@@ -99,7 +100,7 @@ export function MemberEditor({
       >
         <div className="member-editor-fields">
           <label>
-            显示名称
+            {tr("显示名称")}
             <input
               required
               maxLength={40}
@@ -108,16 +109,16 @@ export function MemberEditor({
             />
           </label>
           <div className="model-field">
-            <span>Agent 工具</span>
+            <span>{tr("Agent 工具")}</span>
             <CompactSelect
-              aria-label="Agent 工具"
+              aria-label={tr("Agent 工具")}
               className="member-agent-picker"
               label={runtimeName(value.runtime)}
               optionIcon={(id) => <AgentIcon runtime={id} />}
               value={value.runtime}
               onValueChange={(runtime) => {
                 const choice = selectRuntime(runtime, providers, toolModels, value);
-                setNotice(choice.model || choice.nativeModel ? "" : "请为新工具选择模型。");
+                setNotice(choice.model || choice.nativeModel ? "" : tr("请为新工具选择模型。"));
                 setValue({
                   ...value,
                   ...choice,
@@ -127,24 +128,28 @@ export function MemberEditor({
             >
               {!runtimes.some((r) => r.id === value.runtime) && (
                 <option value={value.runtime} disabled>
-                  {runtimeName(value.runtime)} · 已停用
+                  {runtimeName(value.runtime)} {tr("· 已停用")}
                 </option>
               )}
               {runtimes.map((runtime) => (
                 <option key={runtime.id} value={runtime.id}>
                   {runtimeName(runtime.id)}
-                  {runtime.runnable ? " · 可用" : runtime.installed ? " · 待确认兼容性" : ""}
+                  {runtime.runnable
+                    ? tr(" · 可用")
+                    : runtime.installed
+                      ? tr(" · 待确认兼容性")
+                      : ""}
                 </option>
               ))}
             </CompactSelect>
           </div>
           <div className="field-pair">
             <div className="model-field">
-              <span>模型</span>
+              <span>{tr("模型")}</span>
               <ModelPicker
                 key={value.runtime}
                 member={value}
-                label={missingService ? "重新选择模型" : modelId || "选择模型"}
+                label={missingService ? tr("重新选择模型") : modelId || tr("选择模型")}
                 onSelect={(choice) => {
                   setValue({ ...value, ...choice });
                   setNotice("");
@@ -152,8 +157,8 @@ export function MemberEditor({
               />
               <p className="field-hint">
                 {missingService
-                  ? `${modelId} 的服务已移除，请重新选择模型。`
-                  : (provider?.name ?? profile?.name ?? "请选择要使用的模型")}
+                  ? tr("{0} 的服务已移除，请重新选择模型。", modelId)
+                  : (provider?.name ?? profile?.name ?? tr("请选择要使用的模型"))}
               </p>
             </div>
             <ReasoningField
@@ -169,9 +174,9 @@ export function MemberEditor({
           )}
           {permissionCeiling && (
             <div className="model-field">
-              <span>文件权限</span>
+              <span>{tr("文件权限")}</span>
               <CompactSelect
-                aria-label="成员文件权限"
+                aria-label={tr("成员文件权限")}
                 value={value.permission}
                 label={permissionLabels[value.permission]}
                 onValueChange={(next) => {
@@ -190,7 +195,7 @@ export function MemberEditor({
             </div>
           )}
           <PromptField
-            label={preset ? "成员提示词" : "会话提示词"}
+            label={preset ? tr("成员提示词") : tr("会话提示词")}
             personal={!!preset}
             shared={!preset || lockedLayers}
             layer={{ mode, text: value.prompt }}
@@ -200,10 +205,10 @@ export function MemberEditor({
             }}
           />
           {prompts && !lockedLayers && (
-            <PromptField label="本次会话 · 仅此成员" layer={layer} change={setLayer} />
+            <PromptField label={tr("本次会话 · 仅此成员")} layer={layer} change={setLayer} />
           )}
           {lockedLayers && (
-            <p className="field-hint">已启动任务沿用原有团队和会话预设，可预览最终内容。</p>
+            <p className="field-hint">{tr("已启动任务沿用原有团队和会话预设，可预览最终内容。")}</p>
           )}
           <PromptPreview
             member={value}
@@ -215,14 +220,14 @@ export function MemberEditor({
         </div>
         <footer className="modal-actions">
           <button type="button" className="secondary" onClick={onClose}>
-            取消
+            {tr("取消")}
           </button>
           <button
             className="primary"
             type="submit"
             disabled={busy || invalidReasoning || toolDisabled}
           >
-            应用
+            {tr("应用")}
           </button>
         </footer>
       </form>

@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { WebPageReader } from "../../components/WebPageReader";
 import type { ChatEntry, ChatRun, WebSource } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
 import { searchNames } from "../../state/search";
 import { errorMessage } from "../../state/useApplication";
 
@@ -34,13 +35,14 @@ export function WebSources({ run, entries }: { run: ChatRun; entries: ChatEntry[
   return (
     <details className="web-sources">
       <summary>
-        {evidence ? `网页来源 · ${sources.size}` : `引用来源 · ${sources.size}`}
+        {evidence ? tr("网页来源 · {0}", sources.size) : tr("引用来源 · {0}", sources.size)}
         {evidence?.queries.length ? <span>{evidence.queries.join(" · ")}</span> : null}
       </summary>
       {evidence ? (
         <small>
-          {searchNames[evidence.provider]} · {new Date(evidence.fetchedAt * 1000).toLocaleString()}{" "}
-          {evidence.partial && " · 部分引擎未响应"}
+          {searchNames[evidence.provider]} ·{" "}
+          {new Date(evidence.fetchedAt * 1000).toLocaleString(currentLocale())}{" "}
+          {evidence.partial && tr(" · 部分引擎未响应")}
         </small>
       ) : null}
       {sources.size > 0 && (
@@ -60,7 +62,7 @@ export function WebSources({ run, entries }: { run: ChatRun; entries: ChatEntry[
                   className="text-button read-page"
                   onClick={() => setReading(s)}
                 >
-                  阅读正文
+                  {tr("阅读正文")}
                 </button>
               </li>
             ))}
@@ -72,9 +74,13 @@ export function WebSources({ run, entries }: { run: ChatRun; entries: ChatEntry[
               disabled={saving}
               onClick={() => void save()}
             >
-              导出来源 Markdown
+              {tr("导出来源 Markdown")}
             </button>
-            {saved && <small role="status">已保存 · {saved}</small>}
+            {saved && (
+              <small role="status">
+                {tr("已保存 ·")} {saved}
+              </small>
+            )}
             {error && <small role="alert">{error}</small>}
           </div>
         </>

@@ -7,8 +7,8 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Lyra 版本、Windows 版本和安装方式
-      placeholder: v0.1.0-BETA.1，Windows 11 x64，官方安装包
+      label: Hanaloom 版本、Windows 版本和安装方式
+      placeholder: v0.1.0-BETA.2，Windows 11 x64，官方安装包
     validations:
       required: true
   - type: textarea

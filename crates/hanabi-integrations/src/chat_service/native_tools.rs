@@ -76,7 +76,7 @@ fn plan_hint(plan: &TeamPlan, caller: &str) -> &'static str {
 fn guide(run: &ChatRun, catalog: &[Value], teammates: &[String], mode: Option<TaskMode>) -> String {
     let has = |name: &str| catalog.iter().any(|t| t["name"] == name);
     let mut text = String::from(
-        "[Lyra 内置工具说明]\n按用户意图使用本轮工具，以回执为准。一次调用出错不代表任务失败。看清原因，自行修正参数或换可用方法继续，不原样反复尝试。写入、发信、启动等结果不明时先核对，避免重复操作。尊重权限与用户停止。",
+        "[Hanaloom 内置工具说明]\n按用户意图使用本轮工具，以回执为准。一次调用出错不代表任务失败。看清原因，自行修正参数或换可用方法继续，不原样反复尝试。写入、发信、启动等结果不明时先核对，避免重复操作。尊重权限与用户停止。",
     );
     text.push_str("\n未经授权不要翻查其他项目、其他会话或应用数据库。文件丢失时先核对本项目变更和备份，无法恢复就说明情况，不要复制其他项目顶替。");
     if !mode.is_some_and(TaskMode::read_only) {
@@ -94,12 +94,12 @@ fn guide(run: &ChatRun, catalog: &[Value], teammates: &[String], mode: Option<Ta
         text.push_str("\nteam_chat 和本机联调回执中的 recentChecks 只列队友近期收到的写请求状态。先对照版本和测试目标，复用已有证据，状态码不能单独证明验收通过。");
     }
     if has("task_start") {
-        text.push_str("\n用户要求组队、集群或头脑风暴时，通过 Lyra 工具创建可见团队和任务。team_save 可通过 members 设置成员名称和可选提示词，或通过 count 批量创建。成员沿用当前服务和模型。task_create 传回执中的 teamId，用 startAll=true 选全员或 startMembers 选成员 ID。若本轮用户正文就是完整任务，可用 useUserMessage=true 原样转交并省略 goal。若还包含建组指令、私密内容或依赖历史，请只把要交给成员的目标、约束和验收要求写入 goal。");
+        text.push_str("\n用户要求组队、集群或头脑风暴时，通过 Hanaloom 工具创建可见团队和任务。team_save 可通过 members 设置成员名称和可选提示词，或通过 count 批量创建。成员沿用当前服务和模型。task_create 传回执中的 teamId，用 startAll=true 选全员或 startMembers 选成员 ID。若本轮用户正文就是完整任务，可用 useUserMessage=true 原样转交并省略 goal。若还包含建组指令、私密内容或依赖历史，请只把要交给成员的目标、约束和验收要求写入 goal。");
         text.push_str(team_tools::MODES);
         text.push_str("10 位及以上工作成员只用 swarm。task_create 的 host=true 额外添加主持人，false 为自主协作。省略时仅 10 人起且名单有空位的集群默认开启。集群含主持人最多 400 人。members 可混用单人 name 和批量 prefix、count，各批按前缀独立编号。");
         text.push_str("保存不等于启动，用户要求执行时用 task_start 传入任务回执的 sessionId。task_read 可查看真实进度、群聊和成员结果，waitSeconds=30 可等待。只保存、只询问时不要启动。成员被用户停止后尊重停止操作，不要自行另建任务接替。");
         if run.project_id.is_empty() && has("project_create") {
-            text.push_str("\n当前未关联项目。task_create 会以任务标题在用户目录 Lyra/Projects 下新建独立项目。需要自定目录名时，可先用 project_create 并传递 projectId。当前临时目录不用于交付。");
+            text.push_str("\n当前未关联项目。task_create 会以任务标题在用户目录 Hanaloom/Projects 下新建独立项目。需要自定目录名时，可先用 project_create 并传递 projectId。当前临时目录不用于交付。");
         } else if has("project_create") {
             text.push_str("\n任务默认在当前项目执行。用户要求新子项目时，可用 project_create 并传递返回的 projectId。");
         }
@@ -122,7 +122,7 @@ fn guide(run: &ChatRun, catalog: &[Value], teammates: &[String], mode: Option<Ta
         } else {
             text.push_str("\n用户在工作期间的补充会进入 team_chat。交付前查收一次新消息。用验收条件判断是否完成，已有验证结果在对应文件未变化时可复用。仅针对具体缺陷返工，不用等所有队友回复同一句确认。已取回队友最新交付且 canFix=true 时，可用 agent_wake 的 issue 说明缺陷、复现方法和预期。");
         }
-        text.push_str("\n上游请求临时失败时 Lyra 在原请求中最多重连 5 次。team_chat 的 recovery 会列出需要帮助的成员。你也可以用 agent_read 或 agent_list 查看。仍需要对方时，只有 canWake=true 才可用 agent_wake({\"agent\":\"队友名\"}) 主动唤醒，随后核对状态。每人最多唤醒 5 次，全队共用 wakeCount。不要重建成员、绕过停止、重复执行或空等，无法恢复时说明缺项。");
+        text.push_str("\n上游请求临时失败时 Hanaloom 在原请求中最多重连 5 次。team_chat 的 recovery 会列出需要帮助的成员。你也可以用 agent_read 或 agent_list 查看。仍需要对方时，只有 canWake=true 才可用 agent_wake({\"agent\":\"队友名\"}) 主动唤醒，随后核对状态。每人最多唤醒 5 次，全队共用 wakeCount。不要重建成员、绕过停止、重复执行或空等，无法恢复时说明缺项。");
     }
     if has("team_plan") {
         if mode == Some(TaskMode::DiscussPlan) {
@@ -158,7 +158,7 @@ fn guide(run: &ChatRun, catalog: &[Value], teammates: &[String], mode: Option<Ta
             text.push_str(&format!("\n{name} 可{purpose}。"));
         }
     }
-    text.push_str("\n[/Lyra 内置工具说明]\n\n");
+    text.push_str("\n[/Hanaloom 内置工具说明]\n\n");
     text
 }
 
@@ -380,7 +380,7 @@ impl ChatService {
         };
         let (close, end) = oneshot::channel();
         let worker = std::thread::Builder::new()
-            .name("lyra-tools".into())
+            .name("hanaloom-tools".into())
             .spawn(move || {
                 runtime.block_on(async move {
                     tokio::select! {
@@ -542,7 +542,7 @@ async fn receive(
                 .filter(|v| matches!(*v, "2025-03-26" | "2025-06-18" | "2025-11-25"))
                 .unwrap_or("2025-11-25");
             json!({"protocolVersion":version,"capabilities":{"tools":{}},
-                "serverInfo":{"name":"lyra","version":env!("CARGO_PKG_VERSION")}})
+                "serverInfo":{"name":"hanaloom","version":env!("CARGO_PKG_VERSION")}})
         }
         "ping" => json!({}),
         "tools/list" => json!({"tools":state.catalog}),

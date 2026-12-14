@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
+import { tr } from "../../i18n.ts";
 import { errorMessage, native } from "../../state/useApplication";
 
 export function DiagnosticsExport() {
@@ -24,8 +25,8 @@ export function DiagnosticsExport() {
     <>
       <div className="storage-setting-row">
         <div>
-          <strong>运行诊断</strong>
-          <p className="field-hint">版本、系统及近期运行结果</p>
+          <strong>{tr("运行诊断")}</strong>
+          <p className="field-hint">{tr("版本、系统及近期运行结果")}</p>
         </div>
         <button
           type="button"
@@ -33,10 +34,14 @@ export function DiagnosticsExport() {
           disabled={!native || saving}
           onClick={() => void save()}
         >
-          {saving ? "正在导出…" : "导出诊断…"}
+          {saving ? tr("正在导出…") : tr("导出诊断…")}
         </button>
       </div>
-      {saved && <p role="status">已保存 {saved}</p>}
+      {saved && (
+        <p role="status">
+          {tr("已保存")} {saved}
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
     </>
   );

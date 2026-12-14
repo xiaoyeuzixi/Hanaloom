@@ -2,6 +2,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ChevronLeft, ChevronRight, Copy, Minus, Square, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Snapshot, View } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage, native } from "../../state/useApplication";
 
 type Destination = { view: View; session: string | null };
@@ -87,12 +88,12 @@ export function TitleBar({
     void operation.catch((e) => onError(errorMessage(e)));
   return (
     <header className="window-titlebar">
-      <nav className="window-history" aria-label="应用导航">
+      <nav className="window-history" aria-label={tr("应用导航")}>
         {sidebarToggle}
         <button
           type="button"
-          title="后退"
-          aria-label="后退"
+          title={tr("后退")}
+          aria-label={tr("后退")}
           disabled={!canBack}
           onClick={() => go("back")}
         >
@@ -100,8 +101,8 @@ export function TitleBar({
         </button>
         <button
           type="button"
-          title="前进"
-          aria-label="前进"
+          title={tr("前进")}
+          aria-label={tr("前进")}
           disabled={!canForward}
           onClick={() => go("forward")}
         >
@@ -112,16 +113,16 @@ export function TitleBar({
       <div className="window-caption-buttons">
         <button
           type="button"
-          title="最小化窗口"
-          aria-label="最小化窗口"
+          title={tr("最小化窗口")}
+          aria-label={tr("最小化窗口")}
           onClick={() => action(window.minimize())}
         >
           <Minus size={14} aria-hidden="true" />
         </button>
         <button
           type="button"
-          title={maximized ? "还原窗口" : "最大化窗口"}
-          aria-label={maximized ? "还原窗口" : "最大化窗口"}
+          title={maximized ? tr("还原窗口") : tr("最大化窗口")}
+          aria-label={maximized ? tr("还原窗口") : tr("最大化窗口")}
           onClick={() => action(window.toggleMaximize())}
         >
           {maximized ? (
@@ -133,8 +134,8 @@ export function TitleBar({
         <button
           type="button"
           className="caption-close"
-          title="关闭窗口"
-          aria-label="关闭窗口"
+          title={tr("关闭窗口")}
+          aria-label={tr("关闭窗口")}
           disabled={!ready}
           onClick={() => action(window.close())}
         >

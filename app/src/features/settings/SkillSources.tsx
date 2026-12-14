@@ -2,10 +2,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ExtensionEntry, LocalSkill } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { SkillList } from "./SkillList";
 
-const hiddenPreference = "lyra.hidden-local-skills";
+const hiddenPreference = "hanaloom.hidden-local-skills";
 
 // 以来源和目录名记住隐藏状态，技能更新后仍隐藏，不把本机绝对路径存入偏好。
 function localKey(skill: LocalSkill) {
@@ -77,17 +78,17 @@ export function LocalSkills({
       setShowHidden(restoring && targets.length < rows.length);
       setError("");
     } catch {
-      setError("无法保存隐藏状态，请检查本机存储后重试。");
+      setError(tr("无法保存隐藏状态，请检查本机存储后重试。"));
     }
   }
   return (
-    <section className="local-skills" aria-label="本机已有技能">
+    <section className="local-skills" aria-label={tr("本机已有技能")}>
       <SkillList
         key={String(restoring)}
-        title={restoring ? "已隐藏" : "本机已有技能"}
+        title={restoring ? tr("已隐藏") : tr("本机已有技能")}
         items={rows}
         busy={busy || reading}
-        action={restoring ? "批量恢复" : "批量隐藏"}
+        action={restoring ? tr("批量恢复") : tr("批量隐藏")}
         apply={changeVisibility}
         controls={
           <>
@@ -97,11 +98,11 @@ export function LocalSkills({
                 className="text-button"
                 onClick={() => setShowHidden(!restoring)}
               >
-                {restoring ? "返回列表" : `已隐藏 (${concealed.length})`}
+                {restoring ? tr("返回列表") : tr("已隐藏 ({0})", concealed.length)}
               </button>
             )}
             <button type="button" className="text-button" disabled={reading} onClick={refresh}>
-              {reading ? "正在读取…" : "刷新"}
+              {reading ? tr("正在读取…") : tr("刷新")}
             </button>
           </>
         }
@@ -121,7 +122,7 @@ export function LocalSkills({
                 disabled={busy || reading}
                 onClick={() => changeVisibility([skill])}
               >
-                {restoring ? "恢复" : "隐藏"}
+                {restoring ? tr("恢复") : tr("隐藏")}
               </button>
               {!restoring && !skill.issue && (
                 <button
@@ -130,7 +131,7 @@ export function LocalSkills({
                   disabled={busy || reading}
                   onClick={() => install(skill.path)}
                 >
-                  在 {__APP_NAME__} 中使用
+                  {tr("在 {0} 中使用", __APP_NAME__)}
                 </button>
               )}
             </div>
@@ -141,10 +142,10 @@ export function LocalSkills({
       {!rows.length && !reading && !error && (
         <p className="field-hint">
           {concealed.length
-            ? "本机技能已全部隐藏，可在「已隐藏」中恢复。"
+            ? tr("本机技能已全部隐藏，可在「已隐藏」中恢复。")
             : skills.length
-              ? "本机发现的技能均已添加。"
-              : "未在本机技能目录中找到技能。可用「安装技能」选择其他位置。"}
+              ? tr("本机发现的技能均已添加。")
+              : tr("未在本机技能目录中找到技能。可用「安装技能」选择其他位置。")}
         </p>
       )}
     </section>
@@ -170,12 +171,12 @@ export function PackageSource({
       const result = await open({
         multiple: false,
         directory,
-        title: directory ? "选择文件夹" : "选择技能文件或压缩包",
+        title: directory ? tr("选择文件夹") : tr("选择技能文件或压缩包"),
         filters: directory
           ? undefined
           : [
               {
-                name: "技能文件",
+                name: tr("技能文件"),
                 extensions: ["md", "zip", "skill"],
               },
             ],
@@ -201,7 +202,7 @@ export function PackageSource({
         }
       }}
     >
-      <fieldset className="theme-choices" aria-label="技能来源">
+      <fieldset className="theme-choices" aria-label={tr("技能来源")}>
         {(["local", "github"] as const).map((item) => (
           <button
             type="button"
@@ -213,26 +214,28 @@ export function PackageSource({
               setError("");
             }}
           >
-            {item === "local" ? "本机" : "GitHub"}
+            {item === "local" ? tr("本机") : "GitHub"}
           </button>
         ))}
       </fieldset>
       {source === "github" ? (
         <label>
-          SKILL.md 永久链接
+          {tr("SKILL.md 永久链接")}
           <input
             type="url"
             required
             maxLength={2048}
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://github.com/作者/仓库/blob/提交号/…/SKILL.md"
+            placeholder={tr("https://github.com/作者/仓库/blob/提交号/…/SKILL.md")}
             aria-describedby="github-skill-hint"
             spellCheck={false}
             autoComplete="off"
             disabled={busy}
           />
-          <small id="github-skill-hint">在 GitHub 的 SKILL.md 文件页按 Y，再复制地址。</small>
+          <small id="github-skill-hint">
+            {tr("在 GitHub 的 SKILL.md 文件页按 Y，再复制地址。")}
+          </small>
         </label>
       ) : (
         <>
@@ -243,7 +246,7 @@ export function PackageSource({
               disabled={busy}
               onClick={() => choose(true)}
             >
-              选择文件夹
+              {tr("选择文件夹")}
             </button>
             <button
               type="button"
@@ -251,16 +254,16 @@ export function PackageSource({
               disabled={busy}
               onClick={() => choose(false)}
             >
-              选择文件或压缩包
+              {tr("选择文件或压缩包")}
             </button>
           </div>
           <label>
-            本地路径
+            {tr("本地路径")}
             <input
               required
               value={path}
               onChange={(e) => setPath(e.target.value)}
-              placeholder="也可粘贴文件夹、SKILL.md、.zip 或 .skill 路径"
+              placeholder={tr("也可粘贴文件夹、SKILL.md、.zip 或 .skill 路径")}
             />
           </label>
         </>
@@ -268,14 +271,14 @@ export function PackageSource({
       {error && <p role="alert">{error}</p>}
       <div className="modal-actions">
         <button type="button" className="secondary" onClick={cancel} disabled={busy}>
-          取消
+          {tr("取消")}
         </button>
         <button
           type="submit"
           className="primary"
           disabled={busy || !(source === "github" ? url : path).trim()}
         >
-          {source === "github" ? "安装技能" : "从路径安装"}
+          {source === "github" ? tr("安装技能") : tr("从路径安装")}
         </button>
       </div>
     </form>

@@ -9,11 +9,11 @@ pub fn default_projects_root(home: &Path) -> Result<PathBuf, AppError> {
     let error = |_| {
         AppError::new(
             "project_root",
-            "无法访问用户目录下的 Lyra/Projects，请检查目录权限。",
+            "无法访问用户目录下的 Hanaloom/Projects，请检查目录权限。",
         )
     };
     let mut root = home.canonicalize().map_err(error)?;
-    for part in ["Lyra", "Projects"] {
+    for part in ["Hanaloom", "Projects"] {
         root.push(part);
         match fs::create_dir(&root) {
             Ok(()) => (),
@@ -41,7 +41,7 @@ pub fn new_task_folder(root: &Path, title: &str) -> Result<PathBuf, AppError> {
     let name = if extension_path_valid(name) {
         name
     } else {
-        "Lyra 项目"
+        "Hanaloom 项目"
     };
     // 创建本身是排他的。同名任务分开存放，不接管已有目录。
     for n in 1.. {

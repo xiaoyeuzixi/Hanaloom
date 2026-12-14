@@ -28,7 +28,7 @@ pub(crate) fn install(db: &Connection) -> Result<(), AppError> {
 fn denied() -> AppError {
     AppError::new(
         "mcp_access",
-        "当前 MCP 权限不允许这项操作，请在 Lyra 设置中检查外部访问。",
+        "当前 MCP 权限不允许这项操作，请在 Hanaloom 设置中检查外部访问。",
     )
 }
 

@@ -48,7 +48,7 @@ pub(super) fn kimi(
     std::fs::write(
         &agent,
         format!(
-            "---\nname: hanabi\ndescription: Lyra session\n---\n${{base_prompt}}\n\n{}\n",
+            "---\nname: hanabi\ndescription: Hanaloom session\n---\n${{base_prompt}}\n\n{}\n",
             member.prompt
         ),
     )

@@ -16,6 +16,8 @@ import type {
   Snapshot,
   WorkTask,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { chatChanges, watchChanges } from "../../state/coalesceReads";
 import { useIntegrations } from "../../state/integrations";
 import { readDraft, writeDraft } from "../../state/localDraft";
@@ -59,13 +61,27 @@ import "./chat.css";
 
 const emptyPage: ChatPage = { entries: [], runs: [], peers: [], activeRun: null, nextCursor: null };
 const statusNames: Record<ChatRun["status"], string> = {
-  running: "正在运行",
-  cancelling: "正在停止",
-  completed: "已完成",
-  cancelled: "已停止",
-  paused: "讨论已暂停",
-  failed: "未完成",
-  interrupted: "已中断",
+  get running() {
+    return tr("正在运行");
+  },
+  get cancelling() {
+    return tr("正在停止");
+  },
+  get completed() {
+    return tr("已完成");
+  },
+  get cancelled() {
+    return tr("已停止");
+  },
+  get paused() {
+    return tr("讨论已暂停");
+  },
+  get failed() {
+    return tr("未完成");
+  },
+  get interrupted() {
+    return tr("已中断");
+  },
 };
 
 export function Chat({
@@ -127,7 +143,7 @@ export function Chat({
     () =>
       persisted ?? {
         id: snapshot.chatDraft?.id ?? crypto.randomUUID(),
-        title: "新会话",
+        title: tr("新会话"),
         projectId: snapshot.chatDraft?.projectId ?? "",
         members: restored?.original ?? [{ ...createMember("助手"), ...initialAgent }],
         archived: false,
@@ -211,7 +227,7 @@ export function Chat({
     running || sending || producing || openingProject || session.archived || !!pendingTask;
   const feedbackOpen = page.plan
     ? !page.plan.unanimous && !!progress?.online
-    : liveTeam && snapshot.desktopTools.lyraTools;
+    : liveTeam && snapshot.desktopTools.hanaloomTools;
   const linkedTasks = useMemo(() => {
     const linked = new Map<string, WorkTask[]>();
     for (const item of snapshot.tasks) {
@@ -269,9 +285,9 @@ export function Chat({
   );
   const modelImages = setting?.imageInput ?? entry?.capabilities.imageInput ?? preset?.imageInput;
   const imageIssue = !runtimeEntry?.chatImages
-    ? "当前 Agent 暂不支持传图"
+    ? tr("当前 Agent 暂不支持传图")
     : modelImages === false
-      ? "当前模型仅支持文本"
+      ? tr("当前模型仅支持文本")
       : "";
   const hasImages = files.imageIds.length > 0;
   const runnable = !!runtimeEntry;
@@ -439,7 +455,7 @@ export function Chat({
     try {
       let target = id;
       if (id === "__open__") {
-        const path = await open({ directory: true, multiple: false, title: "打开项目文件夹" });
+        const path = await open({ directory: true, multiple: false, title: tr("打开项目文件夹") });
         if (!path) return;
         const next = await mutate({ type: "addProject", path });
         if (!next?.activeProjectId || !alive.current) return;
@@ -449,7 +465,7 @@ export function Chat({
       if (!persisted && (readDraft(`new.${target}`) || readDraft(`new.${target}.files`))) {
         // 每个项目保留自己的草稿。切换前先检查正文、设置和附件是否已有内容。
         if (dirty || files.items.length) {
-          onError("目标项目已有会话草稿。当前输入和附件已保留，可从侧栏新建会话打开目标草稿。");
+          onError(tr("目标项目已有会话草稿。当前输入和附件已保留，可从侧栏新建会话打开目标草稿。"));
           return;
         }
         await mutate({ type: "newChat", projectId: target || null });
@@ -470,14 +486,14 @@ export function Chat({
     const imageIds = retry ? [] : files.imageIds;
     if (!retry && !body && !hasImages) return;
     if ([...body].length > messageLimit) {
-      onError("正文与附件合计超过 20,000 字。");
+      onError(tr("正文与附件合计超过 20,000 字。"));
       return;
     }
     const next = {
       ...session,
       title: persisted
         ? session.title
-        : (text.trim() || files.items[0]?.name || "新会话").slice(0, 60),
+        : (text.trim() || files.items[0]?.name || tr("新会话")).slice(0, 60),
     };
     const signature = JSON.stringify([next, body, imageIds, retry?.id, feedbackOpen && latest?.id]);
     if (request.current?.signature !== signature)
@@ -585,20 +601,20 @@ export function Chat({
                 )}
                 {discussion && runId !== task?.sessionId && (
                   <span className="message-origin">
-                    {task?.mode === "brainstorm" ? "继续独立构思" : "继续讨论 · 原团队"}
+                    {task?.mode === "brainstorm" ? tr("继续独立构思") : tr("继续讨论 · 原团队")}
                   </span>
                 )}
-                {run?.retryOf && <span className="message-origin">重试</span>}
+                {run?.retryOf && <span className="message-origin">{tr("重试")}</span>}
                 {input.external ? (
-                  <span className="message-origin">外部 MCP</span>
+                  <span className="message-origin">{tr("外部 MCP")}</span>
                 ) : (
-                  <span className="sr-only">你</span>
+                  <span className="sr-only">{tr("你")}</span>
                 )}
                 {run && <SentImages runId={runId} images={run.images} />}
                 {input.text &&
                   (input.text.length > 480 ? (
                     <details className="chat-message-text long-request">
-                      <summary>
+                      <summary data-more={tr("展开全文")} data-less={tr("收起全文")}>
                         <span>{input.text}</span>
                       </summary>
                       {input.text}
@@ -687,12 +703,12 @@ export function Chat({
               type="button"
               className="chat-stage-link"
               aria-haspopup="dialog"
-              aria-label={stageLive ? "协作现场" : "协作回放"}
-              title={stageLive ? "打开协作现场" : "回放团队协作过程"}
+              aria-label={stageLive ? tr("协作现场") : tr("协作回放")}
+              title={stageLive ? tr("打开协作现场") : tr("回放团队协作过程")}
               onClick={() => openStage(stage)}
             >
               <Network size={15} aria-hidden="true" />
-              <span>{stageLive ? "协作现场" : "协作回放"}</span>
+              <span>{stageLive ? tr("协作现场") : tr("协作回放")}</span>
             </button>
           )}
           <div className="chat-project">
@@ -701,20 +717,21 @@ export function Chat({
               label={
                 archivedProject?.name ??
                 snapshot.projects.find((p) => p.id === session.projectId)?.name ??
-                "不使用项目"
+                tr("不使用项目")
               }
-              aria-label="会话工作项目"
+              id="chat-project-picker"
+              aria-label={tr("会话工作项目")}
               value={session.projectId}
               disabled={settingsLocked || files.reading}
               onValueChange={(value) => void chooseProject(value)}
             >
-              <option value="">不使用项目</option>
+              <option value="">{tr("不使用项目")}</option>
               {snapshot.projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-              <option value="__open__">打开项目文件夹…</option>
+              <option value="__open__">{tr("打开项目文件夹…")}</option>
             </CompactSelect>
           </div>
           <div className="permission-control">
@@ -723,11 +740,13 @@ export function Chat({
               label={permissionLabels[member.permission]}
               title={
                 member.permission === "workspace" && !projectId
-                  ? "单聊使用临时目录。Agent 创建任务时会在用户目录的 Lyra/Projects 下新建项目。"
+                  ? tr(
+                      "单聊使用临时目录。Agent 创建任务时会在用户目录的 Hanaloom/Projects 下新建项目。",
+                    )
                   : permissionHelp[member.permission]
               }
               className="chat-permission"
-              aria-label="Agent 文件权限"
+              aria-label={tr("Agent 文件权限")}
               value={member.permission}
               disabled={settingsLocked || discussion}
               onValueChange={(value) => {
@@ -740,7 +759,7 @@ export function Chat({
                 return (
                   <option key={mode} value={mode} disabled={!available}>
                     {permissionLabels[mode]}
-                    {available ? "" : " · 工具暂不支持"}
+                    {available ? "" : tr(" · 工具暂不支持")}
                   </option>
                 );
               })}
@@ -750,7 +769,7 @@ export function Chat({
       )}
       <section
         className={`chat-page ${turns.size === 0 ? "chat-empty" : ""}`}
-        aria-label="Agent 会话"
+        aria-label={tr("Agent 会话")}
       >
         <ChatHistory
           follow={nearBottom}
@@ -764,19 +783,20 @@ export function Chat({
               disabled={loading}
               onClick={() => void older()}
             >
-              {loading ? "正在读取…" : "查看更早的消息"}
+              {loading ? tr("正在读取…") : tr("查看更早的消息")}
             </button>
           )}
           {turns.size === 0 && boundary === null && persisted && !pageReady && (
             <p className="field-hint" role="status">
-              正在读取会话…
+              {tr("正在读取会话…")}
             </p>
           )}
           {pendingTask && pageReady && (
             <div className="pending-work">
               <small>
-                待启动 · {taskModes[pendingTask.mode].label} · {teamLabel(pendingTask)} · 已选{" "}
-                {pendingTask.startMembers.length} / {pendingTask.collaborators.length + 1} 人
+                {tr("待启动 ·")} {taskModes[pendingTask.mode].label} · {teamLabel(pendingTask)}{" "}
+                {tr("· 已选")} {pendingTask.startMembers.length} /{" "}
+                {pendingTask.collaborators.length + 1} {tr("人")}
               </small>
               <h1>{session.title}</h1>
               <p>{pendingTask.goal}</p>
@@ -798,7 +818,7 @@ export function Chat({
                     disabled={launching}
                     onClick={() => editTask(pendingTask)}
                   >
-                    {pendingTask.startMembers.length === 0 ? "选择成员" : "编辑任务"}
+                    {pendingTask.startMembers.length === 0 ? tr("选择成员") : tr("编辑任务")}
                   </button>
                   <button
                     type="button"
@@ -806,7 +826,9 @@ export function Chat({
                     disabled={launching || pendingTask.startMembers.length === 0}
                     onClick={() => void launchTask(session.id, snapshot.revision)}
                   >
-                    {launching ? "正在启动…" : `启动 ${pendingTask.startMembers.length} 人`}
+                    {launching
+                      ? tr("正在启动…")
+                      : tr("启动 {0} 人", pendingTask.startMembers.length)}
                   </button>
                 </div>
               )}
@@ -815,7 +837,7 @@ export function Chat({
           {!pendingTask && turns.size === 0 && boundary === null && (!persisted || pageReady) && (
             <div className="chat-welcome">
               <img src={brandIcon} alt="" draggable={false} width={44} height={44} />
-              <h1>今天想一起做什么？</h1>
+              <h1>{tr("今天想一起做什么？")}</h1>
             </div>
           )}
           {messages}
@@ -833,25 +855,28 @@ export function Chat({
                     disabled={launching}
                     onClick={() => editTask(task, { retry: true })}
                   >
-                    沿用配置重新创建任务
+                    {tr("沿用配置重新创建任务")}
                   </button>
                 ) : (
                   retryAvailable && (
                     <button
                       type="button"
                       className="secondary chat-retry"
-                      title="使用当前会话设置重试原消息，保留输入框中的草稿"
+                      title={tr("使用当前会话设置重试原消息，保留输入框中的草稿")}
                       disabled={!canStart || (!!latest.images.length && !!imageIssue)}
                       onClick={() => void send(latest)}
                     >
                       <RotateCcw size={14} aria-hidden="true" />
-                      重试
+                      {tr("重试")}
                     </button>
                   )
                 )}
-                <p>{latest.message}</p>
+                <p>{nativeText(latest.message)}</p>
                 {retryAvailable && !!latest.images.length && imageIssue && (
-                  <p>{imageIssue}，请先切换至支持原图的模型。</p>
+                  <p>
+                    {imageIssue}
+                    {tr("，请先切换至支持原图的模型。")}
+                  </p>
                 )}
               </div>
             )}
@@ -880,57 +905,66 @@ export function Chat({
           )}
           {conflict && (
             <div className="inline-message" role="alert">
-              会话配置已更新，当前输入保留。
+              {tr("会话配置已更新，当前输入保留。")}
               <button className="text-button" type="button" onClick={() => setMemberEdit(null)}>
-                载入最新配置
+                {tr("载入最新配置")}
               </button>
             </div>
           )}
           {!permissionSupported && (
             <p className="inline-message" role="status">
-              当前 Agent 暂不支持「{permissionLabels[member.permission]}
-              」，请选择兼容工具或手动更改权限。
+              {tr("当前 Agent 暂不支持「")}
+              {permissionLabels[member.permission]}
+              {tr("」，请选择兼容工具或手动更改权限。")}
             </p>
           )}
           {missingService && !settingsLocked && (
             <p className="inline-message" role="status">
-              原模型服务已移除，请在下方重新选择模型后继续。
+              {tr("原模型服务已移除，请在下方重新选择模型后继续。")}
             </p>
           )}
           {!missingService && invalidReasoning && (
             <p className="inline-message" role="status">
-              当前模型不接受原思考强度，请重新选择。
+              {tr("当前模型不接受原思考强度，请重新选择。")}
             </p>
           )}
           {toolDisabled && (
-            <p className="inline-message">此 Agent 已停用，请选择其他工具，或在设置中重新启用。</p>
+            <p className="inline-message">
+              {tr("此 Agent 已停用，请选择其他工具，或在设置中重新启用。")}
+            </p>
           )}
           {!runnable && (
             <p className="inline-message">
-              {runtimeName(member.runtime)} 的执行适配仍在接入，可在下方切换工具。
+              {runtimeName(member.runtime)} {tr("的执行适配仍在接入，可在下方切换工具。")}
             </p>
           )}
           {native && runtimeEntry?.installable && !toolDisabled && !runtimeEntry.runnable && (
             <p className="chat-setup">
               {installing
-                ? "工具正在安装，可在设置中查看进度。"
+                ? tr("工具正在安装，可在设置中查看进度。")
                 : runtimeEntry.installed
-                  ? "已检测到 CLI，需要兼容版本才能在此会话中使用。"
-                  : "安装当前工具后即可开始对话。"}
+                  ? tr("已检测到 CLI，需要兼容版本才能在此会话中使用。")
+                  : tr("安装当前工具后即可开始对话。")}
               <button
                 className="text-button"
                 type="button"
                 disabled={installing || !!working}
                 onClick={() =>
-                  void write("install_tool", { runtimeId: member.runtime }, "正在开始安装…")
+                  void write("install_tool", { runtimeId: member.runtime }, tr("正在开始安装…"))
                 }
               >
-                {installing ? "正在安装…" : runtimeEntry.installed ? "安装兼容版本" : "一键安装"}
+                {installing
+                  ? tr("正在安装…")
+                  : runtimeEntry.installed
+                    ? tr("安装兼容版本")
+                    : tr("一键安装")}
               </button>
             </p>
           )}
           {!native && (
-            <p className="chat-setup">这是界面预览。在 Windows 桌面应用中可连接工具并发送消息。</p>
+            <p className="chat-setup">
+              {tr("这是界面预览。在 Windows 桌面应用中可连接工具并发送消息。")}
+            </p>
           )}
           {(task?.mode === "discussThenBuild" || task?.mode === "discussPlan") &&
             progress &&
@@ -954,11 +988,11 @@ export function Chat({
             <button
               type="button"
               className="chat-running"
-              aria-label="查看当前运行"
+              aria-label={tr("查看当前运行")}
               onClick={() => watch(page.activeRun?.id)}
             >
               <span className="running-dot" />
-              {page.activeRun.message}
+              {nativeText(page.activeRun.message)}
             </button>
           )}
           {!pendingTask && (
@@ -973,44 +1007,46 @@ export function Chat({
                 files={files}
                 disabled={sending || session.archived || openingProject}
                 imageLabel={
-                  imageIssue || (modelImages ? "图片 · 随消息发送" : "图片 · 模型能力待确认")
+                  imageIssue ||
+                  (modelImages ? tr("图片 · 随消息发送") : tr("图片 · 模型能力待确认"))
                 }
               />
               {hasImages && imageIssue && (
                 <p className="attachment-issue" role="status">
-                  {imageIssue}，请更换选择或移除图片。
+                  {imageIssue}
+                  {tr("，请更换选择或移除图片。")}
                 </p>
               )}
               {hasImages && feedbackOpen && !imageIssue && (
                 <p className="attachment-issue" role="status">
-                  可以给团队补充文字。附图已保留，等成员结束后可一起发送。
+                  {tr("可以给团队补充文字。附图已保留，等成员结束后可一起发送。")}
                 </p>
               )}
               <textarea
                 ref={composer}
                 data-guide="message"
-                aria-label={discussion || feedbackOpen ? "向原团队补充意见" : "发送消息"}
+                aria-label={discussion || feedbackOpen ? tr("向原团队补充意见") : tr("发送消息")}
                 placeholder={
                   discussion
                     ? feedbackOpen
                       ? task?.mode === "brainstorm"
-                        ? "补充要求，分别发给仍在构思的成员…"
-                        : "补充意见，直接发给正在讨论的成员…"
+                        ? tr("补充要求，分别发给仍在构思的成员…")
+                        : tr("补充意见，直接发给正在讨论的成员…")
                       : running
-                        ? "可以先写下意见，等成员结束发言后发送…"
+                        ? tr("可以先写下意见，等成员结束发言后发送…")
                         : task?.mode === "brainstorm"
-                          ? "补充灵感或要求，让每个人继续独立构思…"
+                          ? tr("补充灵感或要求，让每个人继续独立构思…")
                           : task?.mode === "discussPlan"
-                            ? "补充限制或偏好，让原团队重新权衡…"
-                            : "还想改哪里？发送意见，让原团队继续讨论…"
+                            ? tr("补充限制或偏好，让原团队重新权衡…")
+                            : tr("还想改哪里？发送意见，让原团队继续讨论…")
                     : feedbackOpen
-                      ? "补充要求，发到当前团队的群聊…"
-                      : "说说你想完成的事…"
+                      ? tr("补充要求，发到当前团队的群聊…")
+                      : tr("说说你想完成的事…")
                 }
                 value={text}
                 maxLength={messageLimit}
                 rows={1}
-                aria-description="Enter 发送，Shift + Enter 换行"
+                aria-description={tr("Enter 发送，Shift + Enter 换行")}
                 disabled={sending || session.archived || openingProject}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
@@ -1030,12 +1066,12 @@ export function Chat({
                   <CompactSelect
                     label={
                       member.runtime
-                        ? `${runtimeName(member.runtime)}${toolDisabled ? " · 已停用" : ""}`
-                        : "选择 Agent"
+                        ? `${runtimeName(member.runtime)}${toolDisabled ? tr(" · 已停用") : ""}`
+                        : tr("选择 Agent")
                     }
                     optionIcon={(value) => <AgentIcon runtime={value} />}
                     className="agent-trigger"
-                    aria-label="Agent 工具"
+                    aria-label={tr("Agent 工具")}
                     value={member.runtime}
                     disabled={settingsLocked}
                     onValueChange={(value) =>
@@ -1048,7 +1084,9 @@ export function Chat({
                   >
                     {!runtimeEntry && (
                       <option value={member.runtime} disabled>
-                        {member.runtime ? `${runtimeName(member.runtime)} · 已停用` : "选择 Agent"}
+                        {member.runtime
+                          ? tr("{0} · 已停用", runtimeName(member.runtime))
+                          : tr("选择 Agent")}
                       </option>
                     )}
                     {Array.from(new Set(runtimes.map((r) => r.id)), (id) => (
@@ -1061,7 +1099,7 @@ export function Chat({
                     key={member.runtime}
                     member={member}
                     compact
-                    label={missingService ? "重新选择模型" : modelId || "选择模型"}
+                    label={missingService ? tr("重新选择模型") : modelId || tr("选择模型")}
                     disabled={settingsLocked}
                     onSelect={(choice) => updateMember({ ...member, ...choice })}
                   />
@@ -1074,8 +1112,8 @@ export function Chat({
                   />
                   <button
                     type="button"
-                    aria-label="Agent 设置"
-                    title="会话提示词与工具"
+                    aria-label={tr("Agent 设置")}
+                    title={tr("会话提示词与工具")}
                     disabled={settingsLocked}
                     onClick={() => setEditing(true)}
                   >
@@ -1086,8 +1124,8 @@ export function Chat({
                   <button
                     type="button"
                     className="primary chat-send"
-                    aria-label="停止当前成员"
-                    title="只停止当前成员，整组停止请打开运行详情"
+                    aria-label={tr("停止当前成员")}
+                    title={tr("只停止当前成员，整组停止请打开运行详情")}
                     disabled={page.activeRun?.status === "cancelling"}
                     onClick={() => {
                       void invoke("chat_cancel", { runId: page.activeRun?.id })
@@ -1103,21 +1141,21 @@ export function Chat({
                     className="primary chat-send"
                     aria-label={
                       feedbackOpen
-                        ? "补充意见"
+                        ? tr("补充意见")
                         : task?.mode === "brainstorm"
-                          ? "继续构思"
+                          ? tr("继续构思")
                           : discussion
-                            ? "继续讨论"
-                            : "发送消息"
+                            ? tr("继续讨论")
+                            : tr("发送消息")
                     }
                     title={
                       feedbackOpen
-                        ? "发到当前团队的群聊（Enter）"
+                        ? tr("发到当前团队的群聊（Enter）")
                         : task?.mode === "brainstorm"
-                          ? "分别发给原成员继续构思（Enter）"
+                          ? tr("分别发给原成员继续构思（Enter）")
                           : discussion
-                            ? "发给原团队继续讨论（Enter）"
-                            : "发送消息（Enter），Shift + Enter 换行"
+                            ? tr("发给原团队继续讨论（Enter）")
+                            : tr("发送消息（Enter），Shift + Enter 换行")
                     }
                     disabled={!canSend}
                   >
@@ -1129,7 +1167,7 @@ export function Chat({
           )}
 
           {session.archived && (
-            <p className="field-hint">此会话已归档，请在会话管理中恢复后继续。</p>
+            <p className="field-hint">{tr("此会话已归档，请在会话管理中恢复后继续。")}</p>
           )}
         </div>
         {editing && (

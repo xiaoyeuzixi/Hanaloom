@@ -3,6 +3,7 @@ import { ExternalLink, Monitor, RefreshCw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CompactSelect } from "../../components/CompactSelect";
 import type { DesktopCommand, DesktopWindow } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { useControlState } from "./useControlState";
 
@@ -73,7 +74,7 @@ export function DesktopPane({
   }, [session, reload, archived]);
 
   if (archived)
-    return <div className="workspace-empty desktop-empty">恢复会话后可连接桌面窗口。</div>;
+    return <div className="workspace-empty desktop-empty">{tr("恢复会话后可连接桌面窗口。")}</div>;
   const selected = target?.window;
   const available = windows ?? [];
   const choices =
@@ -83,24 +84,24 @@ export function DesktopPane({
   const owner =
     target &&
     (!target.connected
-      ? "窗口已断开"
-      : (target.member ?? (target.agentEnabled ? "Agent 可操作" : "由你操作")));
+      ? tr("窗口已断开")
+      : (target.member ?? (target.agentEnabled ? tr("Agent 可操作") : tr("由你操作"))));
 
   return (
     <div className="workspace-desktop">
       <div className="desktop-window-toolbar">
         <Monitor size={16} aria-hidden="true" />
         <CompactSelect
-          aria-label="桌面窗口"
+          aria-label={tr("桌面窗口")}
           className="desktop-window-picker"
-          label={selected?.title ?? "选择窗口"}
+          label={selected?.title ?? tr("选择窗口")}
           title={selected?.title}
           value={selected?.id ?? ""}
           disabled={listing || !!busy || !choices.length}
           onValueChange={(id) => void run({ kind: "select", id })}
         >
           <option value="" disabled>
-            选择窗口
+            {tr("选择窗口")}
           </option>
           {choices.map((window) => (
             <option key={window.id} value={window.id}>
@@ -111,8 +112,8 @@ export function DesktopPane({
         <button
           type="button"
           className="icon-button small"
-          aria-label="刷新桌面窗口"
-          title="刷新窗口"
+          aria-label={tr("刷新桌面窗口")}
+          title={tr("刷新窗口")}
           disabled={listing || !!busy}
           onClick={() => setReload((key) => key + 1)}
         >
@@ -134,7 +135,7 @@ export function DesktopPane({
               title={owner ?? undefined}
             >
               {owner}
-              {target.busy ? " · 操作中" : ""}
+              {target.busy ? tr(" · 操作中") : ""}
             </span>
             {state.prepared ? (
               <button
@@ -145,7 +146,7 @@ export function DesktopPane({
                   void run({ kind: target.agentEnabled ? "takeControl" : "giveControl" })
                 }
               >
-                {target.agentEnabled ? "我来接管" : "交给 Agent"}
+                {target.agentEnabled ? tr("我来接管") : tr("交给 Agent")}
               </button>
             ) : (
               <button
@@ -154,14 +155,14 @@ export function DesktopPane({
                 disabled={!!busy}
                 onClick={() => void run("prepare")}
               >
-                {busy === "prepare" ? "正在准备…" : "准备桌面操控"}
+                {busy === "prepare" ? tr("正在准备…") : tr("准备桌面操控")}
               </button>
             )}
             <button
               type="button"
               className="icon-button small"
-              aria-label="切到原窗口"
-              title="切到原窗口"
+              aria-label={tr("切到原窗口")}
+              title={tr("切到原窗口")}
               disabled={!!busy || target.busy}
               onClick={() => void run({ kind: "focus" })}
             >
@@ -170,8 +171,8 @@ export function DesktopPane({
             <button
               type="button"
               className="icon-button small"
-              aria-label="停止桌面操控"
-              title="停止操控"
+              aria-label={tr("停止桌面操控")}
+              title={tr("停止操控")}
               disabled={!!busy}
               onClick={() => void run({ kind: "stop" })}
             >
@@ -182,7 +183,7 @@ export function DesktopPane({
             <Preview key={target.window.id} session={state.sessionId} windowId={target.window.id} />
           ) : (
             <div className="desktop-preview">
-              <p className="workspace-note">恢复原窗口或重新选择。</p>
+              <p className="workspace-note">{tr("恢复原窗口或重新选择。")}</p>
             </div>
           )}
           {target.lastAction && (
@@ -196,10 +197,10 @@ export function DesktopPane({
           <Monitor size={24} aria-hidden="true" />
           <p role="status">
             {listing || !windows
-              ? "正在读取已打开的窗口…"
+              ? tr("正在读取已打开的窗口…")
               : windows.length
-                ? "选择当前会话要查看的窗口。"
-                : "请打开应用，再刷新窗口列表。"}
+                ? tr("选择当前会话要查看的窗口。")
+                : tr("请打开应用，再刷新窗口列表。")}
           </p>
         </div>
       )}
@@ -242,7 +243,7 @@ function Preview({ session, windowId }: { session: string; windowId: string }) {
               const canvas = surface.current;
               if (!active || !canvas) return;
               const context = canvas.getContext("2d", { alpha: false });
-              if (!context) throw new Error("无法显示窗口预览。");
+              if (!context) throw new Error(tr("无法显示窗口预览。"));
               if (canvas.width !== image.width || canvas.height !== image.height) {
                 canvas.width = image.width;
                 canvas.height = image.height;
@@ -258,7 +259,7 @@ function Preview({ session, windowId }: { session: string; windowId: string }) {
               image.close();
             }
           } else if (!after && performance.now() - started > 5000) {
-            throw new Error("没有收到窗口画面。请恢复原窗口后重试。");
+            throw new Error(tr("没有收到窗口画面。请恢复原窗口后重试。"));
           }
           timer = window.setTimeout(() => void read(), 70);
         } catch (e) {
@@ -292,10 +293,15 @@ function Preview({ session, windowId }: { session: string; windowId: string }) {
 
   return (
     <div className="desktop-preview">
-      <canvas role="img" aria-label="桌面窗口实时预览" ref={surface} hidden={!ready || !!error} />
+      <canvas
+        role="img"
+        aria-label={tr("桌面窗口实时预览")}
+        ref={surface}
+        hidden={!ready || !!error}
+      />
       {(!ready || error) && (
         <div className="desktop-preview-message">
-          <p role={error ? "alert" : "status"}>{error || "正在连接窗口预览…"}</p>
+          <p role={error ? "alert" : "status"}>{error || tr("正在连接窗口预览…")}</p>
           {error && (
             <button
               type="button"
@@ -306,7 +312,7 @@ function Preview({ session, windowId }: { session: string; windowId: string }) {
                 setAttempt((key) => key + 1);
               }}
             >
-              重试预览
+              {tr("重试预览")}
             </button>
           )}
         </div>

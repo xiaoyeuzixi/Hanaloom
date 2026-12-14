@@ -17,6 +17,8 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import { Modal } from "../../components/Modal";
 import type { AgentSignal, ChatRun } from "../../generated/contracts";
+import { dateFormat, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage } from "../../state/useApplication";
 import { ReviewContext } from "../workspace/TurnChanges";
@@ -36,7 +38,7 @@ import { batchEnd, recentBatch } from "./panorama";
 import { useAgentFlow } from "./useAgentFlow";
 import "./flow.css";
 
-const time = new Intl.DateTimeFormat("zh-CN", {
+const time = dateFormat({
   hour12: false,
   hour: "2-digit",
   minute: "2-digit",
@@ -64,7 +66,7 @@ export function RunButton({
       data-active={!!active}
       onClick={open}
       aria-haspopup="dialog"
-      aria-label={peers.length ? `查看运行 · ${agents.length} 个 Agent` : "查看运行过程"}
+      aria-label={peers.length ? tr("查看运行 · {0} 个 Agent", agents.length) : tr("查看运行过程")}
     >
       {peers.length ? (
         <span className="agent-stack" aria-hidden="true">
@@ -77,13 +79,23 @@ export function RunButton({
       ) : (
         <Activity size={14} aria-hidden="true" />
       )}
-      <strong>{peers.length ? "团队协作" : "运行"}</strong>
-      {peers.length > 0 && <span>{agents.length} 个 Agent</span>}
-      {active > 0 && (
-        <span className="summary-live">{peers.length ? `${active} 运行中` : "进行中"}</span>
+      <strong>{peers.length ? tr("团队协作") : tr("运行")}</strong>
+      {peers.length > 0 && (
+        <span>
+          {agents.length} {tr("个 Agent")}
+        </span>
       )}
-      {failed > 0 && <span className="summary-error">{failed} 异常</span>}
-      {!active && agents.some((r) => r.status === "paused") && <span>讨论已暂停</span>}
+      {active > 0 && (
+        <span className="summary-live">
+          {peers.length ? tr("{0} 运行中", active) : tr("进行中")}
+        </span>
+      )}
+      {failed > 0 && (
+        <span className="summary-error">
+          {failed} {tr("异常")}
+        </span>
+      )}
+      {!active && agents.some((r) => r.status === "paused") && <span>{tr("讨论已暂停")}</span>}
       <ChevronRight size={13} aria-hidden="true" />
     </button>
   );
@@ -101,19 +113,19 @@ function SignalRow({ event, network }: { event: AgentSignal; network: AgentNetwo
         </span>
       </span>
     ) : (
-      <span>加载中</span>
+      <span>{tr("加载中")}</span>
     );
   return (
     <span className="flow-pair" data-kind={event.kind}>
       {end(source)}
-      <ArrowRight size={16} aria-label="发送给" strokeWidth={1.8} />
+      <ArrowRight size={16} aria-label={tr("发送给")} strokeWidth={1.8} />
       {end(target)}
     </span>
   );
 }
 
 function actionText(event: AgentSignal) {
-  return event.post ? "群聊已读" : signalName[event.kind];
+  return event.post ? tr("群聊已读") : signalName[event.kind];
 }
 
 /** 主会话与回放共用真实的收发方向、成员和消息。 */
@@ -144,15 +156,17 @@ export function TeamStage({
   return (
     <section
       className="team-stage flow-stage"
-      aria-label="协作现场"
+      aria-label={tr("协作现场")}
       data-dense={network.members.length > 4}
       data-panorama={panorama}
     >
       <div className="team-stage-top">
-        <strong>团队协作</strong>
-        <span>{network.members.length} 人</span>
+        <strong>{tr("团队协作")}</strong>
+        <span>
+          {network.members.length} {tr("人")}
+        </span>
         <button type="button" onClick={open} aria-haspopup="dialog">
-          {active ? "查看现场" : "交互回放"} <Maximize2 size={13} />
+          {active ? tr("查看现场") : tr("交互回放")} <Maximize2 size={13} />
         </button>
       </div>
       {panorama ? (
@@ -181,11 +195,11 @@ export function TeamStage({
             </span>
             <span>
               {flow.signals.length}
-              {flow.more ? "+" : ""} 次交互
+              {flow.more ? "+" : ""} {tr("次交互")}
             </span>
           </>
         ) : (
-          <span>{flow.error || (active ? "等待成员首次交互" : "暂无成员交互")}</span>
+          <span>{flow.error || (active ? tr("等待成员首次交互") : tr("暂无成员交互"))}</span>
         )}
         <ChevronRight size={15} />
       </button>
@@ -278,7 +292,7 @@ export function FlowView({
   );
   const current = replay?.events[replay.index];
   const replayLabel = replay
-    ? `${replay.playing ? "回放中" : replay.ended ? "回放结束" : "已暂停"} ${replay.index + 1}/${replay.events.length}`
+    ? `${replay.playing ? tr("回放中") : replay.ended ? tr("回放结束") : tr("已暂停")} ${replay.index + 1}/${replay.events.length}`
     : "";
   const latest = current ?? events.at(-1);
   const batch = useMemo(() => {
@@ -305,8 +319,11 @@ export function FlowView({
   );
   const waitingFor = (a: Agent) =>
     a.waitingFor.length
-      ? `等待 ${a.waitingFor.map((id) => network.byAgent.get(id)?.name ?? "结果").join("、")}`
-      : "等待队友消息";
+      ? tr(
+          "等待 {0}",
+          a.waitingFor.map((id) => network.byAgent.get(id)?.name ?? tr("结果")).join(tr("、")),
+        )
+      : tr("等待队友消息");
   const active = scope.some((a) => busy(a.run));
 
   useEffect(() => {
@@ -401,7 +418,8 @@ export function FlowView({
     const index = events.findIndex((e) => e.sequence === event.sequence);
     if (index >= 0) play({ events, index, playing: false });
   }
-  const activity = agent?.phase === "waiting" ? waitingFor(agent) : agent?.run.message;
+  const activity =
+    agent?.phase === "waiting" ? waitingFor(agent) : agent && nativeText(agent.run.message);
   const grouped = useMemo(() => signalGroups(events), [events]);
   const position = current ? grouped.findIndex((g) => g.event.sequence >= current.sequence) : -1;
   const end =
@@ -409,8 +427,14 @@ export function FlowView({
   const history = grouped.slice(Math.max(0, end - eventLimit), end).reverse();
   return (
     <Modal
-      title={peers.length ? "团队协作" : "运行"}
-      status={`${network.members.length} 个 Agent · ${events.length}${flow.more ? "+" : ""} 次交互${current ? " · 历史回放，成员显示当前状态" : ""}`}
+      title={peers.length ? tr("团队协作") : tr("运行")}
+      status={tr(
+        "{0} 个 Agent · {1}{2} 次交互{3}",
+        network.members.length,
+        events.length,
+        flow.more ? "+" : "",
+        current ? tr(" · 历史回放，成员显示当前状态") : "",
+      )}
       onClose={close}
       className={`flow-modal${wide ? " flow-wide" : panorama ? " flow-ensemble" : ""}`}
     >
@@ -431,23 +455,23 @@ export function FlowView({
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label="返回上一级"
+                  aria-label={tr("返回上一级")}
                   onClick={back}
                 >
                   <ArrowLeft size={16} />
                 </button>
               )}
               {scope.length > 2 ? (
-                <div className="flow-view-switch" role="toolbar" aria-label="协作视图">
+                <div className="flow-view-switch" role="toolbar" aria-label={tr("协作视图")}>
                   <button type="button" aria-pressed={panorama} onClick={() => setOverview(true)}>
-                    全景
+                    {tr("全景")}
                   </button>
                   <button type="button" aria-pressed={!panorama} onClick={() => setOverview(false)}>
-                    双人
+                    {tr("双人")}
                   </button>
                 </div>
               ) : (
-                <strong>全部成员</strong>
+                <strong>{tr("全部成员")}</strong>
               )}
               {phaseOrder
                 .filter((p) => totals[p] > 0)
@@ -467,7 +491,7 @@ export function FlowView({
                 <button
                   type="button"
                   className="flow-stop-all"
-                  title="停止全部协作成员及仍在运行的发起请求"
+                  title={tr("停止全部协作成员及仍在运行的发起请求")}
                   onClick={() => {
                     setStopError("");
                     void invoke("chat_cancel", { runId: root.id, group: true }).catch((e) =>
@@ -476,7 +500,7 @@ export function FlowView({
                   }}
                 >
                   <Square size={10} fill="currentColor" />
-                  全部停止
+                  {tr("全部停止")}
                 </button>
               )}
             </div>
@@ -484,8 +508,8 @@ export function FlowView({
               <button
                 type="button"
                 className="icon-button flow-zoom"
-                aria-label={wide ? "显示交互记录" : "放大协作画面"}
-                title={wide ? "显示交互记录" : "放大协作画面"}
+                aria-label={wide ? tr("显示交互记录") : tr("放大协作画面")}
+                title={wide ? tr("显示交互记录") : tr("放大协作画面")}
                 onClick={() => expand(!wide)}
               >
                 {wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -515,13 +539,13 @@ export function FlowView({
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={replay?.playing ? "暂停回放" : "回放交互"}
+                    aria-label={replay?.playing ? tr("暂停回放") : tr("回放交互")}
                     title={
                       replay?.playing
-                        ? "暂停回放"
+                        ? tr("暂停回放")
                         : replay && replay.index < replay.events.length - 1
-                          ? "继续回放"
-                          : "回放历史交互，不会重新运行任务"
+                          ? tr("继续回放")
+                          : tr("回放历史交互，不会重新运行任务")
                     }
                     onClick={() => {
                       if (replay?.playing) play({ ...replay, playing: false });
@@ -550,24 +574,24 @@ export function FlowView({
                     )}
                     <small>
                       {pendingReplay && flow.loading
-                        ? "读取历史…"
+                        ? tr("读取历史…")
                         : current
                           ? replayLabel
                           : active
-                            ? "最近"
-                            : "最后一次"}{" "}
+                            ? tr("最近")
+                            : tr("最后一次")}{" "}
                       · {actionText(latest)} · {time.format(new Date(latest.at))}
                     </small>
                   </div>
                 ) : (
                   <span className="flow-empty">
-                    {active ? "新消息将在这里显示" : "暂无可回放的记录"}
+                    {active ? tr("新消息将在这里显示") : tr("暂无可回放的记录")}
                   </span>
                 )}
                 {replay && (
                   <>
                     <input
-                      aria-label="回放位置"
+                      aria-label={tr("回放位置")}
                       type="range"
                       aria-valuetext={replayLabel}
                       min={0}
@@ -583,7 +607,7 @@ export function FlowView({
                     />
                     <button
                       type="button"
-                      aria-label="退出回放"
+                      aria-label={tr("退出回放")}
                       className="icon-button"
                       onClick={() => play(undefined)}
                     >
@@ -594,13 +618,13 @@ export function FlowView({
               </div>
             </div>
           </div>
-          <aside className="flow-rail" aria-label="协作记录">
+          <aside className="flow-rail" aria-label={tr("协作记录")}>
             <div className="flow-tabs">
               <button type="button" aria-pressed={!list} onClick={clear}>
-                交互记录
+                {tr("交互记录")}
               </button>
               <button type="button" aria-pressed={list} onClick={() => openMembers()}>
-                成员 · {scope.length}
+                {tr("成员 ·")} {scope.length}
               </button>
             </div>
             <div ref={rail} className="flow-feed">
@@ -612,8 +636,8 @@ export function FlowView({
                     <Search size={14} />
                     <input
                       type="search"
-                      aria-label="搜索成员"
-                      placeholder="搜索成员、职责或文件"
+                      aria-label={tr("搜索成员")}
+                      placeholder={tr("搜索成员、职责或文件")}
                       value={query}
                       onChange={(e) => {
                         search(e.target.value);
@@ -649,24 +673,24 @@ export function FlowView({
                           {a.duty ||
                             (!flow.roles[a.run.id] && !a.run.peer?.parentRun
                               ? busy(a.run)
-                                ? "待公布分工"
-                                : "未公布分工"
+                                ? tr("待公布分工")
+                                : tr("未公布分工")
                               : a.phase === "waiting"
                                 ? waitingFor(a)
-                                : (a.run.peer?.request ?? a.run.message))}
+                                : (a.run.peer?.request ?? nativeText(a.run.message)))}
                         </small>
                       </span>
                       <em>{phaseText[a.phase]}</em>
                     </button>
                   ))}
-                  {!filtered.length && <p className="flow-empty">没有匹配的成员</p>}
+                  {!filtered.length && <p className="flow-empty">{tr("没有匹配的成员")}</p>}
                   {filtered.length > memberLimit && (
                     <button
                       className="text-button"
                       type="button"
                       onClick={() => showMembers((n) => n + 50)}
                     >
-                      查看更多成员
+                      {tr("查看更多成员")}
                     </button>
                   )}
                 </div>
@@ -680,7 +704,7 @@ export function FlowView({
                         <button
                           type="button"
                           className="icon-button"
-                          aria-label="清除选择"
+                          aria-label={tr("清除选择")}
                           onClick={unselect}
                         >
                           <X size={15} />
@@ -688,16 +712,16 @@ export function FlowView({
                       </div>
                       <small>
                         {[...new Set([agent.identity, agent.tool])].join(" · ")}
-                        {agent.run.wakeCount ? ` · 已唤醒 ${agent.run.wakeCount}/5 次` : ""}
+                        {agent.run.wakeCount ? tr(" · 已唤醒 {0}/5 次", agent.run.wakeCount) : ""}
                       </small>
-                      {panorama && <p className="flow-local">已聚焦该成员的收发记录</p>}
+                      {panorama && <p className="flow-local">{tr("已聚焦该成员的收发记录")}</p>}
                       {agent.duty ? (
                         <p>{agent.duty}</p>
                       ) : agent.run.peer?.parentRun ? (
                         <p>{agent.run.peer.request}</p>
                       ) : (
                         !flow.roles[agent.run.id] && (
-                          <p>{busy(agent.run) ? "待公布分工" : "未公布分工"}</p>
+                          <p>{busy(agent.run) ? tr("待公布分工") : tr("未公布分工")}</p>
                         )
                       )}
                       <p className="flow-state">{activity}</p>
@@ -714,7 +738,8 @@ export function FlowView({
                             );
                           }}
                         >
-                          查看 {changed.length} 个文件变更 <ChevronRight size={13} />
+                          {tr("查看")} {changed.length} {tr("个文件变更")}{" "}
+                          <ChevronRight size={13} />
                         </button>
                       )}
                       <div>
@@ -723,13 +748,13 @@ export function FlowView({
                           type="button"
                           onClick={() => showDetails(agent.run)}
                         >
-                          运行详情 <ChevronRight size={13} />
+                          {tr("运行详情")} <ChevronRight size={13} />
                         </button>
                         {agent.run.status === "running" && (
                           <button
                             type="button"
                             className="flow-stop"
-                            title="只停止这位成员"
+                            title={tr("只停止这位成员")}
                             onClick={() => {
                               setStopError("");
                               void invoke("chat_cancel", { runId: agent.run.id }).catch((e) =>
@@ -738,7 +763,7 @@ export function FlowView({
                             }}
                           >
                             <Square fill="currentColor" size={10} />
-                            单独停止
+                            {tr("单独停止")}
                           </button>
                         )}
                       </div>
@@ -757,7 +782,11 @@ export function FlowView({
                     >
                       <span>
                         <b>{actionText(event)}</b>
-                        {count > 1 && <em>连续 {count} 次</em>}
+                        {count > 1 && (
+                          <em>
+                            {tr("连续")} {count} {tr("次")}
+                          </em>
+                        )}
                         <time dateTime={event.at}>{time.format(new Date(event.at))}</time>
                       </span>
                       <SignalRow event={event} network={network} />
@@ -768,7 +797,9 @@ export function FlowView({
                       )}
                     </button>
                   ))}
-                  {!history.length && !flow.error && <p className="flow-empty">暂无交互记录</p>}
+                  {!history.length && !flow.error && (
+                    <p className="flow-empty">{tr("暂无交互记录")}</p>
+                  )}
                   {(grouped.length > eventLimit || flow.more) && (
                     <button
                       type="button"
@@ -779,7 +810,7 @@ export function FlowView({
                         showMore((n) => n + 40);
                       }}
                     >
-                      {flow.loading ? "正在读取…" : "更早的交互"}
+                      {flow.loading ? tr("正在读取…") : tr("更早的交互")}
                     </button>
                   )}
                 </>

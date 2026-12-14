@@ -301,7 +301,7 @@ impl ChatService {
             } else {
                 store.session_project_context(&input.session.id, &input.session.project_id)?
             };
-            let (skills, resources) = if snapshot.desktop_tools.lyra_tools {
+            let (skills, resources) = if snapshot.desktop_tools.hanaloom_tools {
                 (
                     store.member_skill_text(&snapshot, agent)?,
                     crate::extensions::skills::selected_resources(store, &snapshot, agent)?,
@@ -403,7 +403,7 @@ impl ChatService {
             .map(|p| PathBuf::from(&p.path));
         let account = crate::accounts::run_source(&snapshot, &routed);
         // 团队工具属于任务本身。临时窗口和页面的授权单独在挂载时判断。
-        let mount = snapshot.desktop_tools.lyra_tools;
+        let mount = snapshot.desktop_tools.hanaloom_tools;
         Ok(Launch {
             prepared,
             project,
@@ -505,7 +505,7 @@ impl ChatService {
         let service = self.clone();
         let callback = notify.clone();
         let spawned = std::thread::Builder::new()
-            .name("lyra-agent".into())
+            .name("hanaloom-agent".into())
             .spawn(move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     service.execute(&run, launch, &cancel, &callback)

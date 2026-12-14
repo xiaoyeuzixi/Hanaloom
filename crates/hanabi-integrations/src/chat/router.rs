@@ -46,7 +46,7 @@ fn model_client(idle: Duration) -> Result<reqwest::Client, AppError> {
         .connect_timeout(Duration::from_secs(30))
         // 成员协作可能等待数十秒。下一次请求不复用长时间空闲的网关连接。
         .pool_idle_timeout(Duration::from_secs(15))
-        .user_agent("Lyra/0.1")
+        .user_agent("Hanaloom/0.1")
         // 长回复可能持续数分钟，只在上游停止传输时超时。
         .read_timeout(idle)
         .build()
@@ -86,7 +86,7 @@ impl Progress {
         }
     }
 
-    // CLI 连续执行本地命令时不会经过 Lyra 的收件工具。只在本次兼容请求的
+    // CLI 连续执行本地命令时不会经过 Hanaloom 的收件工具。只在本次兼容请求的
     // 最后一条工具回执附一次提示，不插入用户发言，不传递队友正文或重发请求。
     fn notify_team(&self, chat: &mut Value) {
         let Some(last) = chat["messages"].as_array_mut().and_then(|m| m.last_mut()) else {
@@ -100,7 +100,7 @@ impl Progress {
         };
         let check = self.0.lock().ok().and_then(|s| s.team_notice.clone());
         if check.is_some_and(|check| check()) {
-            output.push_str("\n[Lyra 通知] 有新消息或方案更新，请用 team_chat({}) 查收。");
+            output.push_str("\n[Hanaloom 通知] 有新消息或方案更新，请用 team_chat({}) 查收。");
         }
     }
 
@@ -569,7 +569,7 @@ async fn forward(state: &Connection, input: &Value) -> Result<Value, (StatusCode
             return Err(state.progress.conversion_error("解析模型回复", error));
         };
         history.insert(0, json!({"role":"system","content":format!(
-            "Lyra 工具协议回执：上次生成的这批调用均未执行。{} 请结合原任务重新作答。需要工具时通过本轮声明的原生工具名和 JSON 对象参数调用，不在正文中打印调用标记，不重复已成功的操作。",
+            "Hanaloom 工具协议回执：上次生成的这批调用均未执行。{} 请结合原任务重新作答。需要工具时通过本轮声明的原生工具名和 JSON 对象参数调用，不在正文中打印调用标记，不重复已成功的操作。",
             error.message
         )}));
         corrected = true;

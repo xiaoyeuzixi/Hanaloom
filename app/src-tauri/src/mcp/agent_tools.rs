@@ -86,7 +86,7 @@ pub(super) fn definition(write: bool) -> Tool {
         actions.push(operation_action("cancel"));
     }
     tool(
-        "lyra_agent_tools",
+        "hanaloom_agent_tools",
         if write {
             "list 查看已接入 Agent 和修订。checkUpdates 启动版本检查，install 安装或更新，uninstall 移除受管版本，setEnabled 管理启停。安装和卸载返回 operation.id，使用 operation 查询或 cancel 请求取消安装。"
         } else {

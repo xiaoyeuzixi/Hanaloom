@@ -120,27 +120,41 @@ fn recover_main_position(window: &tauri::WebviewWindow) -> tauri::Result<()> {
 }
 
 #[cfg(windows)]
-pub fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
+struct TrayItems {
+    open: tauri::menu::MenuItem<tauri::Wry>,
+    exit: tauri::menu::MenuItem<tauri::Wry>,
+}
+
+#[cfg(windows)]
+fn tray_labels(app: &tauri::AppHandle, language: hanabi_core::Language) -> (String, String) {
+    let name = &app.package_info().name;
+    if crate::appearance::english(language) {
+        (format!("Open {name}"), format!("Quit {name}…"))
+    } else {
+        (format!("打开 {name}"), format!("退出 {name}…"))
+    }
+}
+
+#[cfg(windows)]
+pub fn localize_tray(app: &tauri::AppHandle, language: hanabi_core::Language) {
+    if let Some(items) = app.try_state::<TrayItems>() {
+        let (open, exit) = tray_labels(app, language);
+        let _ = items.open.set_text(open);
+        let _ = items.exit.set_text(exit);
+    }
+}
+
+#[cfg(windows)]
+pub fn setup_tray(app: &tauri::AppHandle, language: hanabi_core::Language) -> tauri::Result<()> {
     use tauri::{
         menu::{Menu, MenuItem},
         tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     };
 
     let name = &app.package_info().name;
-    let open = MenuItem::with_id(
-        app,
-        "hanabi-open",
-        format!("打开 {name}"),
-        true,
-        None::<&str>,
-    )?;
-    let exit = MenuItem::with_id(
-        app,
-        "hanabi-exit",
-        format!("退出 {name}…"),
-        true,
-        None::<&str>,
-    )?;
+    let (open_text, exit_text) = tray_labels(app, language);
+    let open = MenuItem::with_id(app, "hanabi-open", open_text, true, None::<&str>)?;
+    let exit = MenuItem::with_id(app, "hanabi-exit", exit_text, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &exit])?;
     let mut builder = TrayIconBuilder::with_id("hanabi")
         .tooltip(name)
@@ -171,6 +185,7 @@ pub fn setup_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
         builder = builder.icon(icon.clone());
     }
     builder.build(app)?;
+    app.manage(TrayItems { open, exit });
     Ok(())
 }
 

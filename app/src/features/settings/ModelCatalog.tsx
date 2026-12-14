@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import type { ModelSettings, ModelTestResult, Provider } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { useIntegrations, useModelDraft } from "../../state/integrations";
 
 function ModelConfiguration({
@@ -66,7 +68,7 @@ function ModelConfiguration({
     >
       <strong>{modelId}</strong>
       <label>
-        模型预设
+        {tr("模型预设")}
         <select
           value={value.presetId ?? ""}
           onChange={(e) =>
@@ -77,25 +79,28 @@ function ModelConfiguration({
             })
           }
         >
-          <option value="">自动识别{automatic?.presetId ? ` · ${automatic.presetId}` : ""}</option>
+          <option value="">
+            {tr("自动识别")}
+            {automatic?.presetId ? ` · ${automatic.presetId}` : ""}
+          </option>
           {value.presetId && !eligible.some((p) => p.id === value.presetId) && (
             <option value={value.presetId} disabled>
-              {value.presetId} · 已不可用
+              {value.presetId} {tr("· 已不可用")}
             </option>
           )}
           {presetOptions.map((p) => (
             <option value={p.id} key={p.id}>
               {p.id}
-              {alternatives.includes(p.id) ? " · 候选" : ""}
+              {alternatives.includes(p.id) ? tr(" · 候选") : ""}
             </option>
           ))}
         </select>
       </label>
       <details className="preset-search">
-        <summary>查找其他预设</summary>
+        <summary>{tr("查找其他预设")}</summary>
         <input
-          aria-label="搜索预设"
-          placeholder="搜索型号，结果显示在上方"
+          aria-label={tr("搜索预设")}
+          placeholder={tr("搜索型号，结果显示在上方")}
           type="search"
           value={presetQuery}
           onKeyDown={(e) => {
@@ -113,17 +118,21 @@ function ModelConfiguration({
               setValue({ ...value, matchPrefixAliases: e.target.checked || undefined })
             }
           />
-          同一服务内匹配其他前缀的同名模型
+          {tr("同一服务内匹配其他前缀的同名模型")}
         </label>
       )}
       <label>
-        上下文窗口（token）
+        {tr("上下文窗口（token）")}
         <input
           type="number"
           min={1024}
           max={100000000}
           step={1}
-          placeholder={context != null ? `默认 · ${context.toLocaleString("zh-CN")} token` : "默认"}
+          placeholder={
+            context != null
+              ? tr("默认 · {0} token", context.toLocaleString(currentLocale()))
+              : tr("默认")
+          }
           value={value.contextWindow ?? ""}
           onChange={(e) =>
             setValue({ ...value, contextWindow: e.target.value ? Number(e.target.value) : null })
@@ -131,7 +140,7 @@ function ModelConfiguration({
         />
       </label>
       <label>
-        图片输入
+        {tr("图片输入")}
         <select
           value={value.imageInput === null ? "default" : String(value.imageInput)}
           onChange={(e) =>
@@ -142,17 +151,21 @@ function ModelConfiguration({
           }
         >
           <option value="default">
-            {images === true ? "默认 · 支持" : images === false ? "默认 · 不支持" : "默认"}
+            {images === true
+              ? tr("默认 · 支持")
+              : images === false
+                ? tr("默认 · 不支持")
+                : tr("默认")}
           </option>
-          <option value="true">支持</option>
-          <option value="false">不支持</option>
+          <option value="true">{tr("支持")}</option>
+          <option value="false">{tr("不支持")}</option>
         </select>
       </label>
       {conflict && (
         <p role="status" className="field-hint">
-          此型号的设置已有更新。
+          {tr("此型号的设置已有更新。")}
           <button type="button" className="text-button" onClick={() => setDraft(undefined)}>
-            载入最新设置
+            {tr("载入最新设置")}
           </button>
         </p>
       )}
@@ -162,13 +175,13 @@ function ModelConfiguration({
           className="text-button"
           onClick={() => setValue({ providerId, modelId, contextWindow: null, imageInput: null })}
         >
-          恢复默认
+          {tr("恢复默认")}
         </button>
         <button type="button" className="secondary" onClick={onClose}>
-          取消
+          {tr("取消")}
         </button>
         <button type="submit" className="primary" disabled={!!working || conflict}>
-          保存
+          {tr("保存")}
         </button>
       </div>
     </form>
@@ -189,7 +202,7 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
     return (
       <div className="model-catalog">
         <button className="text-button service-back" type="button" onClick={() => setEditing(null)}>
-          返回模型列表
+          {tr("返回模型列表")}
         </button>
         <ModelConfiguration
           key={editing}
@@ -204,17 +217,17 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
       <div className="section-heading">
         <div>
           <h3>
-            模型 <span className="service-count">{provider.models.length}</span>
+            {tr("模型")} <span className="service-count">{provider.models.length}</span>
           </h3>
         </div>
       </div>
       {empty ? (
-        <p className="field-hint">点「编辑服务」获取模型，或直接填写模型 ID。</p>
+        <p className="field-hint">{tr("点「编辑服务」获取模型，或直接填写模型 ID。")}</p>
       ) : (
         <>
           <input
-            aria-label="搜索模型"
-            placeholder="搜索模型名称或 ID"
+            aria-label={tr("搜索模型")}
+            placeholder={tr("搜索模型名称或 ID")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -222,7 +235,7 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
             }}
           />
           <p className="field-hint">
-            配置可调整模型预设、上下文与图片输入。测试会发送一次简短请求。
+            {tr("配置可调整模型预设、上下文与图片输入。测试会发送一次简短请求。")}
           </p>
         </>
       )}
@@ -235,44 +248,44 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
               {result[model.id] && <span role="status">{result[model.id]}</span>}
             </div>
             <button className="text-button" type="button" onClick={() => setEditing(model.id)}>
-              配置
+              {tr("配置")}
             </button>
             <button
               className="text-button"
               type="button"
               disabled={!!working}
               onClick={() =>
-                void run("正在测试模型，最多等待 40 秒…", async () => {
-                  setResult((old) => ({ ...old, [model.id]: "正在测试…" }));
+                void run(tr("正在测试模型，最多等待 40 秒…"), async () => {
+                  setResult((old) => ({ ...old, [model.id]: tr("正在测试…") }));
                   const tested = await invoke<ModelTestResult>("test_model", {
                     providerId: provider.id,
                     modelId: model.id,
                   });
                   setResult((old) => ({
                     ...old,
-                    [model.id]: `已收到回复 · ${tested.elapsedMs} ms`,
+                    [model.id]: tr("已收到回复 · {0} ms", tested.elapsedMs),
                   }));
-                  setFeedback(tested.message);
+                  setFeedback(nativeText(tested.message));
                   return tested;
                 }).then((tested) => {
                   if (!tested)
                     setResult((old) => ({
                       ...old,
-                      [model.id]: "本次测试未通过，请查看上方提示。",
+                      [model.id]: tr("本次测试未通过，请查看上方提示。"),
                     }));
                 })
               }
             >
-              测试
+              {tr("测试")}
             </button>
           </div>
         ))}
       </div>
-      {!empty && !filtered.length && <p className="field-hint">没有匹配的模型。</p>}
+      {!empty && !filtered.length && <p className="field-hint">{tr("没有匹配的模型。")}</p>}
       {filtered.length > 20 && (
         <div className="pagination">
           <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-            上一页
+            {tr("上一页")}
           </button>
           <span>
             {page + 1} / {Math.ceil(filtered.length / 20)}
@@ -282,7 +295,7 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
             disabled={(page + 1) * 20 >= filtered.length}
             onClick={() => setPage(page + 1)}
           >
-            下一页
+            {tr("下一页")}
           </button>
         </div>
       )}

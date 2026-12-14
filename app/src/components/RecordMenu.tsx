@@ -1,6 +1,7 @@
 import { Archive, Copy, Ellipsis, FolderOpen, RotateCcw, Trash2 } from "lucide-react";
 import { createContext, type ReactNode, useContext, useRef } from "react";
 import type { Project } from "../generated/contracts";
+import { tr } from "../i18n.ts";
 import { ContextMenu, type MenuAnchor } from "./ContextMenu";
 
 type Target = {
@@ -10,7 +11,14 @@ type Target = {
   archived?: boolean;
   parent?: Project;
 };
-const recordNouns = { project: "项目", session: "会话" } as const;
+const recordNouns = {
+  get project() {
+    return tr("项目");
+  },
+  get session() {
+    return tr("会话");
+  },
+} as const;
 export type RecordMenuRequest = MenuAnchor & {
   target: Target;
   trigger: HTMLButtonElement;
@@ -33,7 +41,7 @@ export function RecordRow({
 }) {
   const control = useContext(RecordMenuContext);
   const trigger = useRef<HTMLButtonElement>(null);
-  const label = target && `管理${recordNouns[target.kind]}「${target.name}」`;
+  const label = target && tr("管理{0}「{1}」", recordNouns[target.kind], target.name);
   const expanded = !!control?.trigger && control.trigger === trigger.current;
   const show = (point?: RecordMenuRequest["point"]) => {
     if (trigger.current && target && !disabled)
@@ -97,24 +105,29 @@ export function RecordMenu({
     action();
   }
   return (
-    <ContextMenu anchor={request} id="library-record-menu" label={`${noun}操作`} close={close}>
+    <ContextMenu
+      anchor={request}
+      id="library-record-menu"
+      label={tr("{0}操作", noun)}
+      close={close}
+    >
       {target.kind === "project" && (
         <button role="menuitem" type="button" tabIndex={-1} onClick={() => choose(openFolder)}>
           <FolderOpen size={15} aria-hidden="true" />
-          打开项目文件夹
+          {tr("打开项目文件夹")}
         </button>
       )}
       {target.kind === "session" && (
         <button role="menuitem" type="button" tabIndex={-1} onClick={() => choose(copy)}>
           <Copy size={15} aria-hidden="true" />
-          复制会话 ID
+          {tr("复制会话 ID")}
         </button>
       )}
       <button role="menuitem" type="button" tabIndex={-1} onClick={() => choose(archive)}>
         {target.archived || target.parent ? <RotateCcw size={15} /> : <Archive size={15} />}
         {target.parent
-          ? `恢复所属项目「${target.parent.name}」`
-          : `${target.archived ? "恢复" : "归档"}${noun}`}
+          ? tr("恢复所属项目「{0}」", target.parent.name)
+          : `${target.archived ? tr("恢复") : tr("归档")}${noun}`}
       </button>
       <button
         className="destructive"
@@ -124,7 +137,8 @@ export function RecordMenu({
         onClick={() => choose(remove)}
       >
         <Trash2 size={15} />
-        永久删除{noun}…
+        {tr("永久删除")}
+        {noun}…
       </button>
     </ContextMenu>
   );

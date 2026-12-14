@@ -1,15 +1,27 @@
 import type { AccountQuota, QuotaState } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 
 export const quotaStates: Record<QuotaState, string> = {
-  available: "可用",
-  exhausted: "不可用 · 额度已用尽",
-  signedOut: "需要登录",
-  unknown: "额度待确认",
-  unsupported: "未提供额度",
+  get available() {
+    return tr("可用");
+  },
+  get exhausted() {
+    return tr("不可用 · 额度已用尽");
+  },
+  get signedOut() {
+    return tr("需要登录");
+  },
+  get unknown() {
+    return tr("额度待确认");
+  },
+  get unsupported() {
+    return tr("未提供额度");
+  },
 };
 
 export const quotaTime = (value: number) =>
-  new Date(value * 1000).toLocaleString(undefined, {
+  new Date(value * 1000).toLocaleString(currentLocale(), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -23,25 +35,35 @@ export function QuotaDetails({ quota }: { quota: AccountQuota }) {
       {quota.amounts.length > 0 && (
         <dl className="quota-metrics">
           {quota.amounts.map((amount) => (
-            <div key={`${amount.label}-${amount.unit}-${amount.resetsAt}-${amount.expiresAt}`}>
-              <dt>{amount.label}</dt>
+            <div
+              key={`${nativeText(amount.label)}-${nativeText(amount.unit)}-${amount.resetsAt}-${amount.expiresAt}`}
+            >
+              <dt>{nativeText(amount.label)}</dt>
               <dd>
                 <strong>
-                  {amount.remaining} {amount.unit}
+                  {amount.remaining} {nativeText(amount.unit)}
                 </strong>
-                {amount.resetsAt && <small>{quotaTime(amount.resetsAt)} 重置</small>}
-                {amount.expiresAt && <small>{quotaTime(amount.expiresAt)} 到期</small>}
+                {amount.resetsAt && (
+                  <small>
+                    {quotaTime(amount.resetsAt)} {tr("重置")}
+                  </small>
+                )}
+                {amount.expiresAt && (
+                  <small>
+                    {quotaTime(amount.expiresAt)} {tr("到期")}
+                  </small>
+                )}
               </dd>
             </div>
           ))}
         </dl>
       )}
-      {quota.detail && <p>{quota.detail}</p>}
+      {quota.detail && <p>{nativeText(quota.detail)}</p>}
       <small>
-        最近检查 {quotaTime(quota.checkedAt)}
+        {tr("最近检查")} {quotaTime(quota.checkedAt)}
         {quota.observedAt != null &&
           (quota.state === "unknown" || quota.observedAt !== quota.checkedAt) &&
-          ` · 上次读数 ${quotaTime(quota.observedAt)}`}
+          tr(" · 上次读数 {0}", quotaTime(quota.observedAt))}
       </small>
     </div>
   );

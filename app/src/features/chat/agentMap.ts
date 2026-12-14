@@ -1,13 +1,26 @@
 import type { AgentFlow, AgentSignal, AgentWait, ChatRun } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 
 export type Phase = "working" | "waiting" | "done" | "error" | "stopped" | "stopping";
 export const phaseText: Record<Phase, string> = {
-  working: "工作中",
-  waiting: "等待中",
-  done: "已完成",
-  error: "异常",
-  stopped: "已停止",
-  stopping: "停止中",
+  get working() {
+    return tr("工作中");
+  },
+  get waiting() {
+    return tr("等待中");
+  },
+  get done() {
+    return tr("已完成");
+  },
+  get error() {
+    return tr("异常");
+  },
+  get stopped() {
+    return tr("已停止");
+  },
+  get stopping() {
+    return tr("停止中");
+  },
 };
 export type Agent = {
   id: string;

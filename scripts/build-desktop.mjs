@@ -11,7 +11,7 @@ const checkOnly = args[0] === "--check-release-version";
 const signed = args[0] === "--signed-installer";
 const installer = signed || args[0] === "--installer";
 const updateTarget = "x86_64-pc-windows-msvc";
-const releaseAssets = "https://github.com/xiaoyeuzixi/Lyra/releases/download";
+const releaseAssets = "https://github.com/xiaoyeuzixi/Hanaloom/releases/download";
 
 function checkReleaseVersion() {
   const json = (file) => JSON.parse(readFileSync(join(workspace, file), "utf8"));

@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 
 export function AgentAssignments({
@@ -28,25 +29,25 @@ export function AgentAssignments({
     .filter((id) => !search || `${runtimeName(id)} ${id}`.toLowerCase().includes(search))
     .sort((a, b) => priority(a) - priority(b));
   const picker = (
-    <fieldset className="agent-assignments" disabled={disabled} aria-label="选择 Agent">
+    <fieldset className="agent-assignments" disabled={disabled} aria-label={tr("选择 Agent")}>
       <div className="assignment-heading">
-        {draft && <strong>分配给 Agent</strong>}
+        {draft && <strong>{tr("分配给 Agent")}</strong>}
         <span aria-live="polite">
           {!draft
-            ? "勾选后立即生效"
+            ? tr("勾选后立即生效")
             : value.length
-              ? `已选 ${value.length} 个`
+              ? tr("已选 {0} 个", value.length)
               : required
-                ? "至少选择一个"
-                : "未选择"}
+                ? tr("至少选择一个")
+                : tr("未选择")}
         </span>
         {(ids.length > 6 || query) && (
           <label className="assignment-search">
             <Search size={14} aria-hidden="true" />
             <input
               type="search"
-              aria-label="搜索要分配的 Agent"
-              placeholder="搜索 Agent"
+              aria-label={tr("搜索要分配的 Agent")}
+              placeholder={tr("搜索 Agent")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -60,9 +61,9 @@ export function AgentAssignments({
         {filtered.map((id) => {
           const label = runtimeName(id);
           const status = disabledRuntimes.includes(id)
-            ? "已停用"
+            ? tr("已停用")
             : !entries.get(id)?.installed
-              ? "未安装"
+              ? tr("未安装")
               : "";
           return (
             <label className="agent-choice" key={id} title={label}>
@@ -87,12 +88,12 @@ export function AgentAssignments({
       </div>
       {!ids.length ? (
         <button type="button" className="text-button" onClick={() => void scan()}>
-          重新检测 Agent
+          {tr("重新检测 Agent")}
         </button>
       ) : (
         !filtered.length && (
           <p className="field-hint" role="status">
-            没有匹配的 Agent。
+            {tr("没有匹配的 Agent。")}
           </p>
         )
       )}
@@ -103,11 +104,11 @@ export function AgentAssignments({
   return (
     <details className="service-agents" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
-        <span>用于哪些 Agent</span>
-        <span className="service-usage" title={names.join("、")}>
+        <span>{tr("用于哪些 Agent")}</span>
+        <span className="service-usage" title={names.join(tr("、"))}>
           {names.length > 2
-            ? `${names.slice(0, 2).join("、")} 等 ${names.length} 个`
-            : names.join("、") || "尚未分配"}
+            ? tr("{0} 等 {1} 个", names.slice(0, 2).join(tr("、")), names.length)
+            : names.join(tr("、")) || tr("尚未分配")}
         </span>
         <ChevronDown size={15} aria-hidden="true" />
       </summary>

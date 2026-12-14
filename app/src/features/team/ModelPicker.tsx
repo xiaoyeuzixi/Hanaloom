@@ -1,6 +1,7 @@
 import { Check, ChevronDown, RefreshCw, Search } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { Member } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { currentToolProfile } from "../../state/modelPresets";
 import { type ModelGroup, modelGroups } from "./modelChoices";
@@ -99,7 +100,7 @@ export function ModelPicker({
         type="button"
         ref={trigger}
         className={compact ? "model-select-button" : "model-trigger"}
-        aria-label={`选择模型：${label}`}
+        aria-label={tr("选择模型：{0}", label)}
         title={label}
         aria-haspopup="listbox"
         aria-controls={open ? `${id}-list` : undefined}
@@ -120,7 +121,7 @@ export function ModelPicker({
         id={id}
         ref={panel}
         popover="auto"
-        aria-label={`${runtimeName(member.runtime)} 的模型`}
+        aria-label={tr("{0} 的模型", runtimeName(member.runtime))}
         className="model-popover"
         onToggle={(e) => setOpen(e.currentTarget.matches(":popover-open"))}
         onBlur={(e) => {
@@ -204,7 +205,7 @@ function ModelList({
     void write(
       "refresh_tool_models",
       { nativeId: catalogProfile.id },
-      "正在读取 Codex 的模型目录…",
+      tr("正在读取 Codex 的模型目录…"),
     );
   });
   const matches = (text: string) => text.toLowerCase().includes(query.trim().toLowerCase());
@@ -226,7 +227,7 @@ function ModelList({
       const next = await write(
         "import_native",
         { nativeId: group.profile.id },
-        "正在连接工具模型…",
+        tr("正在连接工具模型…"),
       );
       if (!active.current) return;
       const provider = next?.providers.find(
@@ -246,11 +247,11 @@ function ModelList({
     const quota = accountRows.find((row) => row.id === accountId)?.quota;
     const disabled = accountSettings?.disabled.includes(accountId);
     const status = disabled
-      ? "账号已停用"
+      ? tr("账号已停用")
       : quota?.state === "exhausted"
-        ? "额度已用尽"
+        ? tr("额度已用尽")
         : quota?.state === "signedOut"
-          ? "需要登录"
+          ? tr("需要登录")
           : "";
     return {
       ...group,
@@ -271,8 +272,8 @@ function ModelList({
             aria-expanded="true"
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-label="搜索可用模型"
-            placeholder="搜索此 Agent 的模型"
+            aria-label={tr("搜索可用模型")}
+            placeholder={tr("搜索此 Agent 的模型")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -282,8 +283,8 @@ function ModelList({
         </label>
         <button
           type="button"
-          aria-label="刷新模型"
-          title="刷新模型"
+          aria-label={tr("刷新模型")}
+          title={tr("刷新模型")}
           className="icon-button"
           disabled={!!working}
           onClick={() => {
@@ -305,7 +306,7 @@ function ModelList({
           {feedback}
         </p>
       )}
-      <div className="model-picker-list" id={listId} role="listbox" aria-label="可用模型">
+      <div className="model-picker-list" id={listId} role="listbox" aria-label={tr("可用模型")}>
         {visible.map(
           (group) =>
             group.models.length > 0 && (
@@ -316,7 +317,7 @@ function ModelList({
                       ? group.name.slice(toolPrefix.length)
                       : group.name}
                   </h3>
-                  <span>{group.status || (group.profile ? "工具原有" : "设置中分配")}</span>
+                  <span>{group.status || (group.profile ? tr("工具原有") : tr("设置中分配"))}</span>
                 </div>
                 {group.models.slice(0, limit).map((model) => {
                   const isCurrent =
@@ -327,7 +328,7 @@ function ModelList({
                       type="button"
                       className="model-option"
                       key={model.id}
-                      title={exhausted ? `${model.id}\n此型号额度已用尽` : model.id}
+                      title={exhausted ? tr("{0}\n此型号额度已用尽", model.id) : model.id}
                       role="option"
                       tabIndex={-1}
                       aria-selected={
@@ -337,7 +338,6 @@ function ModelList({
                           member.nativeModel?.modelId === model.id)
                       }
                       disabled={
-                        group.status === "需要登录" ||
                         !!group.status ||
                         exhausted ||
                         (!isCurrent &&
@@ -361,13 +361,13 @@ function ModelList({
       {!total && (
         <p className="field-hint">
           {query
-            ? "没有匹配的模型。"
-            : "未检测到具体型号。在设置 → 模型服务中添加服务，并勾选用于此 Agent。"}
+            ? tr("没有匹配的模型。")
+            : tr("未检测到具体型号。在设置 → 模型服务中添加服务，并勾选用于此 Agent。")}
         </p>
       )}
       {visible.some((group) => group.models.length > limit) && (
         <button type="button" className="text-button" onClick={() => setLimit(limit + 40)}>
-          显示更多模型
+          {tr("显示更多模型")}
         </button>
       )}
     </div>

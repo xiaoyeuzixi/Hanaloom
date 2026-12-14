@@ -1,6 +1,6 @@
 {
-  "name": "hanabi-orchestrator",
-  "version": "0.1.0-BETA.1",
+  "name": "hanaloom",
+  "version": "0.1.0-BETA.2",
   "private": true,
   "type": "module",
   "engines": {

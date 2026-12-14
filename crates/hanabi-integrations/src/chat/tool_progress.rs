@@ -449,8 +449,8 @@ pub(super) fn details(
         .into_iter()
         .zip(labels)
         .filter_map(|(block, label)| {
-            // Lyra 自有工具由服务端写入唯一可信回执，避免 Codex 再记一遍。
-            if block["type"] == "mcp_tool_call" && block["server"] == "lyra" {
+            // Hanaloom 自有工具由服务端写入唯一可信回执，避免 Codex 再记一遍。
+            if block["type"] == "mcp_tool_call" && block["server"] == "hanaloom" {
                 return None;
             }
             let body = block
@@ -600,7 +600,7 @@ mod tests {
         assert_eq!(steps[0].phase, StepPhase::Failed);
         assert!(steps[0].output.contains("file not found") && !steps[0].output.contains("secret"));
         assert!(!serde_json::to_string(&steps).unwrap().contains("private"));
-        let event = json!({"type":"item.completed","item":{"type":"mcp_tool_call","server":"lyra","tool":"team_save","arguments":{"prompt":"private"}}});
+        let event = json!({"type":"item.completed","item":{"type":"mcp_tool_call","server":"hanaloom","tool":"team_save","arguments":{"prompt":"private"}}});
         assert!(
             details(
                 Format::Codex,

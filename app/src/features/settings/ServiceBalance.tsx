@@ -3,6 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AccountQuota, Provider } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { errorMessage } from "../../state/useApplication";
 import { QuotaDetails, quotaTime } from "./QuotaDetails";
 
@@ -15,9 +17,9 @@ type Reading = {
 };
 
 export function balanceText(reading?: Reading, withLabel = false) {
-  if (!reading) return "待查询";
+  if (!reading) return tr("待查询");
   const q = reading.quota;
-  if (!q) return reading.error ? "查询失败" : "查询中…";
+  if (!q) return reading.error ? tr("查询失败") : tr("查询中…");
   const amount = q.amounts[0];
   const failed = !!reading.error || q.queryFailed;
   const stale = q.state === "unknown" || !!reading.error;
@@ -28,16 +30,22 @@ export function balanceText(reading?: Reading, withLabel = false) {
     const n = Number(amount.remaining);
     const value =
       Number.isFinite(n) && Math.abs(n) >= 0.01
-        ? n.toLocaleString(undefined, { maximumFractionDigits: 2 })
+        ? n.toLocaleString(currentLocale(), { maximumFractionDigits: 2 })
         : amount.remaining;
     if (stale)
-      return `上次余额 ${value} ${amount.unit} · ${quotaTime(q.observedAt ?? q.checkedAt)} · ${failed ? "刷新失败" : "待确认"}`;
-    return `${withLabel ? `${amount.label} ` : ""}${value} ${amount.unit}`.trim();
+      return tr(
+        "上次余额 {0} {1} · {2} · {3}",
+        value,
+        nativeText(amount.unit),
+        quotaTime(q.observedAt ?? q.checkedAt),
+        failed ? tr("刷新失败") : tr("待确认"),
+      );
+    return `${withLabel ? `${nativeText(amount.label)} ` : ""}${value} ${nativeText(amount.unit)}`.trim();
   }
-  if (q.state === "unsupported") return "未提供余额";
-  if (q.state === "signedOut") return "凭据无效";
-  if (q.state === "exhausted") return "余额不足";
-  return failed ? "查询失败" : stale ? "余额待确认" : "可用";
+  if (q.state === "unsupported") return tr("未提供余额");
+  if (q.state === "signedOut") return tr("凭据无效");
+  if (q.state === "exhausted") return tr("余额不足");
+  return failed ? tr("查询失败") : stale ? tr("余额待确认") : tr("可用");
 }
 
 export function useServiceBalances(providers: Provider[], visible: boolean) {
@@ -136,12 +144,12 @@ export function ServiceBalance({
   const [details, showDetails] = useState(false);
   const quota = reading?.quota;
   return (
-    <section className="service-balance" aria-label="服务余额">
+    <section className="service-balance" aria-label={tr("服务余额")}>
       <div className="service-balance-line">
-        <span>服务余额</span>
+        <span>{tr("服务余额")}</span>
         <strong
           aria-live="polite"
-          title={quota ? `最近检查 ${quotaTime(quota.checkedAt)}` : undefined}
+          title={quota ? tr("最近检查 {0}", quotaTime(quota.checkedAt)) : undefined}
         >
           {balanceText(reading)}
         </strong>
@@ -152,14 +160,14 @@ export function ServiceBalance({
             aria-expanded={details}
             onClick={() => showDetails(!details)}
           >
-            {details ? "收起" : "明细"}
+            {details ? tr("收起") : tr("明细")}
           </button>
         )}
         <button
           type="button"
           className="icon-button"
-          aria-label="刷新余额"
-          title="刷新余额"
+          aria-label={tr("刷新余额")}
+          title={tr("刷新余额")}
           disabled={reading?.busy}
           aria-busy={!!reading?.busy}
           onClick={onRefresh}
@@ -171,7 +179,7 @@ export function ServiceBalance({
       {reading?.error && (
         <p role="status">
           {reading.error}
-          {reading.failedAt && ` · 本次检查 ${quotaTime(reading.failedAt)}`}
+          {reading.failedAt && tr(" · 本次检查 {0}", quotaTime(reading.failedAt))}
         </p>
       )}
     </section>

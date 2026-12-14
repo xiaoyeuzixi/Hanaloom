@@ -19,6 +19,7 @@ import type {
   WorkspaceQuery,
   WorkspaceResult,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { coalesceReads } from "../../state/coalesceReads";
 import { errorMessage } from "../../state/useApplication";
 import { ChangeTree } from "./ChangeTree";
@@ -97,7 +98,7 @@ export function useWorkspaceRead(scope: Scope, query: WorkspaceQuery | null) {
 function Status({ error }: { error?: string }) {
   return (
     <p className="workspace-note" role={error ? "alert" : "status"}>
-      {error ?? "正在读取…"}
+      {error ?? tr("正在读取…")}
     </p>
   );
 }
@@ -119,7 +120,7 @@ export function FileTree({
   if (result?.data?.kind !== "directory") return <Status error={result?.error} />;
   return (
     <div className="workspace-tree">
-      {result.data.entries.length === 0 && <p className="workspace-note">目录为空</p>}
+      {result.data.entries.length === 0 && <p className="workspace-note">{tr("目录为空")}</p>}
       {result.data.entries.map((entry) => {
         const child = path ? `${path}/${entry.name}` : entry.name;
         const open = expanded.includes(child);
@@ -132,7 +133,7 @@ export function FileTree({
                   type="button"
                   className="tree-disclosure"
                   aria-expanded={open}
-                  aria-label={`${open ? "收起" : "展开"} ${entry.name}`}
+                  aria-label={`${open ? tr("收起") : tr("展开")} ${entry.name}`}
                   disabled={entry.linked}
                   onClick={() =>
                     setExpanded((old) =>
@@ -149,13 +150,13 @@ export function FileTree({
                 type="button"
                 className="workspace-row"
                 disabled={entry.linked}
-                title={entry.linked ? `链接 · ${child}` : child}
+                title={entry.linked ? tr("链接 · {0}", child) : child}
                 onClick={() => onFile({ path: child, directory: entry.directory })}
                 {...(!entry.linked ? fileMenuEvents(child, onMenu, scope.root) : {})}
               >
                 <Icon size={15} />
                 <span>{entry.name}</span>
-                {entry.linked && <small>链接</small>}
+                {entry.linked && <small>{tr("链接")}</small>}
               </button>
             </div>
             {entry.directory && open && (
@@ -179,32 +180,54 @@ function Pages({
   onPage: (value: number) => void;
 }) {
   return offset || more ? (
-    <nav className="workspace-pages" aria-label="列表分页">
+    <nav className="workspace-pages" aria-label={tr("列表分页")}>
       <button type="button" disabled={!offset} onClick={() => onPage(Math.max(0, offset - 160))}>
-        上一页
+        {tr("上一页")}
       </button>
       <span>{Math.floor(offset / 160) + 1}</span>
       <button type="button" disabled={!more} onClick={() => onPage(offset + 160)}>
-        下一页
+        {tr("下一页")}
       </button>
     </nav>
   ) : null;
 }
 
 const groupNames: Record<ChangeGroup, string> = {
-  conflict: "冲突",
-  staged: "已暂存",
-  unstaged: "未暂存",
-  untracked: "未跟踪",
+  get conflict() {
+    return tr("冲突");
+  },
+  get staged() {
+    return tr("已暂存");
+  },
+  get unstaged() {
+    return tr("未暂存");
+  },
+  get untracked() {
+    return tr("未跟踪");
+  },
 };
 const statusNames: Record<string, string> = {
-  "?": "新增",
-  A: "新增",
-  M: "修改",
-  R: "重命名",
-  C: "复制",
-  D: "删除",
-  T: "类型变更",
+  get "?"() {
+    return tr("新增");
+  },
+  get A() {
+    return tr("新增");
+  },
+  get M() {
+    return tr("修改");
+  },
+  get R() {
+    return tr("重命名");
+  },
+  get C() {
+    return tr("复制");
+  },
+  get D() {
+    return tr("删除");
+  },
+  get T() {
+    return tr("类型变更");
+  },
 };
 
 export function Changes({
@@ -241,20 +264,20 @@ export function Changes({
         branch={branch}
         editable={scope.root === "project"}
       />
-      <fieldset className="review-modes" aria-label="变更范围">
+      <fieldset className="review-modes" aria-label={tr("变更范围")}>
         <button type="button" aria-pressed={mode === "session"} onClick={() => onMode("session")}>
-          本次会话
+          {tr("本次会话")}
         </button>
         <button type="button" aria-pressed={mode === "project"} onClick={() => onMode("project")}>
-          工作区
+          {tr("工作区")}
         </button>
       </fieldset>
       {asTree && (
         <input
           type="search"
           className="tree-filter"
-          aria-label="筛选变更文件"
-          placeholder="筛选文件…"
+          aria-label={tr("筛选变更文件")}
+          placeholder={tr("筛选文件…")}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
@@ -272,7 +295,7 @@ export function Changes({
           {!changes.length && (
             <div className="workspace-empty">
               <GitBranch size={23} />
-              <p>{git ? "没有变更" : "当前目录未使用 Git"}</p>
+              <p>{git ? tr("没有变更") : tr("当前目录未使用 Git")}</p>
             </div>
           )}
           {(Object.keys(groupNames) as ChangeGroup[]).map((group) => {
@@ -299,7 +322,7 @@ export function Changes({
                         root: scope.root,
                         suffix: (
                           <small data-git-status={c.status}>
-                            {statusNames[c.status] ?? "冲突"}
+                            {statusNames[c.status] ?? tr("冲突")}
                           </small>
                         ),
                         open: () => onFile({ path: c.path, group }),
@@ -320,7 +343,9 @@ export function Changes({
                           {c.previousPath ? `${c.previousPath} → ` : ""}
                           {c.path}
                         </span>
-                        <small data-git-status={c.status}>{statusNames[c.status] ?? "冲突"}</small>
+                        <small data-git-status={c.status}>
+                          {statusNames[c.status] ?? tr("冲突")}
+                        </small>
                       </button>
                     ))
                   )}
@@ -368,7 +393,7 @@ export function FilePreview({
     <div className="workspace-preview" data-wrap={wrap}>
       <div className="file-preview-head">
         <div className="workspace-path">
-          <button className="icon-button" type="button" onClick={back} aria-label="返回列表">
+          <button className="icon-button" type="button" onClick={back} aria-label={tr("返回列表")}>
             <ChevronLeft size={16} />
           </button>
           <FileCode2 size={19} aria-hidden="true" />
@@ -388,12 +413,12 @@ export function FilePreview({
           )}
         </div>
         {(hasDiff || markdown) && (
-          <fieldset className="review-modes" aria-label="文件显示方式">
+          <fieldset className="review-modes" aria-label={tr("文件显示方式")}>
             <button type="button" aria-pressed={!source} onClick={() => setSource(false)}>
-              {hasDiff ? "差异" : "预览"}
+              {hasDiff ? tr("差异") : tr("预览")}
             </button>
             <button type="button" aria-pressed={source} onClick={() => setSource(true)}>
-              源码
+              {tr("源码")}
             </button>
           </fieldset>
         )}
@@ -402,8 +427,8 @@ export function FilePreview({
             <button
               type="button"
               className="icon-button"
-              title="自动换行"
-              aria-label="自动换行"
+              title={tr("自动换行")}
+              aria-label={tr("自动换行")}
               aria-pressed={wrap}
               onClick={() => setWrap(!wrap)}
             >
@@ -413,8 +438,8 @@ export function FilePreview({
           {file.turn && !file.turn.image && (
             <button
               className="icon-button undo-file"
-              title={undone || file.turn.undone ? "已撤销" : "撤销此文件"}
-              aria-label={undone || file.turn.undone ? "已撤销" : "撤销此文件"}
+              title={undone || file.turn.undone ? tr("已撤销") : tr("撤销此文件")}
+              aria-label={undone || file.turn.undone ? tr("已撤销") : tr("撤销此文件")}
               type="button"
               disabled={undoing || undone || file.turn.undone}
               onClick={async () => {
@@ -452,9 +477,9 @@ export function FilePreview({
       ) : (
         <>
           {data.text == null ? (
-            <p className="workspace-note">二进制或非 UTF-8 文件</p>
+            <p className="workspace-note">{tr("二进制或非 UTF-8 文件")}</p>
           ) : !data.text ? (
-            <p className="workspace-note">{patch ? "没有文本差异" : "空文件"}</p>
+            <p className="workspace-note">{patch ? tr("没有文本差异") : tr("空文件")}</p>
           ) : !source && !patch && markdown ? (
             <MarkdownBody text={data.text} fileBase={folder} fileRoot={scope.root} />
           ) : patch ? (
@@ -462,7 +487,7 @@ export function FilePreview({
           ) : (
             <pre className="workspace-code">{data.text}</pre>
           )}
-          {data.truncated && <small className="workspace-note">已显示前 96 KiB</small>}
+          {data.truncated && <small className="workspace-note">{tr("已显示前 96 KiB")}</small>}
         </>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { Check, Download, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import type { ModelEntry } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 
 export function ProviderModels({
   existing,
@@ -63,22 +64,26 @@ export function ProviderModels({
   }
 
   return (
-    <fieldset className="provider-models" aria-label="选择模型" disabled={disabled || loading}>
+    <fieldset
+      className="provider-models"
+      aria-label={tr("选择模型")}
+      disabled={disabled || loading}
+    >
       <div className="assignment-heading">
-        <strong>模型</strong>
+        <strong>{tr("模型")}</strong>
         <span role="status">
-          {saved.size > 0 && `已有 ${saved.size} 个`}
+          {saved.size > 0 && tr("已有 {0} 个", saved.size)}
           {saved.size > 0 && additions.length > 0 && " · "}
           {additions.length > 0
-            ? `已选 ${count} / ${additions.length}`
-            : catalog.length > 0 && " · 无新增"}
+            ? tr("已选 {0} / {1}", count, additions.length)
+            : catalog.length > 0 && tr(" · 无新增")}
         </span>
         <button
           className="text-button"
           type="button"
           onClick={() => setManual(manual === null ? "" : null)}
         >
-          {manual === null ? "手动添加" : "收起"}
+          {manual === null ? tr("手动添加") : tr("收起")}
         </button>
         <button
           type="button"
@@ -95,7 +100,7 @@ export function ProviderModels({
           ) : (
             <Download size={14} aria-hidden="true" />
           )}
-          {loading ? "正在获取…" : "获取模型"}
+          {loading ? tr("正在获取…") : tr("获取模型")}
         </button>
       </div>
       {failure && (
@@ -106,8 +111,8 @@ export function ProviderModels({
       {manual !== null && (
         <div className="inline-form">
           <input
-            aria-label="模型 ID"
-            placeholder="填写服务支持的完整模型 ID"
+            aria-label={tr("模型 ID")}
+            placeholder={tr("填写服务支持的完整模型 ID")}
             spellCheck={false}
             maxLength={512}
             value={manual}
@@ -120,7 +125,7 @@ export function ProviderModels({
             }}
           />
           <button type="button" className="secondary" disabled={!id || duplicate} onClick={add}>
-            {duplicate ? "已添加" : "添加"}
+            {duplicate ? tr("已添加") : tr("添加")}
           </button>
         </div>
       )}
@@ -129,8 +134,8 @@ export function ProviderModels({
           <div className="provider-filter">
             <input
               type="search"
-              aria-label="筛选可添加的模型"
-              placeholder="搜索模型名称或 ID"
+              aria-label={tr("筛选可添加的模型")}
+              placeholder={tr("搜索模型名称或 ID")}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -152,8 +157,8 @@ export function ProviderModels({
                 onChange([...chosen.values()]);
               }}
             >
-              {all && shown.length ? "取消全选" : "全选"}
-              {search && "匹配项"}
+              {all && shown.length ? tr("取消全选") : tr("全选")}
+              {search && tr("匹配项")}
             </button>
           </div>
           <div className="provider-options">
@@ -175,10 +180,10 @@ export function ProviderModels({
                 {model.name && model.name !== model.id && <small>{model.id}</small>}
               </label>
             ))}
-            {!shown.length && <p className="field-hint">没有匹配的模型。</p>}
+            {!shown.length && <p className="field-hint">{tr("没有匹配的模型。")}</p>}
             {shown.length > limit && (
               <button type="button" className="text-button" onClick={() => setLimit(limit + 30)}>
-                显示更多
+                {tr("显示更多")}
               </button>
             )}
           </div>

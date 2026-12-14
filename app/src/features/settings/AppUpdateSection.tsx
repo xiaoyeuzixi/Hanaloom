@@ -3,19 +3,39 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { AppUpdateStatus } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { errorMessage, native } from "../../state/useApplication";
 import type { AppUpdateControl } from "./useAppUpdate";
 
 const statusLabels: Record<AppUpdateStatus, string> = {
-  closed: "更新通道尚未开放",
-  idle: "可以检查更新",
-  checking: "正在检查更新…",
-  current: "已是最新版本",
-  available: "有可用更新",
-  downloading: "正在下载…",
-  ready: "已验签，可以安装",
-  installing: "正在准备重启…",
-  failed: "检查更新失败",
+  get closed() {
+    return tr("更新通道尚未开放");
+  },
+  get idle() {
+    return tr("可以检查更新");
+  },
+  get checking() {
+    return tr("正在检查更新…");
+  },
+  get current() {
+    return tr("已是最新版本");
+  },
+  get available() {
+    return tr("有可用更新");
+  },
+  get downloading() {
+    return tr("正在下载…");
+  },
+  get ready() {
+    return tr("已验签，可以安装");
+  },
+  get installing() {
+    return tr("正在准备重启…");
+  },
+  get failed() {
+    return tr("检查更新失败");
+  },
 };
 
 export function AppUpdateSection({
@@ -38,36 +58,40 @@ export function AppUpdateSection({
   const label =
     native && !state
       ? error
-        ? "无法读取更新状态"
-        : "正在读取版本信息…"
+        ? tr("无法读取更新状态")
+        : tr("正在读取版本信息…")
       : downloading && total && total === received
-        ? "正在校验安装包…"
+        ? tr("正在校验安装包…")
         : statusLabels[status];
   const showConfirm = confirming !== null && confirming === operationId && ready;
-  const feedback = error || state?.error?.message;
+  const feedback = error || (state?.error && nativeText(state.error.message));
   return (
     <section className="settings-section app-update">
       <div className="app-update-heading">
-        <h3>版本与更新</h3>
+        <h3>{tr("版本与更新")}</h3>
         <span className="version">v{state?.version ?? __APP_VERSION__}</span>
       </div>
       <div className="update-state" role="status">
         <span>{label}</span>
         {state?.updateVersion && <span className="app-update-version">v{state.updateVersion}</span>}
       </div>
-      {state?.installedVersion && <p>已更新到 v{state.installedVersion}。</p>}
+      {state?.installedVersion && <p>{tr("已更新到 v{0}。", state.installedVersion)}</p>}
       {state?.installRequested && ready && (
-        <p>外部 Agent 请求安装。请检查当前工作，再决定是否重启。</p>
+        <p>{tr("外部 Agent 请求安装。请检查当前工作，再决定是否重启。")}</p>
       )}
       {downloading && (
         <div className="app-update-progress">
-          <progress aria-label="下载进度" max={total ?? 1} value={total ? received : undefined} />
+          <progress
+            aria-label={tr("下载进度")}
+            max={total ?? 1}
+            value={total ? received : undefined}
+          />
           <span>{(received / (1024 * 1024)).toFixed(1)} MiB</span>
         </div>
       )}
       {state?.notes && (
         <details className="app-update-notes">
-          <summary>更新说明</summary>
+          <summary>{tr("更新说明")}</summary>
           <p>{state.notes}</p>
         </details>
       )}
@@ -84,7 +108,7 @@ export function AppUpdateSection({
             disabled={busy || checking}
             onClick={() => void run({ action: "check" })}
           >
-            {checking ? "检查中…" : "检查更新"}
+            {checking ? tr("检查中…") : tr("检查更新")}
           </button>
         )}
         {operationId && available && (
@@ -94,7 +118,7 @@ export function AppUpdateSection({
             disabled={busy}
             onClick={() => void run({ action: "download", operationId })}
           >
-            下载更新
+            {tr("下载更新")}
           </button>
         )}
         {operationId && downloading && (
@@ -104,7 +128,7 @@ export function AppUpdateSection({
             disabled={busy}
             onClick={() => void run({ action: "cancel", operationId })}
           >
-            取消下载
+            {tr("取消下载")}
           </button>
         )}
         {operationId && ready && (
@@ -114,7 +138,7 @@ export function AppUpdateSection({
             disabled={busy}
             onClick={() => setConfirming(operationId)}
           >
-            安装并重启
+            {tr("安装并重启")}
           </button>
         )}
         {operationId && (ready || available) && (state?.notify || state?.installRequested) && (
@@ -124,7 +148,7 @@ export function AppUpdateSection({
             disabled={busy}
             onClick={() => void run({ action: "remindLater", operationId })}
           >
-            稍后提醒
+            {tr("稍后提醒")}
           </button>
         )}
         {state?.releasePage && (
@@ -135,7 +159,7 @@ export function AppUpdateSection({
               void openUrl(state.releasePage).catch((cause) => setError(errorMessage(cause)))
             }
           >
-            GitHub 版本与源码 <ExternalLink size={13} aria-hidden />
+            {tr("GitHub 版本与源码")} <ExternalLink size={13} aria-hidden />
           </button>
         )}
       </div>
@@ -150,22 +174,30 @@ export function AppUpdateSection({
                 void run({ action: "setAutomatic", enabled: event.target.checked })
               }
             />
-            自动检查更新
+            {tr("自动检查更新")}
           </label>
           {state.checkedAt !== null && (
-            <span>上次检查 {new Date(state.checkedAt * 1000).toLocaleString("zh-CN")}</span>
+            <span>
+              {tr("上次检查")} {new Date(state.checkedAt * 1000).toLocaleString(currentLocale())}
+            </span>
           )}
         </div>
       )}
       {showConfirm && (
-        <Modal title={`安装 v${state?.updateVersion ?? ""}`} onClose={() => setConfirming(null)}>
+        <Modal
+          title={tr("安装 v{0}", state?.updateVersion ?? "")}
+          onClose={() => setConfirming(null)}
+        >
           <div className="guide">
-            <p>安装需要重启 {__APP_NAME__}。重新打开后可以继续当前会话。</p>
-            {unsaved && <p role="alert">请先保存正在编辑的内容。</p>}
+            <p>
+              {tr("安装需要重启")} {__APP_NAME__}
+              {tr("。重新打开后可以继续当前会话。")}
+            </p>
+            {unsaved && <p role="alert">{tr("请先保存正在编辑的内容。")}</p>}
             {error && <p role="alert">{error}</p>}
             <div className="modal-actions">
               <button type="button" className="text-button" onClick={() => setConfirming(null)}>
-                返回
+                {tr("返回")}
               </button>
               <button
                 type="button"
@@ -173,7 +205,7 @@ export function AppUpdateSection({
                 disabled={busy || unsaved}
                 onClick={() => void run({ action: "install", operationId: confirming })}
               >
-                确认安装
+                {tr("确认安装")}
               </button>
             </div>
           </div>

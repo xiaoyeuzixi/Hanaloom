@@ -1,6 +1,8 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AgentIcon } from "../../components/AgentIcon";
 import type { AgentSignal } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import {
   type Agent,
   type AgentNetwork,
@@ -12,10 +14,18 @@ import {
 import { SignalRibbon } from "./SignalRibbon";
 
 export const signalName = {
-  start: "发起委托",
-  wake: "唤醒队友",
-  message: "发送消息",
-  result: "读取结果",
+  get start() {
+    return tr("发起委托");
+  },
+  get wake() {
+    return tr("唤醒队友");
+  },
+  get message() {
+    return tr("发送消息");
+  },
+  get result() {
+    return tr("读取结果");
+  },
 };
 const verbs = {
   start: ["发起委托", "受邀"],
@@ -46,7 +56,11 @@ export function FlowCanvas({
   const active = counts.working + counts.waiting + counts.stopping > 0;
   const endpoint = (agent: Agent, sends: boolean) => {
     if (!event) return null;
-    const action = event.post ? (sends ? "发言" : "已读") : verbs[event.kind][sends ? 0 : 1];
+    const action = event.post
+      ? sends
+        ? tr("发言")
+        : tr("已读")
+      : tr(verbs[event.kind][sends ? 0 : 1]);
     return (
       <button
         key={agent.id}
@@ -72,14 +86,14 @@ export function FlowCanvas({
             <span className="flow-direction">
               <b>{pair.left.name}</b>
               {pair.reverse ? (
-                <ArrowLeft size={18} aria-label="向左" />
+                <ArrowLeft size={18} aria-label={tr("向左")} />
               ) : (
-                <ArrowRight size={18} aria-label="向右" />
+                <ArrowRight size={18} aria-label={tr("向右")} />
               )}
               <b>{pair.right.name}</b>
             </span>
             <p title={event.preview ?? undefined}>
-              {event.preview || (event.post ? "群聊消息已读" : signalName[event.kind])}
+              {event.preview || (event.post ? tr("群聊消息已读") : signalName[event.kind])}
             </p>
           </div>
           <div className="flow-exchange">
@@ -101,14 +115,14 @@ export function FlowCanvas({
               return a && <AgentIcon key={a.id} runtime={a.run.member.runtime} size={36} />;
             })}
           </div>
-          <strong>{active ? "等待首次交互" : "暂无成员交互"}</strong>
+          <strong>{active ? tr("等待首次交互") : tr("暂无成员交互")}</strong>
         </div>
       )}
       {members.length <= 9 && (
-        <section className="flow-seats" aria-label="成员与当前状态">
+        <section className="flow-seats" aria-label={tr("成员与当前状态")}>
           {members.map((member) => {
             const { id, name, phase, run } = member;
-            const label = `${agentLabel(member)} · ${phaseText[phase]} · ${run.message}`;
+            const label = `${agentLabel(member)} · ${phaseText[phase]} · ${nativeText(run.message)}`;
             return (
               <button
                 key={id}

@@ -105,7 +105,7 @@ pub(super) fn apply(
         _ => (1, 0),
     });
     let backup = tempfile::Builder::new()
-        .prefix(".lyra-sync-")
+        .prefix(".hanaloom-sync-")
         .tempdir_in(target)
         .map_err(|_| failed())?;
     let mut applied = 0;

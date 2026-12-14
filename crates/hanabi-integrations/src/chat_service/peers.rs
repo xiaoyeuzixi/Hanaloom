@@ -302,7 +302,7 @@ fn choices(snapshot: &Snapshot, run: &ChatRun) -> Vec<Value> {
             }
             Some(
                 json!({"runtime":id,"permissions":permissions,"model":selected_id(&run.member),
-            "lyraTools":true}),
+            "hanaloomTools":true}),
             )
         })
         .collect()
@@ -416,14 +416,14 @@ impl ChatService {
             request_id: target.id.clone(),
             text: if let Some(issue) = issue {
                 format!(
-                    "[Lyra 交付复核] {} 针对上次交付提出了以下修复请求。请遵守用户要求和权限。群聊和私信从已读处继续。修正结果请通过最终答复交付。\n{}",
+                    "[Hanaloom 交付复核] {} 针对上次交付提出了以下修复请求。请遵守用户要求和权限。群聊和私信从已读处继续。修正结果请通过最终答复交付。\n{}",
                     sender.member.name, issue
                 )
             } else if target.status == ChatStatus::Completed {
-                "[Lyra 继续审阅] 队友邀请你回到原讨论。你尚未对当前方案表态。可通过 team_chat 查看发言，用 team_plan 的 read 核对最新方案，亲自 agree 或 object。保持只读，不能代用户确认。".into()
+                "[Hanaloom 继续审阅] 队友邀请你回到原讨论。你尚未对当前方案表态。可通过 team_chat 查看发言，用 team_plan 的 read 核对最新方案，亲自 agree 或 object。保持只读，不能代用户确认。".into()
             } else {
                 format!(
-                    "[Lyra 运行恢复] 你因上游故障或中断退出，现由同组成员唤醒。上次状态为 {}。请在原职责范围内继续。先核对现有文件、收件箱与团队进度，已有结果和已执行的操作不要重复。",
+                    "[Hanaloom 运行恢复] 你因上游故障或中断退出，现由同组成员唤醒。上次状态为 {}。请在原职责范围内继续。先核对现有文件、收件箱与团队进度，已有结果和已执行的操作不要重复。",
                     target.message
                 )
             },

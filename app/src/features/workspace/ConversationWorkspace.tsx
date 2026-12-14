@@ -32,6 +32,7 @@ import {
 import { CompactSelect } from "../../components/CompactSelect";
 import { ContextMenu } from "../../components/ContextMenu";
 import type { DesktopTools, Snapshot, TurnFile, WorkspaceAction } from "../../generated/contracts";
+import { currentLocale, tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { TaskActivity } from "../chat/TaskActivity";
 import { BrowserControls, TaskBrowserViews, useBrowserControl } from "./BrowserControl";
@@ -53,6 +54,11 @@ import "./workspace.css";
 
 type Tab = "团队" | "文件" | "变更" | "浏览器" | "桌面";
 const workspaceTabs: Tab[] = ["团队", "文件", "变更", "浏览器", "桌面"];
+function tabLabel(name: Tab) {
+  if (currentLocale() === "en" && name === "文件") return "Files";
+  if (currentLocale() === "en" && name === "团队") return "Team";
+  return tr(name);
+}
 const tabIcons = {
   团队: UsersRound,
   文件: FolderOpen,
@@ -106,8 +112,8 @@ export function ConversationWorkspace({
   const newest = related[0]?.sessionId;
   const [lastTask, setLastTask] = useState(newest);
   const [open, setOpen] = useState(() => !!newest && window.innerWidth >= 1080);
-  const browserControl = tools.lyraTools && tools.browserControl;
-  const desktopControl = tools.lyraTools && tools.desktopControl;
+  const browserControl = tools.hanaloomTools && tools.browserControl;
+  const desktopControl = tools.hanaloomTools && tools.desktopControl;
   const browser = useBrowserControl(session, visible && !archived && browserControl);
   const tabs = workspaceTabs
     .filter((name) => name !== "团队" || !!newest)
@@ -290,8 +296,8 @@ export function ConversationWorkspace({
       type="button"
       className="icon-button workspace-toggle"
       data-guide="workspace"
-      aria-label={open ? "收起会话侧栏" : "打开会话侧栏"}
-      title={open ? "收起会话侧栏" : "打开会话侧栏"}
+      aria-label={open ? tr("收起会话侧栏") : tr("打开会话侧栏")}
+      title={open ? tr("收起会话侧栏") : tr("打开会话侧栏")}
       aria-expanded={open}
       aria-controls="conversation-workspace"
       onClick={() => (open ? close() : setOpen(true))}
@@ -329,14 +335,14 @@ export function ConversationWorkspace({
                 >
                   <Monitor size={13} aria-hidden="true" />
                   <span className="desktop-header-label">
-                    {desktopTarget.member ?? "桌面操控"} · {desktopTarget.window.title}
+                    {desktopTarget.member ?? tr("桌面操控")} · {desktopTarget.window.title}
                   </span>
                 </button>
                 <button
                   type="button"
                   className="icon-button small"
-                  aria-label="停止桌面操控"
-                  title="停止桌面操控"
+                  aria-label={tr("停止桌面操控")}
+                  title={tr("停止桌面操控")}
                   disabled={!!desktop.busy}
                   onClick={() => void desktop.run({ kind: "stop" })}
                 >
@@ -362,7 +368,7 @@ export function ConversationWorkspace({
                 id="conversation-workspace"
                 className="conversation-workspace"
                 ref={panel}
-                aria-label="会话侧栏"
+                aria-label={tr("会话侧栏")}
                 onKeyDown={(e) => {
                   if (
                     e.key === "Escape" &&
@@ -378,8 +384,8 @@ export function ConversationWorkspace({
                 <button
                   type="button"
                   className="workspace-divider"
-                  aria-label="调整会话侧栏宽度"
-                  title="拖动或按左右方向键调整宽度"
+                  aria-label={tr("调整会话侧栏宽度")}
+                  title={tr("拖动或按左右方向键调整宽度")}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                       e.preventDefault();
@@ -419,7 +425,7 @@ export function ConversationWorkspace({
                   onLostPointerCapture={() => setDragging(false)}
                 />
                 <div className="workspace-bar">
-                  <div className="workspace-tabs" role="tablist" aria-label="会话侧栏内容">
+                  <div className="workspace-tabs" role="tablist" aria-label={tr("会话侧栏内容")}>
                     {tabs.map((name, index) => {
                       const Icon = tabIcons[name];
                       return (
@@ -447,7 +453,7 @@ export function ConversationWorkspace({
                           }}
                         >
                           <Icon size={15} aria-hidden="true" />
-                          {name}
+                          {tabLabel(name)}
                         </button>
                       );
                     })}
@@ -458,8 +464,8 @@ export function ConversationWorkspace({
                         <button
                           className="icon-button small tree-toggle"
                           type="button"
-                          aria-label="文件夹导航"
-                          title="文件夹导航"
+                          aria-label={tr("文件夹导航")}
+                          title={tr("文件夹导航")}
                           aria-pressed={tree}
                           onClick={() => setTree(!tree)}
                         >
@@ -469,8 +475,8 @@ export function ConversationWorkspace({
                       <button
                         className="icon-button small"
                         type="button"
-                        aria-label="刷新文件和变更"
-                        title="刷新"
+                        aria-label={tr("刷新文件和变更")}
+                        title={tr("刷新")}
                         onClick={() => setRefresh((n) => n + 1)}
                       >
                         <RefreshCw size={14} />
@@ -524,7 +530,7 @@ export function ConversationWorkspace({
                       {!missingRoot && options.length > 0 && (!file || options.length > 1) && (
                         <fieldset
                           className="workspace-root"
-                          aria-label="工作区根目录"
+                          aria-label={tr("工作区根目录")}
                           {...fileMenuEvents("", setFileMenu, root)}
                         >
                           <Folder size={15} aria-hidden="true" />
@@ -546,8 +552,8 @@ export function ConversationWorkspace({
                             )
                           ) : (
                             <CompactSelect
-                              aria-label="工作树"
-                              label={options.find((r) => r.id === root)?.name ?? "选择工作树"}
+                              aria-label={tr("工作树")}
+                              label={options.find((r) => r.id === root)?.name ?? tr("选择工作树")}
                               value={root}
                               onValueChange={(id) => {
                                 closeFileMenu();
@@ -571,13 +577,13 @@ export function ConversationWorkspace({
                       )}
                       {missingRoot ? (
                         <div className="workspace-empty">
-                          <p>成员工作树已清理或不可访问。</p>
+                          <p>{tr("成员工作树已清理或不可访问。")}</p>
                           <button
                             type="button"
                             className="text-button"
                             onClick={() => setRoot("project")}
                           >
-                            查看项目文件
+                            {tr("查看项目文件")}
                           </button>
                         </div>
                       ) : roots?.error ? (
@@ -587,30 +593,34 @@ export function ConversationWorkspace({
                       ) : !project && !options.length ? (
                         <div className="workspace-empty">
                           <Files size={25} />
-                          <p>此会话尚未关联项目</p>
+                          <p>{tr("此会话尚未关联项目")}</p>
                           {newest && (
                             <button
                               type="button"
                               className="text-button"
                               onClick={() => selectTab("团队")}
                             >
-                              查看团队项目
+                              {tr("查看团队项目")}
                             </button>
                           )}
                           {chooseProject && (
                             <button type="button" className="text-button" onClick={chooseProject}>
-                              选择项目
+                              {tr("选择项目")}
                             </button>
                           )}
                         </div>
                       ) : !options.length ? (
                         <p className="workspace-note" role="status">
-                          正在读取工作区…
+                          {tr("正在读取工作区…")}
                         </p>
                       ) : (
                         <>
                           {pinned.length > 0 && (
-                            <div className="worktab-pins" role="toolbar" aria-label="侧边栏置顶">
+                            <div
+                              className="worktab-pins"
+                              role="toolbar"
+                              aria-label={tr("侧边栏置顶")}
+                            >
                               {pinned.map((d) => (
                                 <span key={d.id}>
                                   <button
@@ -623,8 +633,8 @@ export function ConversationWorkspace({
                                   </button>
                                   <button
                                     type="button"
-                                    aria-label={`取消置顶 ${d.path}`}
-                                    title="取消置顶"
+                                    aria-label={tr("取消置顶 {0}", d.path)}
+                                    title={tr("取消置顶")}
                                     onClick={() => docs.pin(d)}
                                   >
                                     <X size={12} />
@@ -635,7 +645,7 @@ export function ConversationWorkspace({
                           )}
                           {documents.length > 0 && (
                             <WorkspaceTabs
-                              label="已打开的文件和文件夹"
+                              label={tr("已打开的文件和文件夹")}
                               selected={file?.id}
                               items={documents.map((d) => ({
                                 id: d.id,
@@ -701,7 +711,7 @@ export function ConversationWorkspace({
                                         <button
                                           className="icon-button"
                                           type="button"
-                                          aria-label="返回列表"
+                                          aria-label={tr("返回列表")}
                                           onClick={() => docs.select(tab)}
                                         >
                                           <FolderOpen size={16} />
@@ -742,7 +752,7 @@ export function ConversationWorkspace({
               <ContextMenu
                 anchor={fileMenu}
                 id="workspace-file-menu"
-                label={menuDoc ? "标签页操作" : "文件位置操作"}
+                label={menuDoc ? tr("标签页操作") : tr("文件位置操作")}
                 close={closeFileMenu}
               >
                 {menuDoc && (
@@ -754,15 +764,15 @@ export function ConversationWorkspace({
                       onClick={() => tabAction("pin")}
                     >
                       {isPinned ? <PinOff size={15} /> : <Pin size={15} />}
-                      {isPinned ? "取消置顶" : "置顶到侧边栏"}
+                      {isPinned ? tr("取消置顶") : tr("置顶到侧边栏")}
                     </button>
                     <hr />
                     {(
                       [
-                        ["one", "关闭", false],
-                        ["others", "关闭其他标签页", documents.length < 2],
-                        ["right", "关闭右侧标签页", documents.at(-1) === menuDoc],
-                        ["all", "关闭所有标签页", false],
+                        ["one", tr("关闭"), false],
+                        ["others", tr("关闭其他标签页"), documents.length < 2],
+                        ["right", tr("关闭右侧标签页"), documents.at(-1) === menuDoc],
+                        ["all", tr("关闭所有标签页"), false],
                       ] as const
                     ).map(([mode, label, disabled]) => (
                       <button
@@ -787,7 +797,7 @@ export function ConversationWorkspace({
                   onClick={() => void revealLocation(fileMenu)}
                 >
                   <FolderOpen size={15} aria-hidden="true" />
-                  打开文件所在位置
+                  {tr("打开文件所在位置")}
                 </button>
               </ContextMenu>
             )}

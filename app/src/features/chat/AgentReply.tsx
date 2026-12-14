@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import { MarkdownBody } from "../../components/MarkdownBody";
 import type { ChatEntry, ChatRun } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { RunActivity } from "./RunActivity";
 import { useChatPreview } from "./useChatPreview";
@@ -38,13 +39,13 @@ export function AgentReply({
     </div>
   ));
   return (
-    <article className="chat-message assistant agent-reply-card" aria-label={`${tool}的回复`}>
+    <article className="chat-message assistant agent-reply-card" aria-label={tr("{0}的回复", tool)}>
       <div className="agent-reply-heading">
         <button
           type="button"
           className="chat-message-label member-signature"
           disabled={!run}
-          aria-label={`查看${name && name !== "助手" ? name : tool}的运行详情`}
+          aria-label={tr("查看{0}的运行详情", name && name !== "助手" ? name : tool)}
           onClick={() => run && inspect(run)}
         >
           <span className="agent-glyph" aria-hidden="true">

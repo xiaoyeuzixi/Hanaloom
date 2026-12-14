@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { tr } from "../i18n.ts";
 
 export function Modal({
   title,
@@ -47,7 +48,7 @@ export function Modal({
             {status}
           </span>
         )}
-        <button type="button" className="icon-button" aria-label="关闭" onClick={onClose}>
+        <button type="button" className="icon-button" aria-label={tr("关闭")} onClick={onClose}>
           <X size={18} />
         </button>
       </header>

@@ -1,10 +1,12 @@
-# Lyra v0.1.0-BETA.1
+# Hanaloom v0.1.0-BETA.2
 
-这是首个公开测试版。当前发布 Windows x64 的 NSIS 安装包。其他系统和处理器架构还没有经过同等安装测试。
+本版支持简体中文和英文，语言与主题可分别跟随 Windows。当前提供 Windows x64 的 NSIS 安装包。其他系统和处理器架构还没有经过同等安装测试。
+
+如果你已安装 BETA.1，请先退出旧版，手动安装本版一次。已有项目保留原位置，新项目默认创建在用户目录的 `Hanaloom/Projects` 下。外部客户端请从「设置 → MCP」重新复制连接配置，并刷新 `hanaloom_` 工具列表。
 
 ## 这次可以试什么
 
-- [把 Lyra 接入 Codex、Claude Code 等本机 MCP 客户端](MCP.md)。在原来的对话里建队、跟进任务、补充要求、读回交付结果和 Git 变更。
+- [把 Hanaloom 接入 Codex、Claude Code 等本机 MCP 客户端](MCP.md)。在原来的对话里建队、跟进任务、补充要求、读回交付结果和 Git 变更。
 - [从单 Agent 会话自主组队](../README.md#三种方式组建团队)，或明确指定人数、职责、主持人和启动时机。在桌面端还可以逐个设置模型和权限。
 - 在同一团队混用不同服务商和模型，按各自擅长的工作分配需求分析、功能开发、视觉审查和测试复核。
 - 把自己使用的模型服务分配给一个或多个兼容的 Agent，检查模型选择、上下文参考和独立设置。
@@ -13,13 +15,13 @@
 
 ## 下载和更新
 
-[发布页](https://github.com/xiaoyeuzixi/Lyra/releases/tag/v0.1.0-BETA.1) 提供以下文件。
+[发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.2) 提供以下文件。
 
 | 文件 | 用途 |
 | --- | --- |
-| `Lyra_0.1.0-BETA.1_x64-setup.exe` | Windows x64 安装程序，普通用户下载这一项 |
+| `Hanaloom_0.1.0-BETA.2_x64-setup.exe` | Windows x64 安装程序，普通用户下载这一项 |
 | `SHA256SUMS.txt` | 手动核对安装包完整性 |
-| `Lyra_0.1.0-BETA.1_x64-setup.exe.sig` | 绑定安装包及版本的更新签名 |
+| `Hanaloom_0.1.0-BETA.2_x64-setup.exe.sig` | 绑定安装包及版本的更新签名 |
 | `latest.json` | 桌面应用读取的版本、更新说明、下载地址和签名 |
 
 官方安装版从公开 GitHub Releases 中检查带有更新清单的版本，按版本号比较。后续 BETA 与正式版共用这一流程。应用不会自动安装普通 Git 提交，也不会替你更新工作区里的项目源码。
@@ -31,4 +33,4 @@
 - 未配置正式更新公钥的开发版本和自行构建的应用需手动安装。各 CLI 的版本、登录和模型协议会影响实际功能。未上报用量的服务可能显示未知。
 - GitHub、模型服务或工具下载站点不可达时，对应在线操作可能失败。可在网络恢复后重试。未连接模型服务时，可以先浏览设置和使用指南。
 
-遇到问题请附版本、复现步骤与脱敏截图，提交到 [Issues](https://github.com/xiaoyeuzixi/Lyra/issues)。涉及隐私或安全的问题请使用 [私密报告](../SECURITY.md)。
+遇到问题请附版本、复现步骤与脱敏截图，提交到 [Issues](https://github.com/xiaoyeuzixi/Hanaloom/issues)。涉及隐私或安全的问题请使用 [私密报告](../SECURITY.md)。

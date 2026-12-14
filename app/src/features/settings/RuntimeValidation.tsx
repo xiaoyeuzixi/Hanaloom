@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import { CompactSelect } from "../../components/CompactSelect";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 
 export function RuntimeValidation() {
@@ -16,13 +17,18 @@ export function RuntimeValidation() {
   const provider = available.find((p) => p.id === providerId);
   return (
     <details className="runtime-details">
-      <summary>验证模型调用{validation.running ? " · 进行中" : ""}</summary>
+      <summary>
+        {tr("验证模型调用")}
+        {validation.running ? tr(" · 进行中") : ""}
+      </summary>
       <p className="field-hint">
-        使用你选择的模型进行两轮真实会话，检查提示词和上下文。缺少工具时自动通过应用安装；验证会话保留在会话列表。
+        {tr(
+          "使用你选择的模型进行两轮真实会话，检查提示词和上下文。缺少工具时自动通过应用安装；验证会话保留在会话列表。",
+        )}
       </p>
       <div className="inline-form">
         <select
-          aria-label="验证模型服务"
+          aria-label={tr("验证模型服务")}
           value={providerId}
           disabled={validation.running}
           onChange={(e) => {
@@ -32,7 +38,7 @@ export function RuntimeValidation() {
             localStorage.removeItem("validation-model");
           }}
         >
-          <option value="">选择模型服务</option>
+          <option value="">{tr("选择模型服务")}</option>
           {available.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -40,7 +46,7 @@ export function RuntimeValidation() {
           ))}
         </select>
         <select
-          aria-label="验证模型"
+          aria-label={tr("验证模型")}
           value={model}
           disabled={validation.running || !provider}
           onChange={(e) => {
@@ -48,7 +54,7 @@ export function RuntimeValidation() {
             localStorage.setItem("validation-model", e.target.value);
           }}
         >
-          <option value="">选择模型</option>
+          <option value="">{tr("选择模型")}</option>
           {provider?.models.map((m) => (
             <option key={m.id} value={m.id}>
               {m.id}
@@ -56,14 +62,14 @@ export function RuntimeValidation() {
           ))}
         </select>
         <CompactSelect
-          label={runtime ? runtimeName(runtime) : "全部已接入工具"}
+          label={runtime ? runtimeName(runtime) : tr("全部已接入工具")}
           optionIcon={(value) => (value ? <AgentIcon runtime={value} /> : null)}
-          aria-label="验证 Agent"
+          aria-label={tr("验证 Agent")}
           value={runtime}
           disabled={validation.running}
           onValueChange={setRuntime}
         >
-          <option value="">全部已接入工具</option>
+          <option value="">{tr("全部已接入工具")}</option>
           {runtimes.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
@@ -73,7 +79,7 @@ export function RuntimeValidation() {
       </div>
       {validation.running ? (
         <button className="secondary" type="button" onClick={() => void validation.cancel()}>
-          停止验证
+          {tr("停止验证")}
         </button>
       ) : (
         <button
@@ -89,13 +95,13 @@ export function RuntimeValidation() {
             )
           }
         >
-          安装并验证
+          {tr("安装并验证")}
         </button>
       )}
       <div aria-live="polite">
         {validation.results.map((r) => (
           <p className="field-hint" key={r.runtime}>
-            <AgentIcon runtime={r.runtime} /> {runtimeName(r.runtime)}：{r.status}
+            <AgentIcon runtime={r.runtime} /> {tr("{0}：{1}", runtimeName(r.runtime), r.status)}
           </p>
         ))}
       </div>

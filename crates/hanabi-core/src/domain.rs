@@ -8,6 +8,18 @@ pub enum Theme {
     #[default]
     Light,
     Dark,
+    System,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum Language {
+    #[default]
+    #[serde(rename = "system")]
+    System,
+    #[serde(rename = "zh-CN")]
+    Chinese,
+    #[serde(rename = "en")]
+    English,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -22,8 +34,8 @@ pub enum WindowCloseBehavior {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DesktopTools {
-    #[serde(default = "extensions_enabled")]
-    pub lyra_tools: bool,
+    #[serde(default = "extensions_enabled", alias = "lyraTools")]
+    pub hanaloom_tools: bool,
     pub builtin_browser: bool,
     pub browser_control: bool,
     pub desktop_control: bool,
@@ -36,7 +48,7 @@ fn extensions_enabled() -> bool {
 impl Default for DesktopTools {
     fn default() -> Self {
         Self {
-            lyra_tools: true,
+            hanaloom_tools: true,
             builtin_browser: true,
             browser_control: true,
             desktop_control: true,
@@ -260,6 +272,8 @@ pub struct Snapshot {
     pub revision: u32,
     pub theme: Theme,
     #[serde(default)]
+    pub language: Language,
+    #[serde(default)]
     pub reduced_motion: bool,
     #[serde(default)]
     pub window_close_behavior: WindowCloseBehavior,
@@ -380,6 +394,9 @@ pub enum Command {
     },
     SetTheme {
         theme: Theme,
+    },
+    SetLanguage {
+        language: Language,
     },
     SetReducedMotion {
         enabled: bool,

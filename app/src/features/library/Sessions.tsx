@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { RecordRow } from "../../components/RecordMenu";
 import type { Member, Session, Snapshot } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { errorMessage, native } from "../../state/useApplication";
 import { createMember, MemberEditor } from "../team/MemberEditor";
@@ -70,7 +71,7 @@ export function Sessions({
     <section className="library-page">
       <div className="page-heading">
         <div>
-          <h1>全部会话</h1>
+          <h1>{tr("全部会话")}</h1>
         </div>
         <button
           className="primary"
@@ -79,7 +80,7 @@ export function Sessions({
           onClick={() =>
             setDraft({
               id: crypto.randomUUID(),
-              title: "新会话",
+              title: tr("新会话"),
               projectId: "",
               members: [{ ...createMember("助手"), ...initialAgent }],
               archived: false,
@@ -87,14 +88,14 @@ export function Sessions({
           }
         >
           <Plus size={16} />
-          新建会话
+          {tr("新建会话")}
         </button>
       </div>
       <div className="library-toolbar history-toolbar">
         <input
           className="library-search"
-          aria-label="搜索会话"
-          placeholder="搜索会话、项目或聊天正文"
+          aria-label={tr("搜索会话")}
+          placeholder={tr("搜索会话、项目或聊天正文")}
           value={query}
           onChange={(e) => setQuery(Array.from(e.target.value).slice(0, 128).join(""))}
         />
@@ -111,7 +112,7 @@ export function Sessions({
               }
             }}
           >
-            本机测试记录
+            {tr("本机测试记录")}
           </button>
         )}
         <button
@@ -120,13 +121,15 @@ export function Sessions({
           aria-pressed={archived}
           onClick={() => setArchived(!archived)}
         >
-          {archived ? "返回进行中的会话" : "已归档"}
+          {archived ? tr("返回进行中的会话") : tr("已归档")}
         </button>
       </div>
       {reportError && <p role="alert">{reportError}</p>}
       {projects.length > 0 && (
-        <section className="session-library-group" aria-label="已归档项目">
-          <h2>已归档项目 · {projects.length}</h2>
+        <section className="session-library-group" aria-label={tr("已归档项目")}>
+          <h2>
+            {tr("已归档项目 ·")} {projects.length}
+          </h2>
           <div className="library-list">
             {projects.map((p) => (
               <RecordRow
@@ -184,7 +187,7 @@ export function Sessions({
                       setDraft(structuredClone(session));
                     }}
                   >
-                    编辑
+                    {tr("编辑")}
                   </button>
                 )}
               </RecordRow>
@@ -213,12 +216,16 @@ export function Sessions({
       )}
       {!bodySearch && !matches.length && !projects.length && (
         <p className="empty-state">
-          {query ? "没有符合条件的会话" : archived ? "没有已归档会话" : "还没有会话记录"}
+          {query
+            ? tr("没有符合条件的会话")
+            : archived
+              ? tr("没有已归档会话")
+              : tr("还没有会话记录")}
         </p>
       )}
       {draft && (
         <Modal
-          title={snapshot.sessions.some((s) => s.id === draft.id) ? "编辑会话" : "创建会话"}
+          title={snapshot.sessions.some((s) => s.id === draft.id) ? tr("编辑会话") : tr("创建会话")}
           onClose={() => setDraft(null)}
         >
           <form
@@ -230,7 +237,7 @@ export function Sessions({
                 JSON.stringify(snapshot.sessions.find((s) => s.id === draft.id)) !==
                   JSON.stringify(original)
               ) {
-                onError("会话已由其他入口更新，请重新核对后保存。");
+                onError(tr("会话已由其他入口更新，请重新核对后保存。"));
                 return;
               }
               const command =
@@ -248,7 +255,7 @@ export function Sessions({
             }}
           >
             <label>
-              会话名称
+              {tr("会话名称")}
               <input
                 required
                 maxLength={120}
@@ -257,12 +264,12 @@ export function Sessions({
               />
             </label>
             <label>
-              工作项目
+              {tr("工作项目")}
               <select
                 value={draft.projectId}
                 onChange={(e) => setDraft({ ...draft, projectId: e.target.value })}
               >
-                <option value="">不使用项目</option>
+                <option value="">{tr("不使用项目")}</option>
                 {snapshot.projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -278,16 +285,18 @@ export function Sessions({
                   type="button"
                   onClick={() => setEditingMember(member)}
                 >
-                  设置{member.name}的工具与模型
+                  {tr("设置")}
+                  {member.name}
+                  {tr("的工具与模型")}
                 </button>
               ))}
             </div>
             <footer className="modal-actions">
               <button className="secondary" type="button" onClick={() => setDraft(null)}>
-                取消
+                {tr("取消")}
               </button>
               <button className="primary" type="submit" disabled={busy}>
-                保存会话
+                {tr("保存会话")}
               </button>
             </footer>
           </form>

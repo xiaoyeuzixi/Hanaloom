@@ -474,7 +474,7 @@ pub(crate) async fn operate(
             if matches!(action, AppUpdateAction::Install { .. }) {
                 return Err(AppError::new(
                     "update_confirmation",
-                    "请在 Lyra 主窗口确认安装。",
+                    "请在 Hanaloom 主窗口确认安装。",
                 ));
             }
         }

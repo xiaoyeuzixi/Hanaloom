@@ -93,13 +93,10 @@ pub async fn save_diagnostics(window: tauri::WebviewWindow) -> Result<Option<Str
     let mut body = serde_json::to_string_pretty(&report)
         .map_err(|_| AppError::new("diagnostics_format", "无法生成诊断文件。"))?;
     body.push('\n');
-    save_text(
-        window,
-        "保存运行诊断",
-        "Lyra-运行诊断.json".into(),
-        body,
-        None,
-        Format::Json,
-    )
-    .await
+    let (title, name) = if crate::appearance::window_english(&window).await {
+        ("Save diagnostics", "Hanaloom-diagnostics.json")
+    } else {
+        ("保存运行诊断", "Hanaloom-运行诊断.json")
+    };
+    save_text(window, title, name.into(), body, None, Format::Json).await
 }

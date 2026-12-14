@@ -2,6 +2,7 @@
 
 #[cfg(windows)]
 mod app_update;
+mod appearance;
 mod attachments;
 #[cfg(windows)]
 mod browser;
@@ -162,7 +163,8 @@ fn main() {
             #[cfg(windows)]
             let mut desktop_tools = hanabi_core::DesktopTools::default();
             // 启动失败也保留窗口，让用户能看到可处理的错误。
-            let database = data_dir.join(hanabi_core::DATABASE_NAME);
+            let database = hanabi_core::database_path(&data_dir);
+            let mut language = hanabi_core::Language::default();
             let store = Store::open(&database).and_then(|mut store| {
                 if background {
                     store.require_external_access()?;
@@ -181,7 +183,8 @@ fn main() {
                 {
                     desktop_tools = initial.desktop_tools;
                 }
-                commands::apply_window_theme(app.handle(), initial.theme);
+                language = initial.language;
+                appearance::apply(app.handle(), initial.theme, language);
                 Ok(store)
             });
             diagnostics.record(if store.is_ok() {
@@ -243,7 +246,7 @@ fn main() {
             }
             #[cfg(windows)]
             app.manage(lifecycle::BackgroundAvailable(
-                lifecycle::setup_tray(app.handle()).is_ok(),
+                lifecycle::setup_tray(app.handle(), language).is_ok(),
             ));
             #[cfg(windows)]
             app.manage(app_updates);
@@ -257,7 +260,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             guide::open_usage_guide,
-            guide::guide_appearance,
+            appearance::system_language,
+            appearance::guide_appearance,
             guide::start_guide_tour,
             attachments::prepare_drop,
             attachments::pick_attachment_folder,
@@ -363,6 +367,6 @@ fn main() {
         ])
         .run(context);
     if result.is_err() {
-        eprintln!("Lyra 无法启动，请检查系统 WebView2 与应用目录权限。");
+        eprintln!("Hanaloom 无法启动，请检查系统 WebView2 与应用目录权限。");
     }
 }

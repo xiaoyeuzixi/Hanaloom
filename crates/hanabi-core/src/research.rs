@@ -88,7 +88,8 @@ impl Store {
     pub fn agent_network_enabled(&self) -> Result<bool, AppError> {
         self.connection
             .query_row(
-                "SELECT coalesce(payload->>'$.desktopTools.lyraTools',1) AND coalesce(payload->>'$.desktopTools.browserControl',1) FROM app_state WHERE id=1",
+                "SELECT coalesce(payload->>'$.desktopTools.hanaloomTools',payload->>'$.desktopTools.lyraTools',1)
+                 AND coalesce(payload->>'$.desktopTools.browserControl',1) FROM app_state WHERE id=1",
                 [],
                 |row| row.get(0),
             )

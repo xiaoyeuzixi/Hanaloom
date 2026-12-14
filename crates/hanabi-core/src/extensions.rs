@@ -378,7 +378,7 @@ fn missing() -> AppError {
 }
 
 pub fn validate_bindings(state: &Snapshot, member: &Member) -> Result<(), AppError> {
-    if !state.desktop_tools.lyra_tools {
+    if !state.desktop_tools.hanaloom_tools {
         return Ok(());
     }
     let mut ids = HashSet::new();

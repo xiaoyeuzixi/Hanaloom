@@ -8,11 +8,23 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-pub const DATABASE_NAME: &str = "lyra.db";
+pub const DATABASE_NAME: &str = "hanaloom.db";
 const SCHEMA_VERSION: u32 = 2;
+// SQLite 文件标识属于存储格式，产品改名不能使原有数据库失效。
 const APPLICATION_ID: u32 = u32::from_be_bytes(*b"Lyra");
 #[cfg(test)]
 mod recovery_tests;
+
+/// 已有安装沿用原库，避免移动 SQLite 文件或丢失尚未合并的日志。
+pub fn database_path(directory: &Path) -> PathBuf {
+    let current = directory.join(DATABASE_NAME);
+    let previous = directory.join("lyra.db");
+    if !current.exists() && previous.is_file() {
+        previous
+    } else {
+        current
+    }
+}
 
 /// 状态和事件在同一个事务内提交；入口适配层不能单独写数据库。
 pub struct Store {
@@ -135,7 +147,7 @@ impl Store {
             if occupied {
                 return Err(AppError::new(
                     "unknown_database",
-                    "此文件已有其他数据，无法初始化 Lyra。",
+                    "此文件已有其他数据，无法初始化 Hanaloom。",
                 ));
             }
             tx.execute_batch(
@@ -175,7 +187,7 @@ impl Store {
         } else if application != APPLICATION_ID || version != SCHEMA_VERSION {
             return Err(AppError::new(
                 "unknown_database",
-                "此文件不属于当前版本的 Lyra。",
+                "此文件不属于当前版本的 Hanaloom。",
             ));
         }
         // 会话持续落库时，窗口和 MCP 的查询也能读取各自已提交的快照。
@@ -609,6 +621,10 @@ impl Store {
             Command::SetTheme { theme } => {
                 state.theme = theme;
                 "theme.changed"
+            }
+            Command::SetLanguage { language } => {
+                state.language = language;
+                "appearance.language_changed"
             }
             Command::SetReducedMotion { enabled } => {
                 state.reduced_motion = enabled;

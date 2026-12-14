@@ -2,6 +2,37 @@ use super::*;
 use crate::ExternalMcpAccess;
 
 #[test]
+fn renamed_app_retains_projects_and_disabled_tools_in_existing_profiles() {
+    let dir = tempfile::tempdir().unwrap();
+    let current = dir.path().join(DATABASE_NAME);
+    let previous = dir.path().join("lyra.db");
+    assert_eq!(database_path(dir.path()), current);
+    let mut store = Store::open(&previous).unwrap();
+    let state = store
+        .apply(Mutation {
+            expected_revision: 0,
+            command: Command::AddProject {
+                path: dir.path().to_string_lossy().into_owned(),
+            },
+        })
+        .unwrap();
+    store.connection.execute(
+        "UPDATE app_state SET payload=json_set(json_remove(payload,'$.desktopTools.hanaloomTools'),'$.desktopTools.lyraTools',json('false')) WHERE id=1",
+        [],
+    ).unwrap();
+    drop(store);
+    assert_eq!(database_path(dir.path()), previous);
+    let store = Store::open(&database_path(dir.path())).unwrap();
+    let restored = store.snapshot().unwrap();
+    assert_eq!(restored.projects, state.projects);
+    assert!(!restored.desktop_tools.hanaloom_tools);
+    assert!(!store.agent_network_enabled().unwrap());
+    assert!(!current.exists());
+    Store::open(&current).unwrap();
+    assert_eq!(database_path(dir.path()), current);
+}
+
+#[test]
 fn new_database_starts_with_an_empty_library_and_no_job_tables() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join(DATABASE_NAME);

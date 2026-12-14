@@ -180,7 +180,7 @@ pub(super) fn build(
             write_json(
                 &config,
                 json!({"schemaVersion":1,"config":{
-                    "providerConfigRules":{"providerRules":[{"providerId":"hanabi","providerName":"Lyra","config":{
+                    "providerConfigRules":{"providerRules":[{"providerId":"hanabi","providerName":"Hanaloom","config":{
                         "group":"standard-personal","access":{"type":"api-key","apiKey":route.token.as_str()},
                         "api":{"type":"anthropic-messages","baseUrl":route.endpoint},
                         "personalModelIds":[model]}}]},
@@ -439,7 +439,7 @@ pub(super) fn build(
                     "--no-ask-user",
                     "--disable-client-telemetry",
                     "--secret-env-vars",
-                    "HANABI_MODEL_KEY,COPILOT_PROVIDER_API_KEY,LYRA_TOOLS_TOKEN",
+                    "HANABI_MODEL_KEY,COPILOT_PROVIDER_API_KEY,HANALOOM_TOOLS_TOKEN",
                 ]);
             command.args(copilot_permission_args(&member.permission, edit));
             if !network {
@@ -465,9 +465,9 @@ pub(super) fn build(
             let modern = runtime == "openCode"
                 && semver::Version::parse(&installation.version).is_ok_and(|v| v.major >= 2);
             let mut config = if modern {
-                json!({"model":format!("hanabi/{model}"),"providers":{"hanabi":{"name":"Lyra","env":["HANABI_MODEL_KEY"],"package":if provider.protocol == ApiProtocol::OpenAiResponses {"@opencode/ai/providers/openai"} else {"@opencode/ai/providers/openai-compatible"},"settings":{"baseURL":endpoint,"apiKey":"{env:HANABI_MODEL_KEY}"},"models":{model:{"name":model}}}},"permissions":[{"action":"*","resource":"*","effect":if full {"allow"} else {"deny"}}],"update":"disable"})
+                json!({"model":format!("hanabi/{model}"),"providers":{"hanabi":{"name":"Hanaloom","env":["HANABI_MODEL_KEY"],"package":if provider.protocol == ApiProtocol::OpenAiResponses {"@opencode/ai/providers/openai"} else {"@opencode/ai/providers/openai-compatible"},"settings":{"baseURL":endpoint,"apiKey":"{env:HANABI_MODEL_KEY}"},"models":{model:{"name":model}}}},"permissions":[{"action":"*","resource":"*","effect":if full {"allow"} else {"deny"}}],"update":"disable"})
             } else {
-                json!({"model":format!("hanabi/{model}"),"provider":{"hanabi":{"name":"Lyra","npm":if provider.protocol == ApiProtocol::OpenAiResponses {"@ai-sdk/openai"} else {"@ai-sdk/openai-compatible"},"options":{"baseURL":endpoint,"apiKey":"{env:HANABI_MODEL_KEY}"},"models":{model:{"name":model}}}},"permission":permission})
+                json!({"model":format!("hanabi/{model}"),"provider":{"hanabi":{"name":"Hanaloom","npm":if provider.protocol == ApiProtocol::OpenAiResponses {"@ai-sdk/openai"} else {"@ai-sdk/openai-compatible"},"options":{"baseURL":endpoint,"apiKey":"{env:HANABI_MODEL_KEY}"},"models":{model:{"name":model}}}},"permission":permission})
             };
             // 独立命名 Agent 的提示词仅作用于本次启动，不写入项目或用户配置。
             if modern {

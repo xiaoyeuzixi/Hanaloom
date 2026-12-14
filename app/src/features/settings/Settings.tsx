@@ -3,6 +3,7 @@ import {
   Bot,
   CircleUserRound,
   Layers,
+  Monitor,
   Moon,
   Paintbrush,
   PanelsTopLeft,
@@ -13,12 +14,14 @@ import { useState } from "react";
 import { Modal } from "../../components/Modal";
 import type {
   DesktopTools,
+  Language,
   SearchConnection,
   SettingsTab,
   Snapshot,
   Theme,
   WindowCloseBehavior,
 } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { useIntegrations } from "../../state/integrations";
 import { Accounts } from "./Accounts";
 import { AppUpdateSection } from "./AppUpdateSection";
@@ -47,6 +50,8 @@ export function Settings({
   revision,
   accept,
   theme,
+  language,
+  onLanguage,
   reducedMotion,
   runLimit,
   onRunLimit,
@@ -68,6 +73,8 @@ export function Settings({
   revision: number;
   accept: (state: Snapshot) => void;
   theme: Theme;
+  language: Language;
+  onLanguage: (language: Language) => void;
   reducedMotion: boolean;
   runLimit: number;
   onRunLimit: (limit: number) => Promise<boolean>;
@@ -87,12 +94,12 @@ export function Settings({
   const { working, feedback } = useIntegrations();
   return (
     <Modal
-      title="设置"
+      title={tr("设置")}
       status={working || error || feedback}
       onClose={onClose}
       className="settings-dialog"
     >
-      <nav className="settings-tabs" aria-label="设置分类">
+      <nav className="settings-tabs" aria-label={tr("设置分类")}>
         {categories.map(([id, label, Icon]) => (
           <button
             key={id}
@@ -102,7 +109,7 @@ export function Settings({
             onClick={() => onTab(id)}
           >
             <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-            {label}
+            {tr(label)}
           </button>
         ))}
       </nav>
@@ -132,9 +139,9 @@ export function Settings({
           }}
         >
           <label htmlFor="agent-run-limit">
-            最大并发 Agent 数
+            {tr("最大并发 Agent 数")}
             <small className="field-hint" aria-live="polite">
-              {limitInput === null ? "1–400 · 默认 100" : `当前 ${runLimit} · 1–400`}
+              {limitInput === null ? tr("1–400 · 默认 100") : tr("当前 {0} · 1–400", runLimit)}
             </small>
           </label>
           <input
@@ -149,7 +156,7 @@ export function Settings({
             onChange={(event) => setLimitInput(event.currentTarget.value)}
           />
           <button type="submit" className="secondary" disabled={busy}>
-            应用
+            {tr("应用")}
           </button>
         </form>
         <Runtimes active={tab === "runtimes"} />
@@ -157,25 +164,27 @@ export function Settings({
       {tab === "controls" && (
         <div className="settings-content">
           <section className="settings-section" aria-labelledby="browser-control-settings">
-            <h3 id="browser-control-settings">浏览器与操控</h3>
+            <h3 id="browser-control-settings">{tr("浏览器与操控")}</h3>
             {(
               [
                 [
-                  "lyraTools",
-                  "Lyra 扩展工具",
-                  "提供团队、技能、MCP、联网和桌面工具及内置使用说明。Agent 自主选择调用。关闭后沿用 Agent 原生工具。",
+                  "hanaloomTools",
+                  tr("Hanaloom 扩展工具"),
+                  tr(
+                    "提供团队、技能、MCP、联网和桌面工具及内置使用说明。Agent 自主选择调用。关闭后沿用 Agent 原生工具。",
+                  ),
                 ],
                 [
                   "builtinBrowser",
-                  "内置浏览器",
-                  "在会话侧栏中打开网页。关闭后会同时关闭所有内置标签页。",
+                  tr("内置浏览器"),
+                  tr("在会话侧栏中打开网页。关闭后会同时关闭所有内置标签页。"),
                 ],
                 [
                   "browserControl",
-                  "Agent 联网",
-                  "允许所有会话搜索、阅读和操作网页。完全权限下的终端仍可联网。",
+                  tr("Agent 联网"),
+                  tr("允许所有会话搜索、阅读和操作网页。完全权限下的终端仍可联网。"),
                 ],
-                ["desktopControl", "桌面操控", "让 Agent 操作会话中选定的 Windows 窗口。"],
+                ["desktopControl", tr("桌面操控"), tr("让 Agent 操作会话中选定的 Windows 窗口。")],
               ] as const
             ).map(([key, label, detail]) => (
               <label className="control-preference" key={key}>
@@ -202,8 +211,17 @@ export function Settings({
       )}
       <div className="settings-content" hidden={tab !== "appearance"}>
         <section className="settings-section">
-          <h3>外观</h3>
-          <div className="theme-choices">
+          <h3>{tr("外观")}</h3>
+          <fieldset className="theme-choices" aria-label={tr("主题")}>
+            <button
+              type="button"
+              disabled={busy}
+              aria-pressed={theme === "system"}
+              onClick={() => onTheme("system")}
+            >
+              <Monitor size={20} />
+              {tr("跟随系统")}
+            </button>
             <button
               type="button"
               disabled={busy}
@@ -211,7 +229,7 @@ export function Settings({
               onClick={() => onTheme("light")}
             >
               <Sun size={20} />
-              浅色
+              {tr("浅色")}
             </button>
             <button
               type="button"
@@ -220,18 +238,34 @@ export function Settings({
               onClick={() => onTheme("dark")}
             >
               <Moon size={20} />
-              深色
+              {tr("深色")}
             </button>
-          </div>
+          </fieldset>
+          <label className="appearance-choice">
+            <span>{tr("语言")}</span>
+            <select
+              value={language}
+              disabled={busy}
+              onChange={(event) => onLanguage(event.currentTarget.value as Language)}
+            >
+              <option value="system">{tr("跟随系统")}</option>
+              <option value="zh-CN" lang="zh-CN">
+                简体中文
+              </option>
+              <option value="en" lang="en">
+                English
+              </option>
+            </select>
+          </label>
           <label className="control-preference">
             <span>
-              <strong>减少动态效果</strong>
-              <small>关闭时跟随系统设置。</small>
+              <strong>{tr("减少动态效果")}</strong>
+              <small>{tr("关闭时跟随系统设置。")}</small>
             </span>
             <input
               type="checkbox"
               role="switch"
-              aria-label="减少动态效果"
+              aria-label={tr("减少动态效果")}
               aria-checked={reducedMotion}
               checked={reducedMotion}
               disabled={busy}
@@ -240,20 +274,19 @@ export function Settings({
           </label>
         </section>
         <section className="settings-section">
-          <h3>关闭窗口</h3>
-          <label className="window-close-setting">
-            <span>关闭时</span>
+          <h3>{tr("关闭窗口")}</h3>
+          <label className="appearance-choice">
+            <span>{tr("关闭时")}</span>
             <select
-              aria-label="关闭时"
               value={closeBehavior}
               disabled={busy}
               onChange={(event) =>
                 onCloseBehavior(event.currentTarget.value as WindowCloseBehavior)
               }
             >
-              <option value="ask">询问关闭方式</option>
-              <option value="exit">退出应用</option>
-              <option value="background">在后台运行</option>
+              <option value="ask">{tr("询问关闭方式")}</option>
+              <option value="exit">{tr("退出应用")}</option>
+              <option value="background">{tr("在后台运行")}</option>
             </select>
           </label>
         </section>

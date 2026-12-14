@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useAppearance } from "./appearance";
 import { Modal } from "./components/Modal";
 import { Sidebar, viewNames } from "./components/Sidebar";
 import { Chat } from "./features/chat/Chat";
@@ -27,6 +28,7 @@ import { TitleBar, useWindowHistory } from "./features/window/TitleBar";
 import { rememberUsageTour, shouldShowUsageTour, UsageTour } from "./features/window/UsageTour";
 import { ConversationWorkspace, WorkspaceToggle } from "./features/workspace/ConversationWorkspace";
 import type { ChatStarted, View } from "./generated/contracts";
+import { tr } from "./i18n.ts";
 import { IntegrationsContext, useIntegrationState } from "./state/integrations";
 import { errorMessage, native, useApplication } from "./state/useApplication";
 
@@ -41,15 +43,16 @@ const narrow = () => window.matchMedia("(max-width: 650px)").matches;
 export function App() {
   const application = useApplication();
   const { snapshot, error, setError, busy, mutate, refresh, accept } = application;
+  useAppearance(snapshot?.theme, snapshot?.language);
   const history = useWindowHistory(snapshot);
   const integrations = useIntegrationState(application);
   const update = useAppUpdate();
   const updateHint = update.state?.installRequested
-    ? "待确认"
+    ? tr("待确认")
     : update.state?.notify
       ? update.state.status === "ready"
-        ? "待安装"
-        : "有更新"
+        ? tr("待安装")
+        : tr("有更新")
       : "";
   const [collapsed, setCollapsed] = useState(narrow);
   const [notice, setNotice] = useState("");
@@ -88,8 +91,7 @@ export function App() {
   };
 
   useLayoutEffect(() => {
-    if (!snapshot?.theme) return;
-    document.documentElement.dataset.theme = snapshot.theme;
+    if (snapshot?.reducedMotion === undefined) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion = () =>
       document.documentElement.toggleAttribute(
@@ -98,13 +100,8 @@ export function App() {
       );
     syncMotion();
     preference.addEventListener("change", syncMotion);
-    try {
-      localStorage.setItem("hanabi.last-theme", snapshot.theme);
-    } catch {
-      /* 首帧缓存不影响保存的主题。 */
-    }
     return () => preference.removeEventListener("change", syncMotion);
-  }, [snapshot?.theme, snapshot?.reducedMotion]);
+  }, [snapshot?.reducedMotion]);
   useLayoutEffect(() => {
     if (native)
       void invoke("protect_navigation", {
@@ -237,7 +234,7 @@ export function App() {
   }
   async function addProject() {
     try {
-      const path = await open({ directory: true, multiple: false, title: "选择项目文件夹" });
+      const path = await open({ directory: true, multiple: false, title: tr("选择项目文件夹") });
       if (!path) return;
       const next = await mutate({ type: "addProject", path });
       if (next?.activeProjectId) {
@@ -251,9 +248,9 @@ export function App() {
   async function copySessionId(id: string) {
     try {
       await navigator.clipboard.writeText(id);
-      setNotice("已复制会话 ID");
+      setNotice(tr("已复制会话 ID"));
     } catch {
-      setError("无法写入剪贴板，请再试一次。");
+      setError(tr("无法写入剪贴板，请再试一次。"));
     }
   }
   function finishTour() {
@@ -272,7 +269,7 @@ export function App() {
       setError(errorMessage(e));
     }
   }
-  const label = collapsed ? "展开侧栏" : "收起侧栏";
+  const label = collapsed ? tr("展开侧栏") : tr("收起侧栏");
   const toggle = (
     <button
       type="button"
@@ -290,7 +287,7 @@ export function App() {
   function header(context?: ReactNode) {
     const chat = snapshot?.view === "chat";
     const title = chat
-      ? (session?.title ?? "新会话")
+      ? (session?.title ?? tr("新会话"))
       : snapshot
         ? viewNames[snapshot.view]
         : __APP_NAME__;
@@ -310,8 +307,8 @@ export function App() {
               <button
                 type="button"
                 className="icon-button"
-                aria-label="复制会话 ID"
-                title="复制会话 ID"
+                aria-label={tr("复制会话 ID")}
+                title={tr("复制会话 ID")}
                 onClick={() => void copySessionId(session.id)}
               >
                 <Copy size={17} />
@@ -326,8 +323,8 @@ export function App() {
           <button
             type="button"
             className="icon-button usage-guide-trigger"
-            aria-label="使用指南"
-            title="使用指南"
+            aria-label={tr("使用指南")}
+            title={tr("使用指南")}
             onClick={() => void openGuide()}
           >
             <HelpCircle size={17} />
@@ -338,7 +335,7 @@ export function App() {
     );
   }
   function chooseProject() {
-    const choice = document.querySelector<HTMLButtonElement>('button[aria-label="会话工作项目"]');
+    const choice = document.getElementById("chat-project-picker");
     choice?.focus();
     choice?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   }
@@ -427,7 +424,7 @@ export function App() {
                   />
                 </ConversationWorkspace>
                 {snapshot.view === "overview" && (
-                  <Suspense fallback={<p role="status">正在打开运行概览…</p>}>
+                  <Suspense fallback={<p role="status">{tr("正在打开运行概览…")}</p>}>
                     <RunOverview />
                   </Suspense>
                 )}
@@ -460,7 +457,7 @@ export function App() {
             <button
               type="button"
               className="sidebar-scrim"
-              aria-label="收起侧栏"
+              aria-label={tr("收起侧栏")}
               onClick={() => setCollapsed(true)}
             />
           )}
@@ -473,9 +470,9 @@ export function App() {
             )}
           </div>
           {pending && (
-            <Modal title="放弃尚未保存的修改？" onClose={() => setPending(null)}>
+            <Modal title={tr("放弃尚未保存的修改？")} onClose={() => setPending(null)}>
               <div className="dialog-body">
-                <p>离开此处会丢失尚未保存的修改。</p>
+                <p>{tr("离开此处会丢失尚未保存的修改。")}</p>
                 <div className="dialog-actions">
                   <button
                     type="button"
@@ -485,10 +482,10 @@ export function App() {
                       pending();
                     }}
                   >
-                    放弃修改并继续
+                    {tr("放弃修改并继续")}
                   </button>
                   <button type="button" className="primary" onClick={() => setPending(null)}>
-                    留在此处
+                    {tr("留在此处")}
                   </button>
                 </div>
               </div>
@@ -511,8 +508,8 @@ export function App() {
           {settings && snapshot && (
             <Suspense
               fallback={
-                <Modal title="设置" onClose={closeSettings}>
-                  <p role="status">正在打开设置…</p>
+                <Modal title={tr("设置")} onClose={closeSettings}>
+                  <p role="status">{tr("正在打开设置…")}</p>
                 </Modal>
               }
             >
@@ -523,6 +520,8 @@ export function App() {
                 revision={snapshot.revision}
                 accept={accept}
                 theme={snapshot.theme}
+                language={snapshot.language}
+                onLanguage={(language) => void mutate({ type: "setLanguage", language })}
                 reducedMotion={snapshot.reducedMotion}
                 onReducedMotion={(enabled) => void mutate({ type: "setReducedMotion", enabled })}
                 closeBehavior={snapshot.windowCloseBehavior}

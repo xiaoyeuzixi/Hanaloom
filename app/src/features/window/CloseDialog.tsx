@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { WindowCloseBehavior } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
 import { errorMessage, native } from "../../state/useApplication";
 
 type WindowWork = { count: number; canHide: boolean };
@@ -39,7 +40,7 @@ export function CloseDialog({
         const hasDraft =
           unsaved.current ||
           document.querySelector(
-            '.chat-route:not([hidden]) textarea[aria-label="发送消息"]:not(:placeholder-shown), dialog[open]:not(.exit-dialog, .settings-dialog)',
+            '.chat-route:not([hidden]) textarea[data-guide="message"]:not(:placeholder-shown), dialog[open]:not(.exit-dialog, .settings-dialog)',
           ) !== null;
         const preferred = fromTray ? "ask" : behaviorRef.current;
         const next = { ...(work ?? { count: 0, canHide: false }), unsaved: hasDraft };
@@ -71,7 +72,7 @@ export function CloseDialog({
       listen("request-app-exit", () => void requestClose(true)),
     ];
     for (const listener of listeners) {
-      void listener.catch(() => onError("退出保护未连接，请先保存当前内容。"));
+      void listener.catch(() => onError(tr("退出保护未连接，请先保存当前内容。")));
     }
     return () => {
       disposed = true;
@@ -106,7 +107,7 @@ export function CloseDialog({
   if (!closing) return null;
   return (
     <Modal
-      title={`关闭 ${__APP_NAME__}`}
+      title={tr("关闭 {0}", __APP_NAME__)}
       className="exit-dialog"
       onClose={() => {
         if (!busy.current) setClosing(null);
@@ -115,10 +116,13 @@ export function CloseDialog({
       <div className="guide">
         <p>
           {closing.count > 0
-            ? `还有 ${closing.count} 项工作在运行或排队。退出会停止这些工作，已保存的会话可在重开后查看。`
+            ? tr(
+                "还有 {0} 项工作在运行或排队。退出会停止这些工作，已保存的会话可在重开后查看。",
+                closing.count,
+              )
             : closing.unsaved
-              ? "收起窗口可以保留正在编辑的内容。已保存到本机的草稿也可在重开后恢复。"
-              : "应用将关闭。已保存的会话和草稿可在重开后查看。"}
+              ? tr("收起窗口可以保留正在编辑的内容。已保存到本机的草稿也可在重开后恢复。")
+              : tr("应用将关闭。已保存的会话和草稿可在重开后查看。")}
         </p>
         {error && <p role="alert">{error}</p>}
         <label className="exit-remember">
@@ -128,7 +132,7 @@ export function CloseDialog({
             disabled={submitting}
             onChange={(event) => setRemember(event.target.checked)}
           />
-          下次不再提醒
+          {tr("下次不再提醒")}
         </label>
         <div className="modal-actions">
           <button
@@ -137,7 +141,7 @@ export function CloseDialog({
             disabled={submitting}
             onClick={() => setClosing(null)}
           >
-            返回窗口
+            {tr("返回窗口")}
           </button>
           <button
             type="button"
@@ -145,7 +149,7 @@ export function CloseDialog({
             disabled={submitting}
             onClick={() => void finish("exit")}
           >
-            {closing.count ? "停止并退出" : "退出应用"}
+            {closing.count ? tr("停止并退出") : tr("退出应用")}
           </button>
           {closing.canHide && (
             <button
@@ -154,7 +158,7 @@ export function CloseDialog({
               disabled={submitting}
               onClick={() => void finish("background")}
             >
-              在后台运行
+              {tr("在后台运行")}
             </button>
           )}
         </div>

@@ -47,11 +47,11 @@ pub(super) fn catalog(single: bool, writable: bool) -> Vec<Value> {
     let text = json!({"type":"string","maxLength":12000});
     let ids = json!({"type":"array","uniqueItems":true,"items":{"type":"string"}});
     let count = json!({"type":"integer","minimum":1,"maximum":400});
-    let project = json!({"type":"string","description":"可省略。沿用团队或当前项目，也可用本轮 project_create 返回的 projectId。未关联时，创建任务会在用户的 Lyra/Projects 目录中新建独立项目。"});
+    let project = json!({"type":"string","description":"可省略。沿用团队或当前项目，也可用本轮 project_create 返回的 projectId。未关联时，创建任务会在用户的 Hanaloom/Projects 目录中新建独立项目。"});
     let mut tools = vec![
         tool(
             "team_save",
-            "在 Lyra 创建可见团队。用 members 列出成员姓名和各自的 prompt 分工，或用 count 和 prefix 批量建组，两种方式任选其一。成员继承当前服务、模型、工具和权限。返回 teamId 和 members，不启动。",
+            "在 Hanaloom 创建可见团队。用 members 列出成员姓名和各自的 prompt 分工，或用 count 和 prefix 批量建组，两种方式任选其一。成员继承当前服务、模型、工具和权限。返回 teamId 和 members，不启动。",
             json!({"name":{"type":"string","minLength":1,"maxLength":80},"sharedPrompt":text,
                 "projectId":project,"count":count,"prefix":{"type":"string"},
                 "members":{"type":"array","minItems":1,"maxItems":400,"items":{"type":"object","additionalProperties":false,
@@ -62,7 +62,7 @@ pub(super) fn catalog(single: bool, writable: bool) -> Vec<Value> {
         ),
         tool(
             "task_create",
-            "创建 Lyra 任务。teamId 引用本轮 team_save 回执。目标二选一，useUserMessage=true 原样沿用本轮用户正文，或填写 goal。startAll=true 选全员，或用 startMembers 指定工作成员 ID，省略两者仅保存。10 人起仅限 swarm。host=true 额外加入一位主持人。返回 sessionId，尚未启动。",
+            "创建 Hanaloom 任务。teamId 引用本轮 team_save 回执。目标二选一，useUserMessage=true 原样沿用本轮用户正文，或填写 goal。startAll=true 选全员，或用 startMembers 指定工作成员 ID，省略两者仅保存。10 人起仅限 swarm。host=true 额外加入一位主持人。返回 sessionId，尚未启动。",
             json!({"title":{"type":"string","minLength":1,"maxLength":120},"goal":{"type":"string","minLength":1,"maxLength":20000},
                 "useUserMessage":{"type":"boolean","description":"仅当本轮原文就是完整任务时传 true 并省略 goal。不会转交历史、附件、提示词或后续消息。"},
                 "teamId":{"type":"string"},"projectId":project,"startMembers":ids,"startAll":{"type":"boolean"},
@@ -79,7 +79,7 @@ pub(super) fn catalog(single: bool, writable: bool) -> Vec<Value> {
             json!({"sessionId":{"type":"string"},"after":{"type":"integer","minimum":0},"waitSeconds":{"type":"integer","minimum":0,"description":"等待秒数，单次最多 40 秒，默认立即返回。"}}), &["sessionId"]));
     }
     if writable {
-        tools.push(tool("project_create","可选。指定新项目的文件夹名称和初始文件。未关联时在用户的 Lyra/Projects 下创建，已关联时在当前项目下创建。返回 projectId，已有目录不会覆盖。",
+        tools.push(tool("project_create","可选。指定新项目的文件夹名称和初始文件。未关联时在用户的 Hanaloom/Projects 下创建，已关联时在当前项目下创建。返回 projectId，已有目录不会覆盖。",
             json!({"folder":{"type":"string","minLength":1},"files":{"type":"array","items":{"type":"object",
                 "properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"]}}}), &["folder"]));
     }
@@ -784,7 +784,7 @@ mod tests {
                 .unwrap_err();
             assert_eq!(error.code, "task_goal");
         }
-        assert!(!dir.path().join("Lyra/Projects").exists());
+        assert!(!dir.path().join("Hanaloom/Projects").exists());
         args["useUserMessage"] = json!(true);
         let (saved, revision) = grants.save(&mut store, &run, "task_create", args).unwrap();
         let key = saved["sessionId"].as_str().unwrap();
@@ -801,7 +801,7 @@ mod tests {
             home: Some(dir.path().to_owned()),
             ..Default::default()
         };
-        let parent = dir.path().join("Lyra/Projects");
+        let parent = dir.path().join("Hanaloom/Projects");
         for (i, mode) in TaskMode::ALL.into_iter().enumerate() {
             let n = if mode == TaskMode::Single { 1 } else { 2 };
             let (team, _) = grants
@@ -860,7 +860,7 @@ mod tests {
                     json!({"count":2,"name":"创作团队"}),
                 )
                 .unwrap();
-            let parent = dir.path().join("Lyra/Projects");
+            let parent = dir.path().join("Hanaloom/Projects");
             assert!(grants.save(&mut store,&run,"task_create",json!({"teamId":team["teamId"],"title":"失败不能留项目","goal":"测试","startMembers":["missing"]})).is_err());
             assert!(!parent.join("失败不能留项目").exists());
             assert_eq!(store.snapshot().unwrap().projects.len(), 1);

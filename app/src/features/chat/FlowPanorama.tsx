@@ -2,6 +2,8 @@ import { Check, FileDiff, Minus, Plus, Scan, X } from "lucide-react";
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
 import type { AgentSignal } from "../../generated/contracts";
+import { tr } from "../../i18n.ts";
+import { nativeText } from "../../nativeText";
 import { ReviewContext } from "../workspace/TurnChanges";
 import { type Agent, type AgentNetwork, activeMembers, agentLabel, phaseText } from "./agentMap";
 import { type Camera, fit, pan, panoramaLayout, project, routesFor, zoom } from "./panorama";
@@ -108,34 +110,42 @@ export function FlowPanorama({
       data-paused={paused}
     >
       <div className="panorama-head">
-        <span className="panorama-meter" title={agent?.run.message}>
+        <span className="panorama-meter" title={agent && nativeText(agent.run.message)}>
           {agent ? (
             <>
               <b>{agent.name}</b> · {phaseText[agent.phase]}
-              {files.length > 0 && ` · ${files.length} 个文件`}
+              {files.length > 0 && tr(" · {0} 个文件", files.length)}
             </>
           ) : (
             <>
               <b>
-                {replay ? "同期回放" : moving ? "正在交互" : batch.length ? "最近交互" : "全员"}
+                {replay
+                  ? tr("同期回放")
+                  : moving
+                    ? tr("正在交互")
+                    : batch.length
+                      ? tr("最近交互")
+                      : tr("全员")}
               </b>
               <span>
-                {batch.length ? `${activity.size} 人 · ${batch.length} 次` : `${members.length} 人`}
+                {batch.length
+                  ? tr("{0} 人 · {1} 次", activity.size, batch.length)
+                  : tr("{0} 人", members.length)}
               </span>
               {!!edited && (
                 <span className="panorama-edits">
                   <FileDiff size={13} />
-                  {edited} 人有变更
+                  {edited} {tr("人有变更")}
                 </span>
               )}
             </>
           )}
         </span>
-        <div className="panorama-tools" role="toolbar" aria-label="全景缩放">
+        <div className="panorama-tools" role="toolbar" aria-label={tr("全景缩放")}>
           <button
             type="button"
-            aria-label="缩小"
-            title="缩小"
+            aria-label={tr("缩小")}
+            title={tr("缩小")}
             disabled={view.scale <= 0.5}
             onClick={() => move((v) => zoom(v, 0.8))}
           >
@@ -143,16 +153,16 @@ export function FlowPanorama({
           </button>
           <button
             type="button"
-            title="恢复全景"
-            aria-label={`恢复全景，当前 ${sizeLabel}`}
+            title={tr("恢复全景")}
+            aria-label={tr("恢复全景，当前 {0}", sizeLabel)}
             onClick={() => move(fit)}
           >
             {sizeLabel}
           </button>
           <button
             type="button"
-            aria-label="放大"
-            title="放大"
+            aria-label={tr("放大")}
+            title={tr("放大")}
             disabled={view.scale >= 8}
             onClick={() => move((v) => zoom(v, 1.25))}
           >
@@ -160,8 +170,8 @@ export function FlowPanorama({
           </button>
           <button
             type="button"
-            aria-label="适应画布"
-            title="适应画布 · 0"
+            aria-label={tr("适应画布")}
+            title={tr("适应画布 · 0")}
             onClick={() => move(fit)}
           >
             <Scan size={14} />
@@ -172,7 +182,7 @@ export function FlowPanorama({
         ref={surface}
         className="panorama-surface"
         role="application"
-        aria-label="全员协作画布，滚轮缩放，拖动平移，双击成员聚焦，按 0 恢复全景"
+        aria-label={tr("全员协作画布，滚轮缩放，拖动平移，双击成员聚焦，按 0 恢复全景")}
         data-scale={view.scale}
         data-x={view.x}
         data-y={view.y}
@@ -230,7 +240,7 @@ export function FlowPanorama({
             if (!p) return null;
             const fileCount = changes[i]?.length ?? 0;
             const info = activity.get(a.id);
-            const label = `${i + 1} · ${agentLabel(a)} · ${phaseText[a.phase]}${fileCount ? ` · 变更 ${fileCount} 个文件` : ""}${info ? ` · 发出 ${info.sent} · 收到 ${info.read}` : ""}`;
+            const label = `${i + 1} · ${agentLabel(a)} · ${phaseText[a.phase]}${fileCount ? tr(" · 变更 {0} 个文件", fileCount) : ""}${info ? tr(" · 发出 {0} · 收到 {1}", info.sent, info.read) : ""}`;
             return (
               <button
                 type="button"

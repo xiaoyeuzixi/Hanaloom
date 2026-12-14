@@ -17,6 +17,7 @@ import {
   reasoningPresets,
   type Snapshot,
 } from "../generated/contracts";
+import { tr } from "../i18n.ts";
 import { loginProfiles, useAccounts } from "./accounts";
 import type { PresetIndex } from "./modelPresets";
 import { useRuntimeValidation } from "./runtimeValidation";
@@ -97,7 +98,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     async <T,>(label: string, operation: () => Promise<T>): Promise<T | null> => {
       if (pending.current) return null;
       if (!native) {
-        setFeedback("请在桌面应用中配置模型服务。");
+        setFeedback(tr("请在桌面应用中配置模型服务。"));
         return null;
       }
       pending.current = true;
@@ -117,7 +118,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
   );
   const scan = useCallback(
     () =>
-      run("正在检测本机配置…", async () => {
+      run(tr("正在检测本机配置…"), async () => {
         const next = await invoke<IntegrationInventory>("integration_inventory");
         setInventory(next);
         return next;
@@ -176,9 +177,9 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     },
     [accept],
   );
-  const write = async (command: string, args: Record<string, unknown>, label = "正在保存…") =>
+  const write = async (command: string, args: Record<string, unknown>, label = tr("正在保存…")) =>
     run(label, async () => {
-      if (!current.current) throw new Error("应用状态尚未就绪。");
+      if (!current.current) throw new Error(tr("应用状态尚未就绪。"));
       const next = await invoke<Snapshot>(command, {
         ...args,
         expectedRevision: current.current.revision,
@@ -187,24 +188,24 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
       accept(next);
       setFeedback(
         command === "discover_models" || command === "refresh_tool_models"
-          ? "模型列表已更新。"
+          ? tr("模型列表已更新。")
           : command === "install_tool"
-            ? "已开始安装，可在工具列表查看进度。"
+            ? tr("已开始安装，可在工具列表查看进度。")
             : command === "uninstall_tool"
-              ? "已开始卸载，可在工具列表查看进度。"
-              : "已保存。",
+              ? tr("已开始卸载，可在工具列表查看进度。")
+              : tr("已保存。"),
       );
       return next;
     });
   const configure = (command: Command) =>
-    run("正在保存…", async () => {
-      if (!current.current) throw new Error("应用状态尚未就绪。");
+    run(tr("正在保存…"), async () => {
+      if (!current.current) throw new Error(tr("应用状态尚未就绪。"));
       const next = await invoke<Snapshot>("mutate", {
         mutation: { expectedRevision: current.current.revision, command },
       });
       current.current = next;
       accept(next);
-      setFeedback("已保存。");
+      setFeedback(tr("已保存。"));
       return next;
     });
   // 安装记录不证明文件仍然存在；使用 Rust 的实际路径检测结果。
@@ -257,7 +258,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     providers: snapshot?.providers ?? [],
     extensions: snapshot?.extensions ?? [],
     teams: snapshot?.teams ?? [],
-    lyraTools: snapshot?.desktopTools.lyraTools ?? true,
+    hanaloomTools: snapshot?.desktopTools.hanaloomTools ?? true,
     toolModels: snapshot?.toolModels ?? [],
     modelSettings: snapshot?.modelSettings ?? [],
     catalogEntries: snapshot?.presetCatalog?.presets ?? reasoningPresets,
@@ -278,7 +279,7 @@ export const IntegrationsContext = createContext<ReturnType<typeof useIntegratio
 );
 export function useIntegrations() {
   const value = useContext(IntegrationsContext);
-  if (!value) throw new Error("模型服务上下文尚未初始化。");
+  if (!value) throw new Error(tr("模型服务上下文尚未初始化。"));
   return value;
 }
 

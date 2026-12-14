@@ -339,12 +339,17 @@ pub async fn pick_attachment_folder(
     if window.label() != "main" {
         return Err(err("请在主窗口添加文件夹。"));
     }
+    let title = if crate::appearance::window_english(&window).await {
+        "Add folder"
+    } else {
+        "添加文件夹"
+    };
     tauri::async_runtime::spawn_blocking(move || {
         let Some(folder) = window
             .dialog()
             .file()
             .set_parent(&window)
-            .set_title("添加文件夹")
+            .set_title(title)
             .blocking_pick_folder()
         else {
             return Ok(Vec::new());

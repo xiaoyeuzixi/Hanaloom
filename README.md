@@ -1,58 +1,58 @@
 <p align="center">
-  <img src="app/icon.png" width="84" height="84" alt="Lyra">
+  <img src="app/icon.png" width="84" height="84" alt="Hanaloom">
 </p>
 
-<h1 align="center">Lyra</h1>
+<h1 align="center">Hanaloom</h1>
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center"><strong>在你常用的 Agent 里发起协作，在 Lyra 里看见整个团队如何工作。</strong></p>
+<p align="center"><strong>在你常用的 Agent 里发起协作，在 Hanaloom 里看见整个团队如何工作。</strong></p>
 <p align="center">
-  <a href="https://github.com/xiaoyeuzixi/Lyra/releases/tag/v0.1.0-BETA.1"><strong>下载 Windows x64 · BETA</strong></a>
+  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.2"><strong>下载 Windows x64 · BETA</strong></a>
   &nbsp; · &nbsp; <a href="docs/MCP.md">接入外部 Agent</a>
   &nbsp; · &nbsp; <a href="INSTALL.md">安装与构建</a>
   &nbsp; · &nbsp; <a href="app/src/features/window/usage-guide.md">使用指南</a>
   &nbsp; · &nbsp; <a href="CONTRIBUTING.md">参与开发</a>
 </p>
 
-Lyra 是一款开源的 Windows 多 Agent 工作区，也提供运行在本机的 **MCP 服务器**。你可以继续使用 Codex、Claude Code 或其他支持本地 MCP 的客户端，在原来的对话里让它调用 Lyra，创建团队、发起任务、跟进进度，再把结果带回当前对话。Lyra 窗口和外部客户端共用同一份项目、会话和任务记录。
+Hanaloom 是一款开源的 Windows 多 Agent 工作区，也提供运行在本机的 **MCP 服务器**。你可以继续使用 Codex、Claude Code 或其他支持本地 MCP 的客户端，在原来的对话里让它调用 Hanaloom，创建团队、发起任务、跟进进度，再把结果带回当前对话。Hanaloom 窗口和外部客户端共用同一份项目、会话和任务记录。
 
 **把不同模型放进同一个团队，按各自的长处分工。** 你可以为每位成员分别选择 Agent 工具、模型和服务商。比如做一个数据看板，让擅长推理的模型梳理指标和边界条件，擅长编程的模型实现接口和页面，再让支持图像输入的模型查看页面预览，指出图表遮挡、配色和布局问题。它们可以直接沟通，在同一个项目里修改和复核。
 
 只想说清目标？在单 Agent 会话里，让它自己决定请几位队友、如何分工、是否需要主持人。已经有明确安排？直接指定人数、职责和交付条件，或者在桌面端逐个配置成员。下方的[组队示例](#三种方式组建团队)可以直接复制到会话中。
 
-## 从现有工作流调用 Lyra
+## 从现有工作流调用 Hanaloom
 
-比如你正在 Claude Code 里给应用增加数据导出功能。接入 Lyra 后，可以直接在原对话里提出要求。
+比如你正在 Claude Code 里给应用增加数据导出功能。接入 Hanaloom 后，可以直接在原对话里提出要求。
 
-> 用 Lyra 在当前项目创建一个「讨论后制作」任务。让团队比较 CSV 和 JSON，考虑中文列名、隐私和导出失败后的恢复。把大家认可的方案给我看，等我确认后再制作。
+> 用 Hanaloom 在当前项目创建一个「讨论后制作」任务。让团队比较 CSV 和 JSON，考虑中文列名、隐私和导出失败后的恢复。把大家认可的方案给我看，等我确认后再制作。
 
-你可以继续在原对话里追加要求，也可以打开 Lyra 查看成员之间的消息和工具记录。等全员认可同一版方案，在 Lyra 点「确认方案并制作」。完成后，外部 Agent 可以读回交付结果、Git 差异、耗时和模型用量，接着做代码审查或整理发布说明。
+你可以继续在原对话里追加要求，也可以打开 Hanaloom 查看成员之间的消息和工具记录。等全员认可同一版方案，在 Hanaloom 点「确认方案并制作」。完成后，外部 Agent 可以读回交付结果、Git 差异、耗时和模型用量，接着做代码审查或整理发布说明。
 
 | 你想做的事 | 在原来的客户端里可以怎么说 |
 | --- | --- |
-| 赶进度 | “查看 Lyra 里正在运行的任务，告诉我哪些成员还在工作、哪里需要我确认。” |
+| 赶进度 | “查看 Hanaloom 里正在运行的任务，告诉我哪些成员还在工作、哪里需要我确认。” |
 | 途中补充要求 | “把‘导出时保留中文列名’发到这个团队的群聊里，不要重新创建任务。” |
 | 接手已有工作 | “查找昨天关于导出的会话，读最终方案和文件差异，列出尚未覆盖的测试。” |
 | 控制用量 | “只看这次任务，汇总团队耗时、输入输出 Token 和缓存命中。” |
 
-**开始连接**　打开「设置 → MCP → 外部客户端访问」，先选「仅查看」，从「连接配置」复制本机配置。在客户端添加名为 `lyra` 的服务，使用配置中的 `command` 路径和 `--mcp` 参数。重新连接后，可以先试一次只读查询。
+**开始连接**　打开「设置 → MCP → 外部客户端访问」，先选「仅查看」，从「连接配置」复制本机配置。在客户端添加名为 `hanaloom` 的服务，使用配置中的 `command` 路径和 `--mcp` 参数。重新连接后，可以先试一次只读查询。
 
-> 调用 `lyra_state`，传入 `{"view":"summary"}`，告诉我当前的访问权限和选中的项目。
+> 调用 `hanaloom_state`，传入 `{"view":"summary"}`，告诉我当前的访问权限和选中的项目。
 
-需要创建任务或发送消息时，切换到「允许协作」，再刷新客户端的工具列表。Lyra 提供 31 个以 `lyra_` 开头的 MCP 工具，实际可用项取决于访问权限。外部客户端可以在 Lyra 窗口关闭后按需启动后台服务。你也可以在 Lyra 里为成员接入其他 MCP 服务。
+需要创建任务或发送消息时，切换到「允许协作」，再刷新客户端的工具列表。Hanaloom 提供 31 个以 `hanaloom_` 开头的 MCP 工具，实际可用项取决于访问权限。外部客户端可以在 Hanaloom 窗口关闭后按需启动后台服务。你也可以在 Hanaloom 里为成员接入其他 MCP 服务。
 
-Codex 和 Claude Code 可以在本机直接启动 Lyra 的 `stdio` 服务。ChatGPT 网页版的自定义应用使用远程 MCP 接口，当前安装包只提供本地连接。具体接法、权限和示例见 **[把 Lyra 接入你的工作流](docs/MCP.md)**。
+Codex 和 Claude Code 可以在本机直接启动 Hanaloom 的 `stdio` 服务。ChatGPT 网页版的自定义应用使用远程 MCP 接口，当前安装包只提供本地连接。具体接法、权限和示例见 **[把 Hanaloom 接入你的工作流](docs/MCP.md)**。
 
 ## 三种方式组建团队
 
 ### 让单 Agent 自主组队
 
-新建一个未关联项目的单 Agent 会话，选择可用的模型，开启「Lyra 扩展工具」并给予工作区修改权限。把目标和验收条件告诉它。
+新建一个未关联项目的单 Agent 会话，选择可用的模型，开启「Hanaloom 扩展工具」并给予工作区修改权限。把目标和验收条件告诉它。
 
 > 创建一个独立项目，做一个能离线使用的家庭物品清单。支持按房间筛选、导入导出和撤销误删。请你自己决定团队规模、分工和是否需要主持人，创建团队并启动任务。最后告诉我从哪里打开，哪些功能已经验证。
 
-未关联项目时，Lyra 会在用户主目录的 `Lyra/Projects` 下为任务新建独立目录。已关联项目时，任务默认沿用该项目，也可以要求另建子项目。团队和任务会出现在 Lyra 里，你可以打开项目查看文件、成员消息和最终交付。
+未关联项目时，Hanaloom 会在用户主目录的 `Hanaloom/Projects` 下为任务新建独立目录。已关联项目时，任务默认沿用该项目，也可以要求另建子项目。团队和任务会出现在 Hanaloom 里，你可以打开项目查看文件、成员消息和最终交付。
 
 ### 指定人数、分工和启动时机
 
@@ -77,16 +77,18 @@ Codex 和 Claude Code 可以在本机直接启动 Lyra 的 `stdio` 服务。Chat
 | 视觉审查 | 支持图像输入，能理解页面布局 | 结合实际预览指出遮挡、层次和配色问题，把具体位置发给开发成员 |
 | 测试复核 | 擅长发现反例和验证逻辑 | 对照需求检查计算结果与交互，复核修复，列出尚未解决的问题 |
 
-![Lyra 的新建任务窗口，可选择任务模式、项目和成员](docs/images/task.png)
+![Hanaloom 的新建任务窗口，可选择任务模式、项目和成员](docs/images/task.png)
 
 ## 第一次使用
 
-1. 前往 [Releases](https://github.com/xiaoyeuzixi/Lyra/releases)，下载 `Lyra_0.1.0-BETA.1_x64-setup.exe`。当前是测试版，建议先用一个可还原的项目体验。
+在「设置 → 外观与更新」可以选择「简体中文」「English」或「跟随系统」。主题也可独立跟随 Windows。切换语言会保留消息、提示词和项目名原文。
+
+1. 前往 [Releases](https://github.com/xiaoyeuzixi/Hanaloom/releases)，下载 `Hanaloom_0.1.0-BETA.2_x64-setup.exe`。当前是测试版，建议先用一个可还原的项目体验。
 2. 在「设置 → Agent 工具」检测本机已有的工具，或按提示安装需要的 CLI。支持本机登录的工具可以沿用自己的账号。
 3. 想接入其他模型时，在「模型服务」同一页填写地址和凭据，获取并勾选模型或手动填写型号，选中一个或多个兼容的 Agent，点「添加并分配」。已有服务点「编辑服务」即可补充型号和调整连接。
 4. 新建会话，选择工具、模型和权限。需要读写文件时关联项目，需要协作时打开「新建任务」或在会话里让 Agent 创建团队。
 
-Lyra 不附带模型额度或共享密钥。使用在线模型时，费用、限额、可用模型和数据处理规则由你选择的服务决定。
+Hanaloom 不附带模型额度或共享密钥。使用在线模型时，费用、限额、可用模型和数据处理规则由你选择的服务决定。
 
 ## 怎样选择任务
 
@@ -124,7 +126,7 @@ Lyra 不附带模型额度或共享密钥。使用在线模型时，费用、限
 
 ### 会话里的 Agent 能调用哪些工具
 
-以下工具供 Lyra 会话内的 Agent 按需调用。实际可用项取决于任务模式、权限和已启用的能力。外部客户端使用[另一组带 `lyra_` 前缀的 MCP 工具](docs/MCP.md#一个任务从创建到交付)。
+以下工具供 Hanaloom 会话内的 Agent 按需调用。实际可用项取决于任务模式、权限和已启用的能力。外部客户端使用[另一组带 `hanaloom_` 前缀的 MCP 工具](docs/MCP.md#一个任务从创建到交付)。
 
 | 用途 | 会话内工具 | 能完成的操作 |
 | --- | --- | --- |
@@ -151,11 +153,11 @@ Lyra 不附带模型额度或共享密钥。使用在线模型时，费用、限
 
 ## 数据、权限与更新
 
-项目文件和会话记录保存在本机。由 Lyra 管理的模型服务密钥使用 Windows 凭据管理器保存。调用在线服务时，任务文本、选中的文件、页面或窗口内容可能交给相应的模型或工具处理。请只授权你信任的服务和窗口。
+项目文件和会话记录保存在本机。由 Hanaloom 管理的模型服务密钥使用 Windows 凭据管理器保存。调用在线服务时，任务文本、选中的文件、页面或窗口内容可能交给相应的模型或工具处理。请只授权你信任的服务和窗口。
 
 建议从「只读」开始，需要编辑时再切换到「工作区修改」。完全权限下，终端可能访问项目目录外的文件并直接联网。执行重要变更前先提交或备份项目。
 
-官方安装版通过 GitHub Releases 检查更新。BETA 与正式版使用同一套版本顺序，后续发布更高版本即可在「设置 → 外观与更新」升级。下载完成后应用会校验签名，安装和重启需要你确认。**首个 BETA 安装包暂未取得 Windows 发布者证书**，首次运行可能出现未知发布者提示。请核对下载来源与 [SHA-256](INSTALL.md)。
+官方安装版通过 GitHub Releases 检查更新。BETA 与正式版使用同一套版本顺序，后续发布更高版本即可在「设置 → 外观与更新」升级。下载完成后应用会校验签名，安装和重启需要你确认。**当前 BETA 安装包暂未取得 Windows 发布者证书**，首次运行可能出现未知发布者提示。请核对下载来源与 [SHA-256](INSTALL.md)。
 
 ## 技术实现
 
@@ -174,17 +176,17 @@ Lyra 不附带模型额度或共享密钥。使用在线模型时，费用、限
 准备 Windows x64、Git、Node.js 24、Rust 1.98 或更高版本的 MSVC 工具链、Visual Studio C++ 桌面开发工具和 WebView2。
 
 ```powershell
-git clone https://github.com/xiaoyeuzixi/Lyra.git
-Set-Location Lyra
+git clone https://github.com/xiaoyeuzixi/Hanaloom.git
+Set-Location Hanaloom
 npm ci
 npm run dev
 ```
 
 构建可安装版本、校验下载和排查启动问题见 [安装文档](INSTALL.md)。本次支持范围与已知限制见 [BETA 说明](docs/RELEASE_STATUS.md)。
 
-## 一起完善 Lyra
+## 一起完善 Hanaloom
 
-欢迎通过 [Issues](https://github.com/xiaoyeuzixi/Lyra/issues) 报告问题、讨论想法，或从自己的 Fork 发起 [Pull Request](https://github.com/xiaoyeuzixi/Lyra/pulls)。请附复现步骤和验证结果。界面改动可以提供脱敏的前后截图。每个 PR 都要经过代码审查和仓库所有者明确同意才会合并。
+欢迎通过 [Issues](https://github.com/xiaoyeuzixi/Hanaloom/issues) 报告问题、讨论想法，或从自己的 Fork 发起 [Pull Request](https://github.com/xiaoyeuzixi/Hanaloom/pulls)。请附复现步骤和验证结果。界面改动可以提供脱敏的前后截图。每个 PR 都要经过代码审查和仓库所有者明确同意才会合并。
 
 阅读 [贡献指南](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [MIT 许可证](LICENSE) · [第三方声明](docs/THIRD_PARTY.md)
 
