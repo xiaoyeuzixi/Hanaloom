@@ -4,6 +4,8 @@
 
 <h1 align="center">Lyra</h1>
 
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+
 <p align="center"><strong>在你常用的 Agent 里发起协作，在 Lyra 里看见整个团队如何工作。</strong></p>
 <p align="center">
   <a href="https://github.com/xiaoyeuzixi/Lyra/releases/tag/v0.1.0-BETA.1"><strong>下载 Windows x64 · BETA</strong></a>
@@ -34,7 +36,11 @@ Lyra 是一款开源的 Windows 多 Agent 工作区，也提供运行在本机�
 | 接手已有工作 | “查找昨天关于导出的会话，读最终方案和文件差异，列出尚未覆盖的测试。” |
 | 控制用量 | “只看这次任务，汇总团队耗时、输入输出 Token 和缓存命中。” |
 
-**开始连接**　打开「设置 → MCP → 外部客户端访问」，先选「仅查看」，展开「连接配置」。需要创建任务或发送消息时，切换到「允许协作」。外部客户端可以在 Lyra 窗口关闭后按需启动后台服务。你也可以在 Lyra 里为成员接入其他 MCP 服务。
+**开始连接**　打开「设置 → MCP → 外部客户端访问」，先选「仅查看」，从「连接配置」复制本机配置。在客户端添加名为 `lyra` 的服务，使用配置中的 `command` 路径和 `--mcp` 参数。重新连接后，可以先试一次只读查询。
+
+> 调用 `lyra_state`，传入 `{"view":"summary"}`，告诉我当前的访问权限和选中的项目。
+
+需要创建任务或发送消息时，切换到「允许协作」，再刷新客户端的工具列表。Lyra 提供 31 个以 `lyra_` 开头的 MCP 工具，实际可用项取决于访问权限。外部客户端可以在 Lyra 窗口关闭后按需启动后台服务。你也可以在 Lyra 里为成员接入其他 MCP 服务。
 
 Codex 和 Claude Code 可以在本机直接启动 Lyra 的 `stdio` 服务。ChatGPT 网页版的自定义应用使用远程 MCP 接口，当前安装包只提供本地连接。具体接法、权限和示例见 **[把 Lyra 接入你的工作流](docs/MCP.md)**。
 
