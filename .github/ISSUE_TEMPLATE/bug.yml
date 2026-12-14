@@ -1,0 +1,33 @@
+name: 报告问题
+description: 提供复现步骤，帮助维护者定位问题。
+body:
+  - type: markdown
+    attributes:
+      value: 请隐去个人路径、服务地址、令牌、聊天内容和账号信息。
+  - type: input
+    id: environment
+    attributes:
+      label: Lyra 版本、Windows 版本和安装方式
+      placeholder: v0.1.0-BETA.1，Windows 11 x64，官方安装包
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 如何复现
+      description: 请从打开应用开始，必要时写明 Agent 工具版本和任务类型。
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际发生了什么
+      description: 可以附上已脱敏的提示或截图。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你希望发生什么
+    validations:
+      required: true

@@ -1,0 +1,212 @@
+.flow-canvas.panorama {
+  grid-template-rows: 46px minmax(0, 1fr);
+  position: relative;
+}
+.flow-modal.flow-ensemble[open] {
+  width: min(1650px, calc(100vw - 28px));
+  height: min(1080px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+}
+.flow-stage.team-stage[data-panorama="true"] {
+  grid-template-rows: 40px clamp(330px, 44dvh, 550px) 46px;
+}
+.panorama-head,
+.panorama-tools,
+.panorama-tools button,
+.panorama-meter,
+.panorama-edits,
+.flow-view-switch {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+.panorama-head {
+  justify-content: space-between;
+  padding: 8px 52px 0 17px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.panorama[data-compact="true"] .panorama-head {
+  padding-right: 12px;
+}
+.panorama-meter {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.panorama-meter b {
+  font-weight: 550;
+  color: var(--text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panorama-edits {
+  gap: 4px;
+  margin-left: 7px;
+}
+.panorama-tools,
+.flow-view-switch {
+  pointer-events: auto;
+  gap: 1px;
+  flex: none;
+  padding: 3px;
+  border-radius: 12px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--side) 82%, transparent);
+}
+.panorama-tools button,
+.flow-summary .flow-view-switch button {
+  padding: 0 7px;
+  height: 25px;
+  border-radius: 9px;
+  font-size: 12px;
+  justify-content: center;
+}
+.panorama-tools button:nth-child(2) {
+  width: 43px;
+  color: var(--text);
+}
+.flow-summary .flow-view-switch button[aria-pressed="true"],
+.panorama-tools button:hover:enabled {
+  background: var(--page);
+  color: var(--text);
+  box-shadow: 0 1px 5px #14294714;
+}
+.panorama-surface {
+  overflow: clip;
+  min-height: 0;
+  position: relative;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  outline-offset: -3px;
+}
+.panorama-surface:active {
+  cursor: grabbing;
+}
+.panorama-surface canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.panorama-person {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  padding: 0;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  outline-offset: -2px;
+}
+.panorama-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 28%;
+  background: var(--flow-air);
+  box-shadow: 0 0 0 2px var(--flow-air);
+  transition:
+    box-shadow 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+.panorama-icon img {
+  border-radius: inherit;
+}
+.panorama-person[data-index="true"] .panorama-icon {
+  transform: translateY(-4px);
+}
+.panorama-icon i,
+.panorama-file {
+  display: grid;
+  place-items: center;
+  background: var(--tone);
+  color: var(--page);
+  position: absolute;
+  border-radius: 50%;
+  width: clamp(4px, 38%, 11px);
+  aspect-ratio: 1;
+  right: -9%;
+  bottom: -7%;
+  box-shadow: 0 0 0 1.5px var(--page);
+}
+.panorama-icon i svg {
+  stroke-width: 3;
+}
+.panorama-file {
+  right: auto;
+  left: -18%;
+  bottom: -3%;
+  color: var(--flow-teal);
+  width: auto;
+  background: var(--page);
+  border-radius: 3px;
+}
+.panorama-name {
+  position: absolute;
+  top: 50%;
+  margin-top: min(17px, 21%);
+  font-size: 10px;
+  line-height: 1.15;
+  text-shadow:
+    0 0 4px var(--page),
+    0 0 4px var(--page);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panorama-person[data-detail="true"] .panorama-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-top: 17px;
+}
+.panorama-person[data-active="true"] .panorama-icon {
+  box-shadow:
+    0 0 0 1.5px var(--page),
+    0 0 0 2.5px var(--flow-blue),
+    0 0 13px #418cff54;
+}
+.panorama-person:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  z-index: 1;
+  color: var(--text);
+}
+.panorama-person:is(:hover, :focus-visible, [aria-pressed="true"]) .panorama-icon {
+  box-shadow:
+    0 0 0 2px var(--page),
+    0 0 0 4px var(--accent),
+    0 2px 17px #3c96ff7a;
+  transform: translateY(-4px) scale(1.13);
+}
+.panorama-person[data-index="false"] .panorama-file {
+  display: none;
+}
+.flow-now .panorama-message {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+}
+@container stage (max-width: 520px) {
+  .panorama-edits {
+    display: none;
+  }
+  .panorama-head {
+    padding-left: 10px;
+  }
+}
+@container stage (max-width: 360px) {
+  .panorama-meter > span {
+    display: none;
+  }
+}

@@ -21,6 +21,10 @@ node_modules/
 target/
 dist/
 build/
+!crates/hanabi-core/src/build/
+app/src-tauri/gen/
+__pycache__/
+*.pyc
 .cache/
 coverage/
 test-results/

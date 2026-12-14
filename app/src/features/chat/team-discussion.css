@@ -1,0 +1,78 @@
+.team-discussion {
+  min-width: 0;
+  padding: 14px 0 6px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.team-discussion header,
+.team-discussion header span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.team-discussion > header svg,
+.team-discussion header span {
+  color: var(--accent);
+}
+.team-discussion header strong,
+.team-discussion header span,
+.team-discussion blockquote {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.team-discussion time,
+.team-discussion .text-button {
+  margin-left: auto;
+  flex: none;
+}
+.team-discussion time,
+.team-discussion small,
+.team-discussion > p,
+.team-discussion blockquote {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.team-discussion > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.team-discussion [data-post] {
+  margin-top: 10px;
+  border-radius: 12px;
+  padding: 11px 13px;
+  background: var(--side);
+  animation: step-appear 160ms var(--ease-out);
+}
+.team-discussion .markdown-body {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.team-discussion [data-post] > blockquote {
+  margin: 6px 0 0;
+  padding-left: 7px;
+  border-left: 2px solid var(--accent);
+}
+.team-discussion .text-button {
+  font-size: 12px;
+}
+.team-discussion [data-plan="agree"] header span {
+  color: var(--success);
+}
+.team-discussion [data-plan="object"] header span {
+  color: var(--warning);
+}
+.team-discussion [data-plan="object"] {
+  background: var(--warning-soft);
+}
+.team-discussion [data-plan="feedback"] {
+  margin-left: 12%;
+  background: var(--accent-soft);
+}

@@ -1,0 +1,123 @@
+import { useEffect, useState } from "react";
+import { useIntegrations } from "../../state/integrations";
+import { RuntimeItem } from "./RuntimeItem";
+import { RuntimeValidation } from "./RuntimeValidation";
+import "./runtimes.css";
+
+export function Runtimes({ active }: { active: boolean }) {
+  const {
+    runtimes,
+    runtimeName,
+    disabledRuntimes,
+    toolUpdates,
+    checkingUpdates,
+    checkUpdates,
+    operations,
+    scan,
+    working,
+  } = useIntegrations();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("enabled");
+  const installedKey = runtimes
+    .filter((r) => r.installed)
+    .map((r) => {
+      const last = [...operations].reverse().find((o) => o.runtimeId === r.id && o.finished);
+      return `${r.id}:${r.installedVersion}:${last?.id ?? ""}`;
+    })
+    .join("|");
+  useEffect(() => {
+    if (active && installedKey) void checkUpdates();
+  }, [active, installedKey, checkUpdates]);
+  const inCategory = (id: string, group: string) => {
+    const r = runtimes.find((r) => r.id === id);
+    const disabled = disabledRuntimes.includes(id);
+    if (group === "disabled") return disabled;
+    if (group === "updates")
+      return (
+        !!r?.installed &&
+        toolUpdates.some(
+          (u) =>
+            u.runtimeId === id &&
+            u.status === "available" &&
+            u.installedVersion === r.installedVersion,
+        )
+      );
+    if (group === "uninstalled") return !r?.installed && !disabled;
+    return !!r?.installed && !disabled;
+  };
+  const categories = [
+    ["enabled", "已启用"],
+    ["disabled", "已停用"],
+    ["updates", "待更新"],
+    ["uninstalled", "未安装"],
+  ] as const;
+  const filtered = runtimes.filter(
+    (r) =>
+      inCategory(r.id, category) &&
+      `${runtimeName(r.id)} ${r.id}`.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <section className="runtimes-page" aria-label="Agent 工具管理">
+      <div className="section-heading">
+        <div>
+          <h3>Agent 工具</h3>
+          <p>管理版本，选择要使用的工具。</p>
+        </div>
+        <button
+          className="secondary"
+          type="button"
+          disabled={checkingUpdates}
+          onClick={() => void checkUpdates(true)}
+        >
+          {checkingUpdates ? "正在检查…" : "检查更新"}
+        </button>
+      </div>
+      <RuntimeValidation />
+      <nav className="runtime-filters" aria-label="工具分类">
+        {categories.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={category === id}
+            onClick={() => setCategory(id)}
+          >
+            {label} <span>{runtimes.filter((r) => inCategory(r.id, id)).length}</span>
+          </button>
+        ))}
+      </nav>
+      <input
+        aria-label="搜索 Agent 工具"
+        placeholder="搜索当前分类中的工具"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {checkingUpdates && (
+        <p className="field-hint" role="status">
+          正在检查已安装工具，仍可浏览和配置。
+        </p>
+      )}
+      {filtered.map((runtime) => (
+        <RuntimeItem key={runtime.id} runtime={runtime} />
+      ))}
+      {!filtered.length && (
+        <p className="service-empty">
+          {query
+            ? "没有匹配的工具。"
+            : category === "updates"
+              ? "暂未发现需要更新的工具。检查失败和版本未知的工具不会计入。"
+              : "这个分类中暂时没有工具。"}
+        </p>
+      )}
+      <div className="runtime-footer">
+        <button
+          className="text-button"
+          type="button"
+          disabled={!!working}
+          onClick={() => void scan()}
+        >
+          重新检测本机
+        </button>
+      </div>
+    </section>
+  );
+}

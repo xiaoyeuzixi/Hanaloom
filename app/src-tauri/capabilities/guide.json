@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "guide",
+  "description": "独立帮助窗口只订阅外观事件。",
+  "windows": ["guide"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

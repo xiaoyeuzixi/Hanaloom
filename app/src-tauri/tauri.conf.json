@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lyra",
+  "version": "0.1.0-BETA.1",
+  "identifier": "cn.hanabi.orchestrator",
+  "build": {
+    "beforeDevCommand": "npm run dev:web --prefix ..",
+    "beforeBuildCommand": "npm run build:web --prefix ..",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Lyra",
+        "decorations": false,
+        "center": true,
+        "width": 1180,
+        "height": 820,
+        "minWidth": 760,
+        "minHeight": 600,
+        "backgroundColor": "#FFFFFF"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": { "active": false, "targets": ["nsis"] },
+  "plugins": { "updater": { "pubkey": "", "requireSignedVersion": true } }
+}

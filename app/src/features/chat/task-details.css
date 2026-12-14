@@ -1,0 +1,187 @@
+.task-output {
+  min-width: 0;
+  margin-block: 12px 20px;
+  overflow-wrap: anywhere;
+}
+.task-overview,
+.task-overview button,
+.result-people,
+.result-people button,
+.task-results :is(article, .result-plan) > header,
+.result-copy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.task-overview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--page);
+  padding-block: 8px;
+  font-size: 14px;
+}
+.task-overview strong {
+  font-weight: 580;
+  flex: none;
+}
+.task-overview > svg,
+.task-overview button {
+  color: var(--accent);
+  flex: none;
+}
+.task-overview small {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.task-overview button,
+.result-copy {
+  gap: 3px;
+  margin-left: auto;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: background-color 160ms;
+}
+.task-overview[data-error="true"] :is(small, svg:first-child) {
+  color: var(--danger);
+}
+.project-team .task-output {
+  margin: 2px 0;
+}
+.project-team .task-overview {
+  position: static;
+  padding: 0;
+  background: transparent;
+}
+.project-team .task-overview > :not(button) {
+  display: none;
+}
+:where(.project-team) .task-overview button {
+  margin-left: -8px;
+}
+.task-results {
+  user-select: text;
+}
+.task-results .markdown-body {
+  font-size: 1rem;
+  line-height: 1.78;
+}
+.task-results .markdown-body p {
+  margin-block: 0.8em;
+}
+.task-results .markdown-body li + li {
+  margin-top: 0.52em;
+}
+/* 多列方案在窄聊天区内横向浏览，金额和时刻不拆成几行。 */
+.task-results .markdown-table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  scrollbar-width: thin;
+  font-size: 0.91em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+.task-results .markdown-table table {
+  min-width: 100%;
+}
+.task-results .markdown-table :is(th, td) {
+  min-width: 5.4em;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: break-word;
+  word-break: normal;
+  padding: 0.58em 0.78em;
+  vertical-align: top;
+}
+.task-results .markdown-table th {
+  background: var(--surface);
+  font-weight: 560;
+  white-space: nowrap;
+}
+.task-results .markdown-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.task-results :is(.result-answer, .result-plan) > header {
+  margin-bottom: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.task-results header strong {
+  color: var(--accent);
+  font-weight: 560;
+}
+.result-copy {
+  font-size: 12px;
+  gap: 5px;
+  color: var(--muted);
+}
+.result-answer + .result-answer {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.result-answer:nth-child(n + 6) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 320px;
+}
+.result-note,
+.task-results .result-incomplete p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 12px;
+}
+.task-results .result-incomplete p {
+  color: var(--warning);
+}
+.modal.task-detail[open] {
+  --inset: clamp(16px, 4vw, 28px);
+  --gutter: var(--inset);
+  width: min(720px, calc(100vw - 28px));
+  max-height: min(830px, calc(100dvh - 40px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 22px;
+}
+.task-detail .modal-header {
+  padding: 21px var(--inset) 14px;
+}
+.task-detail .modal-header h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.task-detail .chat-reading {
+  padding-block: 0 22px;
+}
+.task-detail .chat-jump {
+  bottom: 12px;
+}
+.result-people {
+  flex-wrap: wrap;
+  max-height: min(180px, 25dvh);
+  overflow-y: auto;
+  padding: 3px var(--inset) 14px;
+  scrollbar-width: thin;
+}
+.result-people button {
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.result-people small,
+.result-people svg:last-child {
+  color: var(--muted);
+  flex: none;
+}
+.task-overview button:hover,
+.result-copy:hover,
+.result-people button:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}

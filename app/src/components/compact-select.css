@@ -1,0 +1,98 @@
+.compact-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  line-height: 20px;
+  min-width: 0;
+  max-width: 260px;
+  flex: 0 1 auto;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.compact-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compact-select > svg {
+  flex-shrink: 0;
+}
+.compact-select:where(:hover, [data-state="open"]) {
+  background: var(--hover);
+  color: var(--text);
+}
+.compact-menu {
+  z-index: 100;
+  min-width: max(160px, var(--radix-select-trigger-width));
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: min(360px, var(--radix-select-content-available-height));
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow:
+    0 8px 32px #00000018,
+    0 2px 6px #0000000a;
+  overflow: hidden;
+  transform-origin: var(--radix-select-content-transform-origin);
+  animation: menu-enter 140ms ease-out;
+}
+.compact-menu-viewport {
+  padding: 5px;
+}
+.compact-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.compact-menu-item-with-icon {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.compact-menu-check {
+  margin-left: auto;
+}
+.compact-menu-item[data-highlighted] {
+  background: var(--hover);
+}
+.compact-menu-item[data-disabled] {
+  color: var(--muted);
+  opacity: 0.5;
+}
+.compact-menu-scroll {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+}
+.reasoning-field .compact-select {
+  border: 1px solid var(--line);
+  width: 100%;
+  max-width: none;
+  justify-content: space-between;
+}
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compact-menu {
+    animation: none;
+  }
+}

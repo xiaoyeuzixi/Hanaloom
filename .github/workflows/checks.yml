@@ -1,0 +1,57 @@
+name: Lyra checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Prepare Rust
+        run: rustup toolchain install 1.98.0 --profile minimal --component rustfmt,clippy
+      - name: Select Rust
+        run: rustup override set 1.98.0
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund --registry=https://registry.npmjs.org --replace-registry-host=always
+      - name: Check source and TypeScript
+        run: npm run check
+      - name: Test history
+        run: npm run test:history
+      - name: Test model selection
+        run: npm run test:models
+      - name: Build web assets
+        run: npm run build:web
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Verify generated contracts
+        run: cargo run --locked -p hanabi-core --bin export-types -- --check
+      - name: Check release version
+        run: npm run check:release-version
+      - name: Lint Rust
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Run Rust tests
+        run: cargo test --locked --workspace

@@ -1,0 +1,134 @@
+.topbar .usage-session-trigger {
+  width: auto;
+  gap: 5px;
+  padding-inline: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+@container workspace-main (max-width: 700px) {
+  .usage-session-trigger span {
+    display: none;
+  }
+}
+.modal.usage-session-modal {
+  width: min(510px, calc(100vw - 28px));
+}
+.usage-session-body {
+  display: grid;
+  gap: 18px;
+  padding: 4px 22px 22px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.usage-session-body dl,
+.usage-session-body dd {
+  margin: 0;
+}
+.usage-session-body section,
+.usage-session-body dl > div {
+  min-width: 0;
+}
+.usage-session-body h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.usage-session-heading,
+.usage-session-body dt,
+.usage-session-link,
+.usage-session-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.usage-session-heading,
+.usage-session-body dt,
+.usage-session-body small,
+.usage-session-notes {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 12px;
+}
+.usage-session-heading > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usage-session-heading small {
+  margin-left: auto;
+  color: var(--success);
+  white-space: nowrap;
+}
+.usage-session-main,
+.usage-session-breakdown {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+.usage-session-main {
+  background: var(--side);
+  border-radius: 15px;
+  padding: 16px;
+}
+.usage-session-main dd {
+  font-size: clamp(21px, 5.6vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.usage-session-breakdown {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-inline: 3px;
+}
+.usage-session-breakdown dd {
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.usage-session-row {
+  padding-block: 9px;
+  justify-content: space-between;
+  gap: 12px;
+}
+.usage-session-row + .usage-session-row {
+  border-top: 1px solid var(--line);
+}
+.usage-session-row > span:first-child {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.usage-session-row strong,
+.usage-session-row small {
+  display: block;
+  font-weight: 400;
+}
+.usage-session-row > span:last-child {
+  white-space: nowrap;
+}
+.usage-session-notes {
+  text-wrap: pretty;
+}
+.usage-session-link {
+  text-align: left;
+  color: var(--accent);
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 455px) {
+  .usage-session-body {
+    padding-inline: 16px;
+  }
+  .usage-session-main,
+  .usage-session-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .usage-session-main {
+    padding: 12px;
+  }
+  .usage-session-row > span:first-child {
+    flex-basis: 100%;
+  }
+}

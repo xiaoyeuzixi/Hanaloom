@@ -1,0 +1,71 @@
+.modal.conversation-export {
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(80dvh, 760px);
+  padding: 0;
+  overflow: hidden;
+}
+.conversation-export[open] {
+  display: flex;
+  flex-direction: column;
+}
+.conversation-export .modal-header {
+  flex: none;
+  margin: 0;
+  padding: 16px 20px;
+}
+.export-sections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 20px 12px;
+  border: 0;
+  padding: 0;
+}
+.export-sections legend {
+  padding: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.export-sections label,
+.export-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.export-sections label {
+  min-height: 28px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.export-sections input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.export-preview {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.export-preview > p,
+.export-footer span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.export-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+}
+.export-footer [role="alert"] {
+  color: var(--danger);
+}

@@ -1,0 +1,242 @@
+use hanabi_core::{AppError, RuntimeEntry, ToolInstallation};
+
+const REGISTRY: &str = "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json";
+
+// 命令只用于文件存在性探测；发现阶段不启动 CLI 或执行注册表安装指令。
+const TOOLS: &[(&str, &str, &str, &str)] = &[
+    ("codex", "Codex", "codex", "https://github.com/openai/codex"),
+    (
+        "claudeCode",
+        "Claude Code",
+        "claude",
+        "https://code.claude.com/docs",
+    ),
+    (
+        "codeBuddy",
+        "CodeBuddy / WorkBuddy",
+        "codebuddy",
+        "https://www.codebuddy.ai/",
+    ),
+    (
+        "zCode",
+        "ZCode",
+        "zcode",
+        "https://github.com/zai-org/ZCode",
+    ),
+    (
+        "deepSeekHarness",
+        "DeepSeek Harness",
+        "dsh",
+        "https://github.com/deepseek-ai/deepseek-harness",
+    ),
+    (
+        "antigravity",
+        "Antigravity",
+        "agy_acp_server",
+        "https://antigravity.google/",
+    ),
+    ("openCode", "OpenCode", "opencode", "https://opencode.ai/"),
+    (
+        "geminiCli",
+        "Gemini CLI",
+        "gemini",
+        "https://github.com/google-gemini/gemini-cli",
+    ),
+    (
+        "qwenCode",
+        "Qwen Code",
+        "qwen",
+        "https://github.com/QwenLM/qwen-code",
+    ),
+    (
+        "kimiCode",
+        "Kimi Code",
+        "kimi",
+        "https://github.com/MoonshotAI/kimi-code",
+    ),
+    (
+        "copilotCli",
+        "GitHub Copilot CLI",
+        "copilot",
+        "https://github.com/github/copilot-cli",
+    ),
+    (
+        "cursorCli",
+        "Cursor CLI",
+        "cursor-agent",
+        "https://cursor.com/docs/cli",
+    ),
+    (
+        "kiroCli",
+        "Kiro CLI",
+        "kiro-cli",
+        "https://kiro.dev/docs/cli/",
+    ),
+    ("qoderCli", "Qoder CLI", "qodercli", "https://qoder.com/"),
+    ("pi", "Pi", "pi", "https://github.com/badlogic/pi-mono"),
+    (
+        "mistralVibe",
+        "Mistral Vibe",
+        "vibe",
+        "https://github.com/mistralai/mistral-vibe",
+    ),
+    ("kilo", "Kilo Code", "kilo", "https://kilo.ai/"),
+    (
+        "junie",
+        "Junie",
+        "junie",
+        "https://www.jetbrains.com/junie/",
+    ),
+    ("goose", "Goose", "goose", "https://github.com/block/goose"),
+    ("cline", "Cline", "cline", "https://github.com/cline/cline"),
+    ("aider", "Aider", "aider", "https://aider.chat/"),
+    ("amp", "Amp", "amp", "https://ampcode.com/"),
+    (
+        "auggie",
+        "Augment Auggie",
+        "auggie",
+        "https://github.com/augmentcode/auggie",
+    ),
+];
+
+pub(crate) fn known_runtime(id: &str) -> Option<&'static str> {
+    TOOLS.iter().find(|tool| tool.0 == id).map(|tool| tool.0)
+}
+
+pub fn local_catalog() -> Vec<RuntimeEntry> {
+    scan_local_tools().0
+}
+
+pub fn scan_local_tools() -> (Vec<RuntimeEntry>, Vec<ToolInstallation>) {
+    let roots = crate::installer::system_search_paths();
+    let node_available = crate::installer::node_path().is_ok();
+    let mut rows = Vec::new();
+    let mut installations = Vec::new();
+    for &(id, name, command, url) in TOOLS.iter().filter(|(id, ..)| crate::chat::supports(id)) {
+        let mut detected_version = None;
+        let mut detected = id == "zCode" && crate::installer::zcode::system_bundle().is_some();
+        let names = ["", ".exe", ".cmd", ".bat", ".ps1"].map(|ext| format!("{command}{ext}"));
+        for root in &roots {
+            if let Some((version, candidate)) =
+                crate::installer::inspect_local(root, id, node_available)
+            {
+                detected = true;
+                if let Some(installation) = candidate {
+                    detected_version = Some(version);
+                    installations.push(installation);
+                    break;
+                }
+                if detected_version.is_none() {
+                    detected_version = Some(version);
+                }
+            }
+            detected |= names.iter().any(|name| root.join(name).is_file());
+        }
+        rows.push(RuntimeEntry {
+            reasoning_efforts: hanabi_core::adapter_efforts(id).to_vec(),
+            id: id.into(),
+            chat_images: hanabi_core::supports_chat_images(id),
+            project_permissions: hanabi_core::project_permissions(id).to_vec(),
+            name: name.into(),
+            installed: detected,
+            runnable: false,
+            using_system: detected,
+            installed_version: detected_version,
+            latest_version: None,
+            installable: crate::installer::supported(id),
+            managed: false,
+            source_url: url.into(),
+            transport: "隔离 CLI".into(),
+            note: if id == "zCode" {
+                "安装时从本机 ZCode 提取独立 CLI。缺少 ZCode 时由 WinGet 安装官方 Windows 桌面包。"
+            } else if id == "kimiCode" {
+                "上下文优先采用配置值；未知时 Kimi 临时使用 32768 token 运行预算。"
+            } else if command.is_empty() {
+                "待确认正式 CLI 与维护来源，暂不猜测安装命令。"
+            } else {
+                "自定义模型使用独立运行配置；安装与模型调用分别验证。"
+            }
+            .into(),
+        });
+    }
+    (rows, installations)
+}
+
+pub async fn registry_catalog() -> Result<Vec<RuntimeEntry>, AppError> {
+    let response = crate::http::client()?
+        .get(REGISTRY)
+        .send()
+        .await
+        .map_err(|_| {
+            AppError::new(
+                "registry_network",
+                "无法获取 ACP 工具目录，请检查网络后重试。",
+            )
+        })?;
+    let json = crate::http::read_json(response).await?;
+    let agents = json
+        .get("agents")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| AppError::new("registry_format", "ACP 目录格式发生变化，请更新应用。"))?;
+    Ok(agents
+        .iter()
+        .take(1000)
+        .filter_map(|agent| {
+            let id = agent.get("id")?.as_str()?;
+            let name = agent.get("name")?.as_str()?;
+            if id.len() > 160 || name.len() > 200 {
+                return None;
+            }
+            let source = agent
+                .get("repository")
+                .or_else(|| agent.get("website"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let source = crate::http::normalize_url(source).unwrap_or_default();
+            let windows = agent
+                .pointer("/distribution/binary/windows-x86_64")
+                .is_some()
+                || agent.pointer("/distribution/npx").is_some()
+                || agent.pointer("/distribution/uvx").is_some();
+            Some(RuntimeEntry {
+                reasoning_efforts: Vec::new(),
+                id: format!("acp:{id}"),
+                chat_images: false,
+                project_permissions: Vec::new(),
+                name: name.into(),
+                installed: false,
+                runnable: false,
+                using_system: false,
+                installed_version: None,
+                latest_version: None,
+                installable: false,
+                managed: false,
+                source_url: source,
+                transport: "ACP 目录".into(),
+                note: if windows {
+                    "目录包含 Windows 或包管理分发；可能为第三方适配器，尚未安装或验证。"
+                } else {
+                    "目录尚未提供已识别的 Windows 分发方式。"
+                }
+                .into(),
+            })
+        })
+        .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn every_supported_tool_has_one_local_icon() {
+        let assets =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/src/assets/agents");
+        for (id, ..) in TOOLS.iter().filter(|(id, ..)| crate::chat::supports(id)) {
+            let count = ["svg", "png"]
+                .iter()
+                .filter(|ext| assets.join(format!("{id}.{ext}")).is_file())
+                .count();
+            assert_eq!(count, 1, "{id} 需要唯一的本地图标");
+        }
+    }
+}

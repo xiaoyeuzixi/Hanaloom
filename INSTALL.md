@@ -1,0 +1,50 @@
+# Windows 安装和源码更新
+
+从 [Lyra 发布页](https://github.com/xiaoyeuzixi/Lyra/releases)选择 Windows x64 的安装包。当前版本为 `v0.1.0-BETA.1`。安装使用当前 Windows 用户的目录。请先从主窗口或托盘退出正在运行的旧版本。
+
+## 核对下载
+
+将安装程序和同一版本的 `SHA256SUMS.txt` 下载到同一目录，在该目录打开 PowerShell。
+
+```powershell
+$file = 'Lyra_0.1.0-BETA.1_x64-setup.exe'
+$expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
+    throw '校验失败，请停止安装并重新从 GitHub 发布页下载。'
+}
+```
+
+核对通过后运行安装程序。当前安装包未使用 Windows Authenticode 发布者证书，Windows 可能提示未知发布者。应用内更新另行验证发布签名与版本号。
+
+## 使用和更新
+
+应用内的「设置 → 外观与更新」显示当前版本。下载更新后，等待正在运行的任务结束，保存手头的工作，再确认安装并重启。卸载界面提供应用数据的保留或清理选项，默认保留。
+
+刚安装后可在右上角问号中查看使用指南。首次接入模型时先选择 CLI，再按该工具支持的方式登录或配置服务。用量和模型费用由你选择的服务决定。
+
+### 遇到问题
+
+- **没有显示主窗口**。检查系统托盘和 WebView2 运行时。安装或升级前先正常退出已打开的 Lyra。
+- **更新通道尚未开放**。自行编译的版本默认不包含发布公钥。安装官方包后即可使用应用内更新。
+- **检查或下载失败**。确认 GitHub Releases、GitHub API 和发布文件下载站点可访问，稍后重试。也可以手动下载同一发布页的安装包与校验文件。
+- **安装被拦截**。保存正在编辑的内容、完成或停止正在运行的任务，再回到主窗口确认。不要强行删除正在使用的安装目录。
+
+## 从源码构建
+
+准备 Git、Node.js 24、Rust 1.98 或更高版本的 MSVC 工具链、Visual Studio Build Tools 的 C++ 桌面工作负载及 Windows WebView2。使用 Git 克隆发布仓库后，先查看工作区并获取标签。
+
+```powershell
+git status --short
+git fetch --tags origin
+git tag --list
+```
+
+阅读目标版本的说明。工作区有编辑时，先提交或另存，再检出所需标签。把下面的 `vX.Y.Z` 换成发布页上的版本。
+
+```powershell
+git switch --detach vX.Y.Z
+npm ci
+npm run build:installer
+```
+
+在 `target/release/bundle/nsis/` 找到本机生成的安装包。设置了 `CARGO_TARGET_DIR` 时，安装包位于该目标目录下。自行构建的版本可以手动安装。官方更新通道使用发布方的公钥与签名资产。

@@ -1,0 +1,17 @@
+name: 功能建议
+description: 说明使用场景、遇到的困难与期望的结果。
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 想完成什么工作
+      description: 目前的流程在哪一步遇到了困难？
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 希望怎样改善
+      description: 可以说明预期结果、现有替代方法或验收方法。
+    validations:
+      required: true

@@ -1,0 +1,48 @@
+{
+  "name": "hanabi-orchestrator",
+  "version": "0.1.0-BETA.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "cd app && tauri dev",
+    "dev:web": "vite --config app/vite.config.ts",
+    "build:web": "tsc --noEmit -p app/tsconfig.json && vite build --config app/vite.config.ts",
+    "build": "node scripts/build-desktop.mjs",
+    "build:installer": "node scripts/build-desktop.mjs --installer",
+    "build:installer:signed": "node scripts/build-desktop.mjs --signed-installer",
+    "check:release-version": "node scripts/build-desktop.mjs --check-release-version",
+    "check:encoding": "node scripts/check-encoding.mjs",
+    "check:types": "tsc --noEmit -p app/tsconfig.json",
+    "test:history": "node --experimental-strip-types --test scripts/session-history.test.mjs scripts/refresh.test.mjs",
+    "test:models": "node --experimental-strip-types --test scripts/model-choices.test.mjs",
+    "test:preview": "node --test scripts/project-preview.test.mjs",
+    "check": "npm run check:encoding && biome check . && npm run check:types",
+    "format": "biome check --write .",
+    "types:generate": "cargo run -p hanabi-core --bin export-types",
+    "types:check": "cargo run -p hanabi-core --bin export-types -- --check"
+  },
+  "dependencies": {
+    "@radix-ui/react-select": "2.4.2",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@tauri-apps/plugin-opener": "2.7.3",
+    "lucide-react": "1.88.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@tauri-apps/cli": "2.13.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

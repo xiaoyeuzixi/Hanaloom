@@ -1,0 +1,448 @@
+.usage-overview,
+.overview-state {
+  margin-inline: auto;
+  padding: 26px clamp(18px, 3vw, 42px) 42px;
+  width: 100%;
+  max-width: 1180px;
+}
+.usage-overview {
+  --trend-bg: #f1edf0;
+  --trend-color: #805c75;
+  --trend-muted: #685c6b;
+  --trend-grid: color-mix(in srgb, var(--trend-muted) 24%, transparent);
+  --cache-bg: #eaf0e9;
+  --cache-ink: #30574b;
+  --cache-line: #cbd8cc;
+  --rank-ink: #887b92;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .usage-overview {
+  --trend-bg: #302b32;
+  --trend-color: #caa9be;
+  --trend-muted: #bfb3c1;
+  --cache-bg: #23352e;
+  --cache-ink: #b6dbc7;
+  --cache-line: #41564c;
+  --rank-ink: #ab9ab4;
+}
+.usage-heading,
+.usage-ranking > header,
+.usage-trace figcaption,
+.usage-hero-head,
+.usage-cache-facts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.usage-heading {
+  margin-bottom: 17px;
+  flex-wrap: wrap;
+}
+.usage-heading h1,
+.usage-ranking h2 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.usage-heading > span,
+.usage-columns,
+.usage-models p,
+.usage-models small,
+.usage-empty {
+  font-size: 12px;
+  color: var(--muted);
+}
+.usage-highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 2.65fr) minmax(195px, 1fr);
+  gap: 14px;
+}
+.usage-hero,
+.usage-cache {
+  min-width: 0;
+  border-radius: 17px;
+  padding: 21px clamp(18px, 2.75cqi, 30px);
+}
+.usage-hero {
+  background: var(--trend-bg);
+}
+.usage-hero h2,
+.usage-cache h2 {
+  font-size: 14px;
+  font-weight: 580;
+}
+.usage-hero h2 {
+  color: var(--trend-muted);
+}
+.usage-total {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(32px, 5.25cqi, 54px);
+  font-weight: 580;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.usage-hero-head {
+  align-items: end;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.usage-io,
+.usage-cache-facts {
+  margin: 0;
+}
+.usage-io {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+.usage-io > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.usage-io dt,
+.usage-trace,
+.usage-trace-empty {
+  color: var(--trend-muted);
+}
+.usage-io dd,
+.usage-cache-facts dd {
+  margin: 0;
+  font-weight: 580;
+}
+.usage-trace {
+  margin: 23px 0 0;
+  font-size: 12px;
+}
+.usage-trace figcaption {
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.usage-point-detail {
+  color: var(--trend-color);
+}
+.usage-plot {
+  position: relative;
+  margin-block: 7px 0;
+  padding-left: 43px;
+  padding-right: 5px;
+}
+.usage-plot-body {
+  position: relative;
+  height: 88px;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--trend-grid) 50%,
+    transparent calc(50% + 0.5px)
+  );
+}
+.usage-plot-body::before {
+  content: "";
+  position: absolute;
+  inset: 8% 0 6%;
+  border-block: 1px dashed var(--trend-grid);
+}
+.usage-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.usage-plot-scale,
+.usage-plot-zero {
+  position: absolute;
+  inset-inline-start: 0;
+  font-size: 11px;
+}
+.usage-plot-scale {
+  top: 8%;
+  transform: translateY(-50%);
+}
+.usage-plot-zero {
+  bottom: 6%;
+  transform: translateY(50%);
+}
+.usage-point,
+.usage-cursor i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--trend-color);
+  transform: translate(-50%, -50%);
+}
+.usage-cursor {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--trend-color) 48%, transparent);
+}
+.usage-cursor i {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 2px var(--trend-bg);
+}
+.usage-plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: crosshair;
+}
+.usage-plot-body:has(input:focus-visible) {
+  outline: 2px solid var(--trend-color);
+  outline-offset: 4px;
+}
+.usage-plot-labels {
+  padding: 2px 2px 0 43px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.usage-trace-empty {
+  margin-top: 28px;
+  font-size: 13px;
+}
+.usage-cache {
+  background: var(--cache-bg);
+  color: var(--cache-ink);
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+}
+.usage-gauge {
+  position: relative;
+  width: min(100%, 164px);
+  margin-inline: auto;
+}
+.usage-gauge svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.usage-gauge-track {
+  stroke: var(--cache-line);
+}
+.usage-gauge-hit {
+  stroke: var(--cache-ink);
+}
+.usage-rate {
+  position: absolute;
+  bottom: 1%;
+  inset-inline: 0;
+  text-align: center;
+  font-size: clamp(22px, 3.5cqi, 36px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.usage-cache-facts {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--cache-line);
+  padding-top: 9px;
+  font-size: 12px;
+}
+.usage-cache-facts dd {
+  font-size: 13px;
+}
+.usage-ranking {
+  --rank-cols: minmax(140px, 1.4fr) minmax(88px, 2.5fr) minmax(84px, 1fr) 15px;
+  margin-top: 27px;
+}
+.usage-ranking > header {
+  margin-bottom: 13px;
+  flex-wrap: wrap;
+}
+.usage-ranking h2 {
+  font-size: 18px;
+}
+.usage-switch {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  background: var(--surface);
+  border-radius: 9px;
+}
+.usage-switch button {
+  border-radius: 6px;
+  padding: 4px 12px;
+  min-height: 29px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.usage-switch button[aria-pressed="true"] {
+  background: var(--page);
+  color: var(--text);
+  box-shadow: 0 1px 3px #0002;
+  font-weight: 600;
+}
+.usage-columns,
+.usage-agent summary {
+  display: grid;
+  grid-template-columns: var(--rank-cols);
+  gap: 16px;
+  align-items: center;
+  padding-inline: 9px;
+}
+.usage-columns {
+  padding-block: 0 9px;
+  border-bottom: 1px solid var(--line);
+}
+.usage-columns > span:nth-child(3),
+.usage-agent-value,
+.usage-share-value {
+  text-align: right;
+}
+.usage-agent {
+  border-bottom: 1px solid var(--line);
+}
+.usage-agent summary {
+  min-height: 43px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.usage-agent summary:hover,
+.usage-agent[open] summary {
+  background: var(--side);
+}
+.usage-agent-label,
+.usage-distribution {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.usage-agent-label strong {
+  font-size: 14px;
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+.usage-agent-value {
+  font-weight: 580;
+  font-size: 14px;
+}
+.usage-share-value {
+  min-width: 5ch;
+  font-size: 12px;
+  color: var(--muted);
+}
+.usage-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--surface);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.usage-bar i {
+  display: block;
+  height: 100%;
+  background: var(--rank-ink);
+  border-radius: inherit;
+}
+.usage-agent summary > svg {
+  color: var(--muted);
+}
+.usage-agent[open] summary > svg {
+  transform: rotate(90deg);
+}
+.usage-models {
+  overflow-x: auto;
+  padding: 11px 12px 15px;
+}
+.usage-models p {
+  margin-bottom: 6px;
+}
+.usage-models table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.usage-models th,
+.usage-models td {
+  padding: 6px;
+  text-align: right;
+}
+.usage-models th:where(:first-child) {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.usage-models thead th,
+.usage-models small {
+  font-weight: 400;
+}
+.usage-models small {
+  display: block;
+  margin-top: 3px;
+}
+.usage-empty {
+  margin-top: 25px;
+}
+@container (max-width: 635px) {
+  .usage-highlights {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .usage-cache {
+    grid-template-columns: auto minmax(80px, 110px) minmax(110px, 1fr);
+    align-items: center;
+    padding-block: 12px;
+  }
+  .usage-gauge {
+    max-width: 94px;
+  }
+  .usage-rate {
+    font-size: 20px;
+  }
+  .usage-cache-facts {
+    padding: 0;
+    border: 0;
+  }
+  .usage-ranking {
+    margin-top: 21px;
+  }
+}
+@container (max-width: 455px) {
+  .usage-heading {
+    gap: 4px 10px;
+  }
+  .usage-cache {
+    grid-template-columns: minmax(0, 1fr) 94px;
+  }
+  .usage-gauge {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .usage-cache-facts {
+    max-width: 180px;
+  }
+  .usage-ranking {
+    --rank-cols: minmax(0, 1fr) minmax(58px, 0.8fr) 9ch 12px;
+  }
+  .usage-columns,
+  .usage-agent summary {
+    gap: 6px;
+    padding-inline: 2px;
+  }
+  .usage-agent-label {
+    gap: 5px;
+  }
+  .usage-distribution {
+    gap: 4px;
+  }
+  .usage-agent-value,
+  .usage-agent-label strong {
+    font-size: 12px;
+  }
+}

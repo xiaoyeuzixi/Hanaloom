@@ -1,0 +1,220 @@
+.member-inspector[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(620px, calc(100vw - 32px));
+  /* 固定运行面板的外框，新增命令和展开记录只影响内部滚动区。 */
+  height: min(720px, calc(100dvh - 56px));
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+}
+.inspector-body {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: 2px 22px 12px;
+  overflow-wrap: anywhere;
+}
+.inspector-byline,
+.inspection-attempt,
+.run-state {
+  display: flex;
+  align-items: center;
+}
+.inspector-byline {
+  padding: 6px 0 15px;
+  gap: 11px;
+}
+.inspector-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--side);
+}
+.inspector-byline small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.inspection-attempt {
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+.inspector-byline .run-state {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  flex: none;
+  color: var(--muted);
+}
+.inspector-byline [data-run-state="running"] {
+  color: var(--accent);
+}
+.inspector-byline [data-run-state="completed"] {
+  color: var(--success);
+}
+.inspector-byline :is([data-run-state="failed"], [data-run-state="interrupted"]) {
+  color: var(--danger);
+}
+.inspection-attempt .icon-button {
+  width: 28px;
+  height: 28px;
+}
+.inspection-feedback {
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.inspection-feedback:is([data-run-state="failed"], [data-run-state="interrupted"]) {
+  color: var(--danger);
+}
+.inspection-log {
+  border-top: 1px solid var(--line);
+}
+.inspection-log[open] {
+  padding-bottom: 14px;
+}
+.inspection-message {
+  margin-bottom: 12px;
+}
+.inspection-message[data-role="user"] {
+  background: var(--side);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.inspection-message[data-role="user"][open] {
+  padding-bottom: 12px;
+}
+.inspection-message[data-role="assistant"][open] {
+  padding: 0 2px 10px;
+}
+.inspection-message > summary,
+.inspection-log > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  padding: 11px 0;
+  transition: color 140ms ease;
+}
+.inspection-message[data-role="assistant"] > summary,
+.inspection-log[open] > summary,
+.inspection-log > summary:hover,
+.inspection-message > summary:hover {
+  color: var(--text);
+}
+.inspection-log > summary > span {
+  float: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.inspection-message[data-role="assistant"] > summary {
+  font-weight: 600;
+}
+.inspection-usage table {
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: var(--side);
+  border-radius: 12px;
+  border-spacing: 0;
+  padding: 6px 14px;
+}
+.inspection-usage :is(th, td) {
+  text-align: right;
+  padding: 6px 0;
+}
+.inspection-usage th {
+  font-weight: 400;
+  color: var(--muted);
+}
+.inspection-usage th:first-child {
+  text-align: left;
+}
+.inspection-usage tbody tr:last-child > * {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--text);
+}
+.inspection-config {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  font-size: 13px;
+  margin: 0;
+}
+.inspection-config dt,
+.trace-list time {
+  color: var(--muted);
+}
+.inspection-config dd {
+  margin: 0;
+}
+.inspection-content[data-timeline="true"] {
+  display: flex;
+  flex-direction: column;
+}
+.inspection-content[data-timeline="true"] .inspection-trace {
+  order: -1;
+}
+.trace-list li[data-failed="true"] > span {
+  color: var(--danger);
+}
+.trace-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.trace-list li {
+  position: relative;
+  padding: 8px 0;
+  display: flex;
+  gap: 12px;
+  line-height: 20px;
+}
+.trace-list li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--control-line);
+  margin: 6px 1px 0 5px;
+}
+.trace-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: -11px;
+  left: 8px;
+  border-left: 1px solid var(--line);
+}
+.trace-list li:is([data-kind="tool"], [data-kind="started"])::before {
+  background: var(--accent);
+}
+.trace-list li[data-kind="finished"]::before {
+  background: var(--text);
+}
+.trace-list li[data-failed="true"]::before {
+  background: var(--danger);
+}
+.trace-list time {
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.inspection-duty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  background: var(--side);
+  border-radius: 12px;
+}

@@ -1,0 +1,285 @@
+.discussion-destination {
+  display: inline-block;
+  max-width: min(100%, 15em);
+  vertical-align: bottom;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal.discussion-review[open] {
+  --inset: clamp(18px, 4vw, 26px);
+  width: min(610px, calc(100vw - 28px));
+  max-height: min(780px, calc(100dvh - 36px));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 22px;
+}
+.discussion-review > .modal-header {
+  padding: 20px var(--inset) 12px;
+}
+.discussion-review .modal-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.discussion-review .icon-button {
+  width: 30px;
+  height: 30px;
+  margin-right: -4px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.review-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 2px var(--inset) 18px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.review-progress[data-attention="true"] {
+  color: var(--warning);
+}
+.review-progress[data-ready="true"] {
+  color: var(--success);
+}
+.review-progress[data-paused="true"],
+.discussion-progress.incomplete.paused {
+  color: var(--danger);
+}
+.discussion-cause {
+  color: var(--text);
+  margin-left: 8px;
+}
+.review-pause {
+  color: var(--text);
+  padding: 12px 15px;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--page));
+}
+.review-state {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.review-state,
+.review-label,
+.review-choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.review-state svg,
+.review-choice svg {
+  flex: none;
+}
+.review-count {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.review-count strong {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+}
+.review-track {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  height: 4px;
+}
+.review-track span {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--line);
+  transition: background-color 280ms var(--ease-out);
+}
+.review-track [data-filled="true"] {
+  background: var(--success);
+}
+.review-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+  padding: 0 var(--inset) 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.review-feedback {
+  padding: 13px 16px 15px;
+  background: color-mix(in srgb, var(--accent-soft) 62%, var(--page));
+  border-radius: 14px;
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+}
+.review-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.review-feedback .review-label {
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.review-signatures > summary,
+.review-full-note > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.review-signatures > summary {
+  color: var(--text);
+  font-weight: 550;
+  padding: 6px 0 14px;
+}
+.review-signatures svg,
+.review-full-note svg:last-child {
+  color: var(--muted);
+  flex: none;
+}
+.review-names,
+.review-full-note summary span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--muted);
+}
+.review-names {
+  margin-left: 8px;
+  text-align: right;
+}
+.review-full-note[open] summary span,
+.review-signatures[open] .review-names {
+  visibility: hidden;
+}
+.review-full-note:not([open]) .review-label {
+  margin-bottom: 0;
+}
+.review-objection .text-button svg {
+  transform: rotate(90deg);
+  transition: transform 180ms var(--ease-out);
+}
+.review-objection [aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.review-signatures summary svg:last-child,
+.review-full-note summary svg:last-child {
+  transition: transform 180ms var(--ease-out);
+}
+.review-signatures[open] summary svg:last-child,
+.review-full-note[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.review-members {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.review-member {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 11px;
+  padding: 10px 0;
+}
+.review-member + .review-member {
+  border-top: 1px solid var(--line);
+}
+.review-avatar {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.review-name {
+  font-weight: 550;
+}
+.review-choice {
+  color: var(--muted);
+  font-size: 13px;
+  gap: 5px;
+}
+.review-member[data-position="agree"] .review-choice {
+  color: var(--success);
+}
+.review-member[data-position="object"] .review-choice {
+  color: var(--warning);
+}
+.review-objection {
+  grid-column: 2 / -1;
+  white-space: pre-wrap;
+  margin-bottom: 4px;
+}
+.review-objection [data-preview="true"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow: hidden;
+}
+.review-objection .text-button {
+  gap: 3px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+.review-proposal {
+  padding: 18px 0 6px;
+  border-top: 1px solid var(--line);
+}
+.review-proposal .markdown-body {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.review-proposal .markdown-body p {
+  white-space: pre-line;
+}
+.review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px var(--inset) 19px;
+  border-top: 1px solid var(--line);
+}
+.review-note {
+  min-width: 0;
+  color: var(--muted);
+  margin-right: auto;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.review-actions > button {
+  gap: 7px;
+  font-weight: 550;
+  border-radius: 11px;
+  padding-inline: 15px;
+}
+@media (max-width: 550px) {
+  .review-actions {
+    flex-wrap: wrap;
+    padding-block: 12px 15px;
+  }
+  .review-actions:has(.task-produce) .review-note {
+    flex-basis: 100%;
+  }
+  .review-actions > button {
+    padding-inline: 10px;
+  }
+}

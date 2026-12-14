@@ -1,0 +1,49 @@
+.agent-icon,
+.agent-monogram {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.compact-select.member-agent-picker {
+  width: 100%;
+  max-width: none;
+  min-height: 38px;
+  border: 1px solid var(--line);
+}
+.member-agent-picker > svg:last-child {
+  margin-left: auto;
+}
+.agent-icon {
+  object-fit: contain;
+}
+.agent-icon[data-runtime="kimiCode"] {
+  background: #182031;
+  padding: 2px;
+  border-radius: 4px;
+}
+:root[data-theme="dark"]
+  .agent-icon:is(
+    [data-runtime="cline"],
+    [data-runtime="pi"],
+    [data-runtime="kilo"],
+    [data-runtime="openCode"],
+    [data-runtime="copilotCli"]
+  ) {
+  /* 这五份原始素材是黑色轮廓，暗色主题使用白色轮廓。 */
+  filter: invert(1);
+}
+.agent-monogram {
+  display: inline-grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 650;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  line-height: 1;
+}
+.agent-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

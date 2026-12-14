@@ -1,0 +1,235 @@
+.account-heading,
+.account-actions,
+.account-search,
+.account-row summary {
+  display: flex;
+  align-items: center;
+}
+.account-heading {
+  justify-content: space-between;
+  gap: 12px;
+}
+.account-heading {
+  margin: 0 0 16px;
+}
+.account-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.account-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account-heading .secondary {
+  min-height: 33px;
+  padding: 5px 10px;
+}
+.account-refresh {
+  aspect-ratio: 1;
+  justify-content: center;
+}
+.account-filters {
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) max-content;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.account-search {
+  min-width: 0;
+  gap: 7px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.account-search:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+/* 低特异性规则放在前面，满足 Biome 的特异性顺序检查；目标元素互不重叠，显示不变。 */
+.accounts-page input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--text);
+}
+.accounts-page .account-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 7px 0;
+  outline: none;
+}
+.accounts-page .account-filters select {
+  width: auto;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.login-list {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: clip;
+}
+.login-list:empty {
+  display: none;
+}
+.account-row + .account-row {
+  border-top: 1px solid var(--line);
+}
+.account-row summary {
+  min-height: 55px;
+  padding: 8px 12px;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.account-row summary::-webkit-details-marker {
+  display: none;
+}
+.account-row summary:hover,
+.account-row[open] summary {
+  background: var(--side);
+}
+.account-row summary > svg {
+  flex: none;
+  color: var(--muted);
+}
+.account-row[open] summary > svg {
+  transform: rotate(180deg);
+}
+.account-title,
+.account-value {
+  display: grid;
+  gap: 3px;
+}
+.account-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-title strong,
+.account-value strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.account-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.accounts-page small,
+.quota-details small,
+.quota-details p {
+  color: var(--muted);
+}
+.account-detail,
+.account-add {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  font-size: 13px;
+}
+.account-add {
+  background: var(--side);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.account-add label,
+.account-metadata label {
+  display: grid;
+  gap: 4px;
+}
+.account-detail .account-edit {
+  justify-self: start;
+}
+.account-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.account-metadata label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.account-metadata input:not([type="checkbox"]) {
+  width: 145px;
+  max-width: 100%;
+}
+.account-empty {
+  display: grid;
+  gap: 7px;
+  padding: 24px 12px;
+  justify-items: center;
+  color: var(--muted);
+}
+.account-empty strong {
+  color: var(--text);
+  font-size: 14px;
+}
+.account-empty span,
+.quota-details {
+  font-size: 13px;
+}
+.unverified-logins {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.unverified-logins h4 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.unverified-logins ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unverified-logins li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.quota-details {
+  display: grid;
+  gap: 8px;
+}
+.quota-details p {
+  margin: 0;
+}
+.quota-metrics {
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+.quota-metrics > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.quota-metrics dt {
+  overflow-wrap: anywhere;
+}
+.quota-metrics dd {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.service-balance {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.service-balance > .field-hint,
+.service-balance > .text-button {
+  margin: 6px 0;
+}

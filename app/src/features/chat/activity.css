@@ -1,0 +1,315 @@
+.run-activity {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.activity-filter {
+  margin: 3px 7px 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font-size: 12px;
+}
+.activity-filter:hover,
+.activity-filter[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.activity-toggle,
+.activity-item,
+.task-link,
+.task-project-name,
+.task-counts,
+.task-team-title button,
+.activity-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.activity-toggle,
+.activity-item,
+.task-member,
+.task-link {
+  text-align: left;
+  border-radius: 10px;
+  transition: background 160ms ease;
+}
+.activity-toggle {
+  max-width: 100%;
+  padding: 5px 7px;
+  margin-left: -5px;
+  font-size: 13px;
+}
+.activity-toggle > span,
+.activity-item code,
+.activity-item strong,
+.task-link :is(small, strong),
+.task-member strong,
+.task-project-name strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.activity-toggle small,
+.task-link small,
+.task-counts,
+.task-member small,
+.task-team-title > span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  flex: none;
+}
+.step-chevron {
+  flex: none;
+  transition: transform 200ms var(--ease-out);
+}
+[aria-expanded="true"] .step-chevron {
+  transform: rotate(90deg);
+}
+.activity-list {
+  margin: 3px 0 2px 9px;
+  padding: 0 0 0 9px;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+.activity-list li {
+  animation: step-appear 220ms var(--ease-out);
+}
+.activity-item {
+  width: 100%;
+  padding: 7px 8px;
+  gap: 9px;
+  color: var(--muted);
+}
+.activity-item:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.activity-item > span,
+.task-link > span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  flex: 1;
+}
+.activity-item strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 450;
+}
+.activity-item code,
+.activity-item time {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.activity-item time {
+  flex: none;
+}
+.task-link > svg,
+.task-project-name svg {
+  color: var(--accent);
+  flex: none;
+}
+.activity-item > svg:first-child,
+.task-member[data-state="completed"] small {
+  color: var(--success);
+  flex: none;
+}
+.activity-item > svg.lucide-list-checks {
+  color: var(--muted);
+}
+.run-activity[data-live="true"] .activity-toggle > span,
+.activity-list [data-pending="true"] svg:first-child,
+.task-counts[data-live="true"] strong,
+.task-link small[data-live="true"],
+.task-member[data-state="running"] small {
+  color: var(--accent);
+}
+.activity-list [data-failed="true"] :is(strong, svg:first-child),
+.task-member:is([data-state="failed"], [data-state="interrupted"]) small,
+.task-counts .activity-error {
+  color: var(--danger);
+}
+.task-member[data-state] small[data-position="agreed"] {
+  color: var(--success);
+}
+.task-member[data-state] small[data-position="objected"],
+.task-member[data-state="completed"] small[data-position="waiting"] {
+  color: var(--warning);
+}
+.activity-detail {
+  position: relative;
+  background: var(--side);
+  border-radius: 11px;
+  padding: 11px 12px;
+  margin: 1px 5px 8px 8px;
+  animation: step-appear 170ms var(--ease-out);
+}
+.activity-detail pre {
+  max-height: 330px;
+  margin: 0;
+  overflow: auto;
+  user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font:
+    12px / 1.65 "Cascadia Mono",
+    Consolas,
+    monospace;
+}
+.activity-detail pre + pre {
+  border-top: 1px solid var(--line);
+  margin-top: 9px;
+  padding-top: 9px;
+}
+.activity-copy {
+  margin: 0 0 7px auto;
+  font-size: 11px;
+  gap: 4px;
+  color: var(--muted);
+}
+.activity-copy:hover {
+  color: var(--accent);
+}
+.task-link {
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  width: 100%;
+  padding: 12px 14px;
+  gap: 12px;
+  font-size: 14px;
+}
+.task-panel {
+  padding: 0 18px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: step-appear 260ms var(--ease-out);
+}
+.project-team + .project-team {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+.task-project-name {
+  font-size: 13px;
+  padding: 17px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.task-team-title {
+  position: relative;
+  padding: 18px 0;
+  overflow-wrap: anywhere;
+}
+.task-team-title h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 7px 0 0;
+  letter-spacing: -0.02em;
+}
+.task-team-title p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.task-team-title button {
+  font-size: 12px;
+  margin-top: 8px;
+  gap: 3px;
+}
+.task-counts {
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.task-members {
+  padding-top: 6px;
+}
+.task-member {
+  display: grid;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding: 11px 8px;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 4px 9px;
+  align-items: center;
+  font-size: 13px;
+}
+.task-member-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  grid-row: span 2;
+  align-self: start;
+}
+.task-member[data-state="running"] .task-member-icon::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  background: var(--accent);
+  border: 2px solid var(--page);
+  border-radius: 50%;
+  animation: member-live 1.65s ease-in-out infinite;
+}
+.task-identity {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 11px;
+}
+.task-member-duty,
+.task-member-text {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 12px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.task-member-duty {
+  color: var(--label);
+  -webkit-line-clamp: 2;
+}
+.activity-toggle:hover,
+.activity-item:enabled:hover,
+.task-link:hover,
+button.task-member:hover {
+  background: var(--side);
+}
+@keyframes member-live {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes step-appear {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container (max-width: 425px) {
+  .workspace-tabs:has(button:nth-child(5)) button svg {
+    display: none;
+  }
+}
+@container (max-width: 305px) {
+  .workspace-tabs:has(button:nth-child(5)) button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}

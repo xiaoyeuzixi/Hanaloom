@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-12-08.1",
+  "version": "2026-12-15.1",
   "presets": [
     {
       "id": "gpt-5.4",
@@ -24,7 +24,8 @@
       "contextWindow": 1050000,
       "outputLimit": "128,000",
       "imageInput": true,
-      "defaultEffort": "none"
+      "defaultEffort": "none",
+      "releaseDate": "2026-03-05"
     },
     {
       "id": "gpt-6.2-astra",
@@ -44,10 +45,12 @@
         "max"
       ],
       "sourceUrl": "https://developers.openai.com/api/docs/guides/deployment-checklist",
-      "checkedAt": "2026-12-07",
+      "checkedAt": "2026-12-10",
       "contextWindow": 1050000,
+      "codexDefaultContext": 272000,
       "outputLimit": "128,000",
-      "imageInput": true
+      "imageInput": true,
+      "releaseDate": "2026-11-17"
     },
     {
       "id": "deepseek-v4.1-flash-1017",
@@ -66,21 +69,38 @@
         "max"
       ],
       "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode/",
-      "checkedAt": "2026-12-07",
+      "checkedAt": "2026-12-10",
       "officialHost": "api.deepseek.com",
       "officialAliases": [
         "deepseek-flash",
         "deepseek-v4-flash",
         "deepseek-v4-flash-vision-exp"
       ],
-      "hints": [
-        "deepseek-v4.1-flash"
-      ],
-      "specUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "specUrl": "https://api-docs.deepseek.com/api/list-models/",
+      "contextWindow": 1048576,
       "contextLabel": "1M",
       "outputLimit": "384K",
       "imageInput": true,
-      "defaultEffort": "high"
+      "defaultEffort": "high",
+      "releaseDate": "2026-10-17"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "models": [
+        "deepseek-v4.1-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json",
+      "checkedAt": "2026-12-10",
+      "contextWindow": 1048576,
+      "contextLabel": "1M",
+      "imageInput": true,
+      "releaseDate": "2026-09-10"
     },
     {
       "id": "deepseek-v4-pro-0813",
@@ -99,17 +119,19 @@
         "max"
       ],
       "sourceUrl": "https://api-docs.deepseek.com/guides/thinking_mode/",
-      "checkedAt": "2026-12-07",
+      "checkedAt": "2026-12-10",
       "officialHost": "api.deepseek.com",
       "officialAliases": [
         "deepseek-v4-pro"
       ],
       "hints": [],
-      "specUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "specUrl": "https://api-docs.deepseek.com/api/list-models/",
+      "contextWindow": 1048576,
       "contextLabel": "1M",
       "outputLimit": "384K",
       "imageInput": false,
-      "defaultEffort": "high"
+      "defaultEffort": "high",
+      "releaseDate": "2026-08-13"
     },
     {
       "id": "kimi-k3.1-pro",
@@ -125,11 +147,14 @@
         "max"
       ],
       "sourceUrl": "https://platform.kimi.ai/docs/guide/use-reasoning-effort",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-15",
       "defaultEffort": "max",
       "specUrl": "https://platform.kimi.ai/docs/models",
       "contextLabel": "1M",
-      "imageInput": true
+      "imageInput": true,
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k3.1-pro.toml",
+      "releaseDate": "2026-10-23"
     },
     {
       "id": "claude-opus-5-5",
@@ -148,7 +173,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-opus-5-5.toml",
+      "releaseDate": "2026-09-22"
     },
     {
       "id": "claude-opus-5",
@@ -167,7 +197,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-opus-5.toml",
+      "releaseDate": "2026-07-24"
     },
     {
       "id": "claude-opus-4-8",
@@ -186,7 +221,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-opus-4-8.toml",
+      "releaseDate": "2026-05-28"
     },
     {
       "id": "claude-opus-4-7",
@@ -205,7 +245,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-opus-4-7.toml",
+      "releaseDate": "2026-04-16"
     },
     {
       "id": "claude-sonnet-5-5",
@@ -224,7 +269,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-sonnet-5-5.toml",
+      "releaseDate": "2026-09-28"
     },
     {
       "id": "claude-sonnet-5",
@@ -243,7 +293,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-sonnet-5.toml",
+      "releaseDate": "2026-06-30"
     },
     {
       "id": "claude-haiku-5-5",
@@ -262,7 +317,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-haiku-5-5.toml",
+      "releaseDate": "2026-10-07"
     },
     {
       "id": "claude-opus-4-6",
@@ -280,7 +340,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-opus-4-6.toml",
+      "releaseDate": "2026-02-05"
     },
     {
       "id": "claude-sonnet-4-6",
@@ -298,7 +363,12 @@
         "max"
       ],
       "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-15",
+      "contextWindow": 1000000,
+      "contextLabel": "1M",
+      "specUrl": "https://platform.claude.com/docs/en/models/overview",
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-sonnet-4-6.toml",
+      "releaseDate": "2026-02-17"
     },
     {
       "id": "glm-5.3",
@@ -317,11 +387,14 @@
       ],
       "sourceUrl": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
       "specUrl": "https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-15",
       "contextLabel": "1M",
       "outputLimit": "128K",
       "imageInput": false,
-      "defaultEffort": "max"
+      "defaultEffort": "max",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.3.toml",
+      "releaseDate": "2026-08-14"
     },
     {
       "id": "glm-5.3-flash",
@@ -338,11 +411,14 @@
       ],
       "sourceUrl": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
       "specUrl": "https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-15",
       "contextLabel": "1M",
       "outputLimit": "128K",
       "imageInput": true,
-      "defaultEffort": "max"
+      "defaultEffort": "max",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.3-flash.toml",
+      "releaseDate": "2026-08-26"
     },
     {
       "id": "glm-5.4",
@@ -359,11 +435,14 @@
       ],
       "sourceUrl": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
       "specUrl": "https://docs.bigmodel.cn/cn/guide/models/glm-5.4",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-15",
       "contextLabel": "1M",
       "outputLimit": "128K",
       "imageInput": true,
-      "defaultEffort": "max"
+      "defaultEffort": "max",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.4.toml",
+      "releaseDate": "2026-11-23"
     },
     {
       "id": "qwen4-max",
@@ -385,7 +464,5890 @@
       "contextWindow": 1000000,
       "outputLimit": "131,072（非思考） / 262,144（思考与输出合计）",
       "imageInput": true,
-      "defaultEffort": "high"
+      "defaultEffort": "high",
+      "releaseDate": "2026-11-16"
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "models": [
+        "gpt-6.1-sol"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      "checkedAt": "2026-12-10",
+      "contextWindow": 1050000,
+      "codexDefaultContext": 500000,
+      "releaseDate": "2026-09-29"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "checkedAt": "2026-12-10",
+      "contextWindow": 1050000,
+      "codexDefaultContext": 500000,
+      "releaseDate": "2026-11-17"
+    },
+    {
+      "id": "aion-3.0",
+      "models": [
+        "aion-3.0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-05",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/aion-labs/aion-3.0.toml"
+    },
+    {
+      "id": "aion-3.0-mini",
+      "models": [
+        "aion-3.0-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-14",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/aion-labs/aion-3.0-mini.toml"
+    },
+    {
+      "id": "apertus-v1.5-70b",
+      "models": [
+        "apertus-v1.5-70b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-24",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/swiss-ai/apertus-v1.5-70b.toml"
+    },
+    {
+      "id": "apertus-v1.5-8b",
+      "models": [
+        "apertus-v1.5-8b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/swiss-ai/apertus-v1.5-8b.toml"
+    },
+    {
+      "id": "apodex-1.1-mini",
+      "models": [
+        "apodex-1.1-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-24",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/apodex/apodex-1.1-mini.toml"
+    },
+    {
+      "id": "arrow-2",
+      "models": [
+        "arrow-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-16",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/quiverai/arrow-2.toml"
+    },
+    {
+      "id": "arrow-2-telos",
+      "models": [
+        "arrow-2-telos"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-16",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/quiverai/arrow-2-telos.toml"
+    },
+    {
+      "id": "asure-12b",
+      "models": [
+        "asure-12b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-19",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/trendyol/asure-12b.toml"
+    },
+    {
+      "id": "beam-1.0-501b-a23b",
+      "models": [
+        "beam-1.0-501b-a23b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-05",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/reflection/beam-1.0-501b-a23b.toml"
+    },
+    {
+      "id": "claude-fable-5",
+      "models": [
+        "claude-fable-5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-09",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-fable-5.toml"
+    },
+    {
+      "id": "claude-fable-5-1",
+      "models": [
+        "claude-fable-5-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-01",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-fable-5-1.toml"
+    },
+    {
+      "id": "claude-fable-5-2",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-09",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-fable-5-2.toml"
+    },
+    {
+      "id": "claude-mythos-5",
+      "models": [
+        "claude-mythos-5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-09",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-mythos-5.toml"
+    },
+    {
+      "id": "claude-mythos-5-1",
+      "models": [
+        "claude-mythos-5-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-01",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/anthropic/claude-mythos-5-1.toml"
+    },
+    {
+      "id": "clef",
+      "models": [
+        "clef"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-01",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cloudflare/clef.toml"
+    },
+    {
+      "id": "clef-flash",
+      "models": [
+        "clef-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-01",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cloudflare/clef-flash.toml"
+    },
+    {
+      "id": "cobuddy",
+      "models": [
+        "cobuddy"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-06",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/baidu/cobuddy.toml"
+    },
+    {
+      "id": "command-a-plus-05-2026",
+      "models": [
+        "command-a-plus-05-2026"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-20",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/command-a-plus-05-2026.toml"
+    },
+    {
+      "id": "daisyrose-27b",
+      "models": [
+        "daisyrose-27b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-18",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/radixark/daisyrose-27b.toml"
+    },
+    {
+      "id": "deep-research-max-preview-04-2026",
+      "models": [
+        "deep-research-max-preview-04-2026"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/deep-research-max-preview-04-2026.toml"
+    },
+    {
+      "id": "deep-research-preview-04-2026",
+      "models": [
+        "deep-research-preview-04-2026"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/deep-research-preview-04-2026.toml"
+    },
+    {
+      "id": "deepseek-ocr-2",
+      "models": [
+        "deepseek-ocr-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-27",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepseek/deepseek-ocr-2.toml"
+    },
+    {
+      "id": "deepseek-v4-flash-0423",
+      "models": [
+        "deepseek-v4-flash-0423"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-23",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepseek/deepseek-v4-flash-0423.toml"
+    },
+    {
+      "id": "deepseek-v4-flash-0731",
+      "models": [
+        "deepseek-v4-flash-0731"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-31",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepseek/deepseek-v4-flash-0731.toml"
+    },
+    {
+      "id": "deepseek-v4-pro-0423",
+      "models": [
+        "deepseek-v4-pro-0423"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-23",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepseek/deepseek-v4-pro-0423.toml"
+    },
+    {
+      "id": "diffusiongemma-26b-a4b-it",
+      "models": [
+        "diffusiongemma-26b-a4b-it"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-09",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/diffusiongemma-26b-a4b-it.toml"
+    },
+    {
+      "id": "ember-1",
+      "models": [
+        "ember-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/fireworks/ember-1.toml"
+    },
+    {
+      "id": "ergo-1.0",
+      "models": [
+        "ergo-1.0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-01",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/amazon/ergo-1.0.toml"
+    },
+    {
+      "id": "evon-v3.5",
+      "models": [
+        "evon-v3.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/gnani/evon-v3.5.toml"
+    },
+    {
+      "id": "flint",
+      "models": [
+        "flint"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-21",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/recursive/flint.toml"
+    },
+    {
+      "id": "fugu",
+      "models": [
+        "fugu"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-15",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/sakana/fugu.toml"
+    },
+    {
+      "id": "fugu-max",
+      "models": [
+        "fugu-max"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-11",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/sakana/fugu-max.toml"
+    },
+    {
+      "id": "fugu-ultra",
+      "models": [
+        "fugu-ultra"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-15",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/sakana/fugu-ultra.toml"
+    },
+    {
+      "id": "fugu-ultra-v2",
+      "models": [
+        "fugu-ultra-v2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-11",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/sakana/fugu-ultra-v2.toml"
+    },
+    {
+      "id": "gemini-3-pro-image",
+      "models": [
+        "gemini-3-pro-image"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-28",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3-pro-image.toml"
+    },
+    {
+      "id": "gemini-3.1-flash-image",
+      "models": [
+        "gemini-3.1-flash-image"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-28",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-flash-image.toml"
+    },
+    {
+      "id": "gemini-3.1-flash-image-preview",
+      "models": [
+        "gemini-3.1-flash-image-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-26",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-flash-image-preview.toml"
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-07",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-flash-lite.toml"
+    },
+    {
+      "id": "gemini-3.1-flash-lite-image",
+      "models": [
+        "gemini-3.1-flash-lite-image"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-30",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-flash-lite-image.toml"
+    },
+    {
+      "id": "gemini-3.1-flash-lite-preview",
+      "models": [
+        "gemini-3.1-flash-lite-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-03",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-flash-lite-preview.toml"
+    },
+    {
+      "id": "gemini-3.1-flash-live-preview",
+      "models": [
+        "gemini-3.1-flash-live-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-26",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-flash-live-preview.toml"
+    },
+    {
+      "id": "gemini-3.1-pro-preview",
+      "models": [
+        "gemini-3.1-pro-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-19",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-pro-preview.toml"
+    },
+    {
+      "id": "gemini-3.1-pro-preview-customtools",
+      "models": [
+        "gemini-3.1-pro-preview-customtools"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-19",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.1-pro-preview-customtools.toml"
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "models": [
+        "gemini-3.5-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-19",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.5-flash.toml"
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.5-flash-lite.toml"
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "models": [
+        "gemini-3.6-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.6-flash.toml"
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "models": [
+        "gemini-3.7-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-13",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.7-flash.toml"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-02",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.8-flash.toml"
+    },
+    {
+      "id": "gemini-3.8-live",
+      "models": [
+        "gemini-3.8-live"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-15",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.8-live.toml"
+    },
+    {
+      "id": "gemini-3.8-live-extended-thinking",
+      "models": [
+        "gemini-3.8-live-extended-thinking"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-15",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-3.8-live-extended-thinking.toml"
+    },
+    {
+      "id": "gemini-4-argon",
+      "models": [
+        "gemini-4-argon"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-13",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-4-argon.toml"
+    },
+    {
+      "id": "gemini-4-carbon",
+      "models": [
+        "gemini-4-carbon"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-10",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-4-carbon.toml"
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "models": [
+        "gemini-4-hydrogen"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-12",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-4-hydrogen.toml"
+    },
+    {
+      "id": "gemini-4-live",
+      "models": [
+        "gemini-4-live"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-02",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-4-live.toml"
+    },
+    {
+      "id": "gemini-4-neon",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-18",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-4-neon.toml"
+    },
+    {
+      "id": "gemini-flash-latest",
+      "models": [
+        "gemini-flash-latest"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-13",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-flash-latest.toml"
+    },
+    {
+      "id": "gemini-flash-lite-latest",
+      "models": [
+        "gemini-flash-lite-latest"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-flash-lite-latest.toml"
+    },
+    {
+      "id": "gemini-nano-banana-2.1",
+      "models": [
+        "gemini-nano-banana-2.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-06",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-nano-banana-2.1.toml"
+    },
+    {
+      "id": "gemini-nano-banana-3",
+      "models": [
+        "gemini-nano-banana-3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-08",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-nano-banana-3.toml"
+    },
+    {
+      "id": "gemini-omni-1.2-flash",
+      "models": [
+        "gemini-omni-1.2-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-05",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-omni-1.2-flash.toml"
+    },
+    {
+      "id": "gemini-robotics-er-1.6-preview",
+      "models": [
+        "gemini-robotics-er-1.6-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-14",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-robotics-er-1.6-preview.toml"
+    },
+    {
+      "id": "gemini-robotics-er-2-preview",
+      "models": [
+        "gemini-robotics-er-2-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-30",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-robotics-er-2-preview.toml"
+    },
+    {
+      "id": "gemini-robotics-er-2-streaming-preview",
+      "models": [
+        "gemini-robotics-er-2-streaming-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-30",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemini-robotics-er-2-streaming-preview.toml"
+    },
+    {
+      "id": "gemma-4-12b-it",
+      "models": [
+        "gemma-4-12b-it"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-09",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemma-4-12b-it.toml"
+    },
+    {
+      "id": "gemma-4-26b-a4b-it",
+      "models": [
+        "gemma-4-26b-a4b-it"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemma-4-26b-a4b-it.toml"
+    },
+    {
+      "id": "gemma-4-31b-it",
+      "models": [
+        "gemma-4-31b-it"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemma-4-31b-it.toml"
+    },
+    {
+      "id": "gemma-4-E2B-it",
+      "models": [
+        "gemma-4-E2B-it"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-02",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemma-4-E2B-it.toml"
+    },
+    {
+      "id": "gemma-4-E4B-it",
+      "models": [
+        "gemma-4-E4B-it"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-02",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/gemma-4-E4B-it.toml"
+    },
+    {
+      "id": "glimpse-1.0",
+      "models": [
+        "glimpse-1.0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-16",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/elorian-labs/glimpse-1.0.toml"
+    },
+    {
+      "id": "glm-4.7-flash",
+      "models": [
+        "glm-4.7-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-19",
+      "contextWindow": 202752,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-4.7-flash.toml"
+    },
+    {
+      "id": "glm-4.7-flashx",
+      "models": [
+        "glm-4.7-flashx"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-19",
+      "contextWindow": 202752,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-4.7-flashx.toml"
+    },
+    {
+      "id": "glm-5",
+      "models": [
+        "glm-5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-12",
+      "contextWindow": 202752,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.toml"
+    },
+    {
+      "id": "glm-5-turbo",
+      "models": [
+        "glm-5-turbo"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-16",
+      "contextWindow": 202752,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5-turbo.toml"
+    },
+    {
+      "id": "glm-5.1",
+      "models": [
+        "glm-5.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-07",
+      "contextWindow": 202752,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.1.toml"
+    },
+    {
+      "id": "glm-5.2",
+      "models": [
+        "glm-5.2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-13",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.2.toml"
+    },
+    {
+      "id": "glm-5.3-flashx",
+      "models": [
+        "glm-5.3-flashx"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-18",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.3-flashx.toml"
+    },
+    {
+      "id": "glm-5.3-flashx-legal",
+      "models": [
+        "glm-5.3-flashx-legal"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-02",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5.3-flashx-legal.toml"
+    },
+    {
+      "id": "glm-5v-turbo",
+      "models": [
+        "glm-5v-turbo"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-01",
+      "contextWindow": 202752,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/zhipuai/glm-5v-turbo.toml"
+    },
+    {
+      "id": "gpt-5.3-chat-latest",
+      "models": [
+        "gpt-5.3-chat-latest"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-03",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.3-chat-latest.toml"
+    },
+    {
+      "id": "gpt-5.3-codex",
+      "models": [
+        "gpt-5.3-codex"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-05",
+      "contextWindow": 400000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.3-codex.toml"
+    },
+    {
+      "id": "gpt-5.3-codex-spark",
+      "models": [
+        "gpt-5.3-codex-spark"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-05",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.3-codex-spark.toml"
+    },
+    {
+      "id": "gpt-5.4-image-2",
+      "models": [
+        "gpt-5.4-image-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-21",
+      "contextWindow": 272000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.4-image-2.toml"
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "models": [
+        "gpt-5.4-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-17",
+      "contextWindow": 400000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.4-mini.toml"
+    },
+    {
+      "id": "gpt-5.4-nano",
+      "models": [
+        "gpt-5.4-nano"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-17",
+      "contextWindow": 400000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.4-nano.toml"
+    },
+    {
+      "id": "gpt-5.4-pro",
+      "models": [
+        "gpt-5.4-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-05",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.4-pro.toml"
+    },
+    {
+      "id": "gpt-5.5",
+      "models": [
+        "gpt-5.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-23",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.5.toml"
+    },
+    {
+      "id": "gpt-5.5-instant",
+      "models": [
+        "gpt-5.5-instant"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-05",
+      "contextWindow": 400000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.5-instant.toml"
+    },
+    {
+      "id": "gpt-5.5-pro",
+      "models": [
+        "gpt-5.5-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-23",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.5-pro.toml"
+    },
+    {
+      "id": "gpt-5.6-cyber",
+      "models": [
+        "gpt-5.6-cyber"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-07",
+      "contextWindow": 400000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.6-cyber.toml"
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "models": [
+        "gpt-5.6-luna"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-09",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.6-luna.toml"
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "models": [
+        "gpt-5.6-sol"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-09",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.6-sol.toml"
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "models": [
+        "gpt-5.6-terra"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-09",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-5.6-terra.toml"
+    },
+    {
+      "id": "gpt-6-astra",
+      "models": [
+        "gpt-6-astra"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-04",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6-astra.toml"
+    },
+    {
+      "id": "gpt-6-astra-fast",
+      "models": [
+        "gpt-6-astra-fast"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-04",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6-astra-fast.toml"
+    },
+    {
+      "id": "gpt-6-astra-healthcare",
+      "models": [
+        "gpt-6-astra-healthcare"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6-astra-healthcare.toml"
+    },
+    {
+      "id": "gpt-6-cyber",
+      "models": [
+        "gpt-6-cyber"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-05",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6-cyber.toml"
+    },
+    {
+      "id": "gpt-6-luna",
+      "models": [
+        "gpt-6-luna"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6-luna.toml"
+    },
+    {
+      "id": "gpt-6-sol",
+      "models": [
+        "gpt-6-sol"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6-sol.toml"
+    },
+    {
+      "id": "gpt-6.1-sol-healthcare",
+      "models": [
+        "gpt-6.1-sol-healthcare"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6.1-sol-healthcare.toml"
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "models": [
+        "gpt-6.1-terra"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-26",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6.1-terra.toml"
+    },
+    {
+      "id": "gpt-6.2-astra-healthcare",
+      "models": [
+        "gpt-6.2-astra-healthcare"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6.2-astra-healthcare.toml"
+    },
+    {
+      "id": "gpt-6.2-sol-healthcare",
+      "models": [
+        "gpt-6.2-sol-healthcare"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-6.2-sol-healthcare.toml"
+    },
+    {
+      "id": "gpt-audio-1.5",
+      "models": [
+        "gpt-audio-1.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-audio-1.5.toml"
+    },
+    {
+      "id": "gpt-realtime-1.5",
+      "models": [
+        "gpt-realtime-1.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 32000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-realtime-1.5.toml"
+    },
+    {
+      "id": "gpt-realtime-2",
+      "models": [
+        "gpt-realtime-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-07",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-realtime-2.toml"
+    },
+    {
+      "id": "gpt-realtime-2.1",
+      "models": [
+        "gpt-realtime-2.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-06",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-realtime-2.1.toml"
+    },
+    {
+      "id": "gpt-realtime-2.1-mini",
+      "models": [
+        "gpt-realtime-2.1-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-06",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openai/gpt-realtime-2.1-mini.toml"
+    },
+    {
+      "id": "granite-4.2-8b",
+      "models": [
+        "granite-4.2-8b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-25",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/ibm/granite-4.2-8b.toml"
+    },
+    {
+      "id": "grok-4.20-0309-non-reasoning",
+      "models": [
+        "grok-4.20-0309-non-reasoning"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-09",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.20-0309-non-reasoning.toml"
+    },
+    {
+      "id": "grok-4.20-0309-reasoning",
+      "models": [
+        "grok-4.20-0309-reasoning"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-09",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.20-0309-reasoning.toml"
+    },
+    {
+      "id": "grok-4.20-multi-agent-0309",
+      "models": [
+        "grok-4.20-multi-agent-0309"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-09",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.20-multi-agent-0309.toml"
+    },
+    {
+      "id": "grok-4.3",
+      "models": [
+        "grok-4.3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-17",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.3.toml"
+    },
+    {
+      "id": "grok-4.5",
+      "models": [
+        "grok-4.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-08",
+      "contextWindow": 500000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.5.toml"
+    },
+    {
+      "id": "grok-4.6",
+      "models": [
+        "grok-4.6"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-12",
+      "contextWindow": 500000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.6.toml"
+    },
+    {
+      "id": "grok-4.7",
+      "models": [
+        "grok-4.7"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-21",
+      "contextWindow": 500000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-4.7.toml"
+    },
+    {
+      "id": "grok-build-0.1",
+      "models": [
+        "grok-build-0.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-16",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xai/grok-build-0.1.toml"
+    },
+    {
+      "id": "hy-mt2-1.8b",
+      "models": [
+        "hy-mt2-1.8b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-21",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy-mt2-1.8b.toml"
+    },
+    {
+      "id": "hy-mt2-30b-a3b",
+      "models": [
+        "hy-mt2-30b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-21",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy-mt2-30b-a3b.toml"
+    },
+    {
+      "id": "hy-mt2-7b",
+      "models": [
+        "hy-mt2-7b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-21",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy-mt2-7b.toml"
+    },
+    {
+      "id": "hy-mt3-1.8b",
+      "models": [
+        "hy-mt3-1.8b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy-mt3-1.8b.toml"
+    },
+    {
+      "id": "hy-mt3-30b-a3b",
+      "models": [
+        "hy-mt3-30b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy-mt3-30b-a3b.toml"
+    },
+    {
+      "id": "hy-mt3-7b",
+      "models": [
+        "hy-mt3-7b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-24",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy-mt3-7b.toml"
+    },
+    {
+      "id": "hy3",
+      "models": [
+        "hy3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-06",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy3.toml"
+    },
+    {
+      "id": "hy3-preview",
+      "models": [
+        "hy3-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-20",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy3-preview.toml"
+    },
+    {
+      "id": "hy4",
+      "models": [
+        "hy4"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-04",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy4.toml"
+    },
+    {
+      "id": "hy4-flash",
+      "models": [
+        "hy4-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-16",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy4-flash.toml"
+    },
+    {
+      "id": "hy4-preview",
+      "models": [
+        "hy4-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-28",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/tencent/hy4-preview.toml"
+    },
+    {
+      "id": "inkling",
+      "models": [
+        "inkling"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-15",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/thinkingmachines/inkling.toml"
+    },
+    {
+      "id": "inkling-2-mini",
+      "models": [
+        "inkling-2-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-20",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/thinkingmachines/inkling-2-mini.toml"
+    },
+    {
+      "id": "inkling-2-small",
+      "models": [
+        "inkling-2-small"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-05",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/thinkingmachines/inkling-2-small.toml"
+    },
+    {
+      "id": "inkling-small",
+      "models": [
+        "inkling-small"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-30",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/thinkingmachines/inkling-small.toml"
+    },
+    {
+      "id": "ising-calibration-1.5-31b",
+      "models": [
+        "ising-calibration-1.5-31b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-20",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/ising-calibration-1.5-31b.toml"
+    },
+    {
+      "id": "jamba-mini",
+      "models": [
+        "jamba-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-08",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/ai21/jamba-mini.toml"
+    },
+    {
+      "id": "kimi-k2.5",
+      "models": [
+        "kimi-k2.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-27",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k2.5.toml"
+    },
+    {
+      "id": "kimi-k2.6",
+      "models": [
+        "kimi-k2.6"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-20",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k2.6.toml"
+    },
+    {
+      "id": "kimi-k2.7-code",
+      "models": [
+        "kimi-k2.7-code"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-12",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k2.7-code.toml"
+    },
+    {
+      "id": "kimi-k2.7-code-highspeed",
+      "models": [
+        "kimi-k2.7-code-highspeed"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-12",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k2.7-code-highspeed.toml"
+    },
+    {
+      "id": "kimi-k2.8-preview",
+      "models": [
+        "kimi-k2.8-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-11",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k2.8-preview.toml"
+    },
+    {
+      "id": "kimi-k3",
+      "models": [
+        "kimi-k3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-16",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k3.toml"
+    },
+    {
+      "id": "kimi-k3.1-pro-highspeed",
+      "models": [
+        "kimi-k3.1-pro-highspeed"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-23",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moonshotai/kimi-k3.1-pro-highspeed.toml"
+    },
+    {
+      "id": "kolibri-1",
+      "models": [
+        "kolibri-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-03",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/aleph-alpha/kolibri-1.toml"
+    },
+    {
+      "id": "laguna-m.1",
+      "models": [
+        "laguna-m.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-28",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/poolside/laguna-m.1.toml"
+    },
+    {
+      "id": "laguna-s-2.1",
+      "models": [
+        "laguna-s-2.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/poolside/laguna-s-2.1.toml"
+    },
+    {
+      "id": "laguna-xs-2.1",
+      "models": [
+        "laguna-xs-2.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/poolside/laguna-xs-2.1.toml"
+    },
+    {
+      "id": "laguna-xs.2",
+      "models": [
+        "laguna-xs.2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-28",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/poolside/laguna-xs.2.toml"
+    },
+    {
+      "id": "lfm2-24b-a2b",
+      "models": [
+        "lfm2-24b-a2b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-24",
+      "contextWindow": 32768,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/liquid/lfm2-24b-a2b.toml"
+    },
+    {
+      "id": "lfm2.5-24b-a2b",
+      "models": [
+        "lfm2.5-24b-a2b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-13",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/liquid/lfm2.5-24b-a2b.toml"
+    },
+    {
+      "id": "lfm3-1.7b",
+      "models": [
+        "lfm3-1.7b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-27",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/liquid/lfm3-1.7b.toml"
+    },
+    {
+      "id": "lightonocr-2-1b",
+      "models": [
+        "lightonocr-2-1b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-16",
+      "contextWindow": 16384,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/lightonai/lightonocr-2-1b.toml"
+    },
+    {
+      "id": "lightonocr-3-0.8b",
+      "models": [
+        "lightonocr-3-0.8b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-08",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/lightonai/lightonocr-3-0.8b.toml"
+    },
+    {
+      "id": "ling-3.0-flash",
+      "models": [
+        "ling-3.0-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-23",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.0-flash.toml"
+    },
+    {
+      "id": "ling-3.0-flash-fin",
+      "models": [
+        "ling-3.0-flash-fin"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-27",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.0-flash-fin.toml"
+    },
+    {
+      "id": "ling-3.0-flash-sante",
+      "models": [
+        "ling-3.0-flash-sante"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-04",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.0-flash-sante.toml"
+    },
+    {
+      "id": "ling-3.0-flash-vl",
+      "models": [
+        "ling-3.0-flash-vl"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-10",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.0-flash-vl.toml"
+    },
+    {
+      "id": "ling-3.0-tiny",
+      "models": [
+        "ling-3.0-tiny"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-07",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.0-tiny.toml"
+    },
+    {
+      "id": "ling-3.1-flash",
+      "models": [
+        "ling-3.1-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-29",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.1-flash.toml"
+    },
+    {
+      "id": "ling-3.1-flash-1019",
+      "models": [
+        "ling-3.1-flash-1019"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-30",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.1-flash-1019.toml"
+    },
+    {
+      "id": "ling-3.2-flash",
+      "models": [
+        "ling-3.2-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-05",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/ling-3.2-flash.toml"
+    },
+    {
+      "id": "lingsante-3.1-air-vl",
+      "models": [
+        "lingsante-3.1-air-vl"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-19",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inclusionai/lingsante-3.1-air-vl.toml"
+    },
+    {
+      "id": "longcat-2.0",
+      "models": [
+        "longcat-2.0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-30",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meituan/longcat-2.0.toml"
+    },
+    {
+      "id": "longcat-2.5",
+      "models": [
+        "longcat-2.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-02",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meituan/longcat-2.5.toml"
+    },
+    {
+      "id": "longcat-2.5-preview",
+      "models": [
+        "longcat-2.5-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-25",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meituan/longcat-2.5-preview.toml"
+    },
+    {
+      "id": "lyria-3-clip-preview",
+      "models": [
+        "lyria-3-clip-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-25",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/lyria-3-clip-preview.toml"
+    },
+    {
+      "id": "lyria-3-pro-preview",
+      "models": [
+        "lyria-3-pro-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-25",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/lyria-3-pro-preview.toml"
+    },
+    {
+      "id": "lyria-3.5",
+      "models": [
+        "lyria-3.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-03",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/google/lyria-3.5.toml"
+    },
+    {
+      "id": "macaron-v1-tall",
+      "models": [
+        "macaron-v1-tall"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-21",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mindlab/macaron-v1-tall.toml"
+    },
+    {
+      "id": "macaron-v1-venti",
+      "models": [
+        "macaron-v1-venti"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-21",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mindlab/macaron-v1-venti.toml"
+    },
+    {
+      "id": "macaron-v1.1-venti",
+      "models": [
+        "macaron-v1.1-venti"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mindlab/macaron-v1.1-venti.toml"
+    },
+    {
+      "id": "mai-code-1-flash",
+      "models": [
+        "mai-code-1-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-02",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/microsoft/mai-code-1-flash.toml"
+    },
+    {
+      "id": "mai-code-1.1-flash",
+      "models": [
+        "mai-code-1.1-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-11",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/microsoft/mai-code-1.1-flash.toml"
+    },
+    {
+      "id": "mai-code-2",
+      "models": [
+        "mai-code-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-17",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/microsoft/mai-code-2.toml"
+    },
+    {
+      "id": "mai-code-2-flash",
+      "models": [
+        "mai-code-2-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-17",
+      "contextWindow": 1050000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/microsoft/mai-code-2-flash.toml"
+    },
+    {
+      "id": "mercury-2",
+      "models": [
+        "mercury-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-24",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inception/mercury-2.toml"
+    },
+    {
+      "id": "mercury-2.5",
+      "models": [
+        "mercury-2.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-08",
+      "contextWindow": 260000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inception/mercury-2.5.toml"
+    },
+    {
+      "id": "mercury-3",
+      "models": [
+        "mercury-3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-16",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inception/mercury-3.toml"
+    },
+    {
+      "id": "mercury-edit-2",
+      "models": [
+        "mercury-edit-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-30",
+      "contextWindow": 32000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inception/mercury-edit-2.toml"
+    },
+    {
+      "id": "mimo-v2-omni",
+      "models": [
+        "mimo-v2-omni"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-18",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2-omni.toml"
+    },
+    {
+      "id": "mimo-v2-pro",
+      "models": [
+        "mimo-v2-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-18",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2-pro.toml"
+    },
+    {
+      "id": "mimo-v2.5",
+      "models": [
+        "mimo-v2.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.5.toml"
+    },
+    {
+      "id": "mimo-v2.5-pro",
+      "models": [
+        "mimo-v2.5-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.5-pro.toml"
+    },
+    {
+      "id": "mimo-v2.5-pro-ultraspeed",
+      "models": [
+        "mimo-v2.5-pro-ultraspeed"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-08",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.5-pro-ultraspeed.toml"
+    },
+    {
+      "id": "mimo-v2.6-flash",
+      "models": [
+        "mimo-v2.6-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.6-flash.toml"
+    },
+    {
+      "id": "mimo-v2.6-flash-mopd",
+      "models": [
+        "mimo-v2.6-flash-mopd"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-27",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.6-flash-mopd.toml"
+    },
+    {
+      "id": "mimo-v2.6-pro",
+      "models": [
+        "mimo-v2.6-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.6-pro.toml"
+    },
+    {
+      "id": "mimo-v2.6-pro-ultraspeed",
+      "models": [
+        "mimo-v2.6-pro-ultraspeed"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/xiaomi/mimo-v2.6-pro-ultraspeed.toml"
+    },
+    {
+      "id": "minicpm-v-4.7-1b",
+      "models": [
+        "minicpm-v-4.7-1b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-06",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openbmb/minicpm-v-4.7-1b.toml"
+    },
+    {
+      "id": "minicpm-v-4.7-35b-a3b",
+      "models": [
+        "minicpm-v-4.7-35b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-07",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openbmb/minicpm-v-4.7-35b-a3b.toml"
+    },
+    {
+      "id": "minicpm5-1b",
+      "models": [
+        "minicpm5-1b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-19",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openbmb/minicpm5-1b.toml"
+    },
+    {
+      "id": "minicpm5-2b",
+      "models": [
+        "minicpm5-2b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-06",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/openbmb/minicpm5-2b.toml"
+    },
+    {
+      "id": "MiniMax-M2-Her",
+      "models": [
+        "MiniMax-M2-Her"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-23",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M2-Her.toml"
+    },
+    {
+      "id": "MiniMax-M2.5",
+      "models": [
+        "MiniMax-M2.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-12",
+      "contextWindow": 204800,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M2.5.toml"
+    },
+    {
+      "id": "MiniMax-M2.5-highspeed",
+      "models": [
+        "MiniMax-M2.5-highspeed"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-13",
+      "contextWindow": 204800,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M2.5-highspeed.toml"
+    },
+    {
+      "id": "MiniMax-M2.7",
+      "models": [
+        "MiniMax-M2.7"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-18",
+      "contextWindow": 204800,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M2.7.toml"
+    },
+    {
+      "id": "MiniMax-M2.7-highspeed",
+      "models": [
+        "MiniMax-M2.7-highspeed"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-18",
+      "contextWindow": 204800,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M2.7-highspeed.toml"
+    },
+    {
+      "id": "MiniMax-M3",
+      "models": [
+        "MiniMax-M3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-01",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M3.toml"
+    },
+    {
+      "id": "MiniMax-M3.1-Flash",
+      "models": [
+        "MiniMax-M3.1-Flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-19",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M3.1-Flash.toml"
+    },
+    {
+      "id": "MiniMax-M3.1-Flash-Preview",
+      "models": [
+        "MiniMax-M3.1-Flash-Preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-27",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M3.1-Flash-Preview.toml"
+    },
+    {
+      "id": "MiniMax-M4",
+      "models": [
+        "MiniMax-M4"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-03",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/minimax/MiniMax-M4.toml"
+    },
+    {
+      "id": "mistral-large-4",
+      "models": [
+        "mistral-large-4"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-05",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-large-4.toml"
+    },
+    {
+      "id": "mistral-medium-2604",
+      "models": [
+        "mistral-medium-2604"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-28",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-medium-2604.toml"
+    },
+    {
+      "id": "mistral-medium-3-5",
+      "models": [
+        "mistral-medium-3-5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-28",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-medium-3-5.toml"
+    },
+    {
+      "id": "mistral-medium-latest",
+      "models": [
+        "mistral-medium-latest"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-28",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-medium-latest.toml"
+    },
+    {
+      "id": "mistral-moderation-2603",
+      "models": [
+        "mistral-moderation-2603"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-01",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-moderation-2603.toml"
+    },
+    {
+      "id": "mistral-small-2603",
+      "models": [
+        "mistral-small-2603"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-16",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-small-2603.toml"
+    },
+    {
+      "id": "mistral-small-latest",
+      "models": [
+        "mistral-small-latest"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-16",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mistral/mistral-small-latest.toml"
+    },
+    {
+      "id": "moondream3.1-9b-a2b",
+      "models": [
+        "moondream3.1-9b-a2b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-07",
+      "contextWindow": 32768,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/moondream/moondream3.1-9b-a2b.toml"
+    },
+    {
+      "id": "motif-3",
+      "models": [
+        "motif-3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-07",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/motif-technologies/motif-3.toml"
+    },
+    {
+      "id": "muse-ember-1.0",
+      "models": [
+        "muse-ember-1.0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-09",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-ember-1.0.toml"
+    },
+    {
+      "id": "muse-ember-1.1",
+      "models": [
+        "muse-ember-1.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-08",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-ember-1.1.toml"
+    },
+    {
+      "id": "muse-glimmer-30b",
+      "models": [
+        "muse-glimmer-30b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-10",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-glimmer-30b.toml"
+    },
+    {
+      "id": "muse-spark-1.1",
+      "models": [
+        "muse-spark-1.1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-08",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-spark-1.1.toml"
+    },
+    {
+      "id": "muse-spark-1.2",
+      "models": [
+        "muse-spark-1.2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-05",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-spark-1.2.toml"
+    },
+    {
+      "id": "muse-spark-1.3",
+      "models": [
+        "muse-spark-1.3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-02",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-spark-1.3.toml"
+    },
+    {
+      "id": "muse-spark-open",
+      "models": [
+        "muse-spark-open"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-spark-open.toml"
+    },
+    {
+      "id": "muse-wonder-1.0",
+      "models": [
+        "muse-wonder-1.0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-12",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-wonder-1.0.toml"
+    },
+    {
+      "id": "muse-wonder-full",
+      "models": [
+        "muse-wonder-full"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-12",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meta/muse-wonder-full.toml"
+    },
+    {
+      "id": "nemotron-3-content-safety",
+      "models": [
+        "nemotron-3-content-safety"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-16",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3-content-safety.toml"
+    },
+    {
+      "id": "nemotron-3-nano-omni-30b-a3b-reasoning",
+      "models": [
+        "nemotron-3-nano-omni-30b-a3b-reasoning"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-28",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.toml"
+    },
+    {
+      "id": "nemotron-3-super-120b-a12b",
+      "models": [
+        "nemotron-3-super-120b-a12b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-11",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3-super-120b-a12b.toml"
+    },
+    {
+      "id": "nemotron-3-ultra-550b-a55b",
+      "models": [
+        "nemotron-3-ultra-550b-a55b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-04",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3-ultra-550b-a55b.toml"
+    },
+    {
+      "id": "nemotron-3.5-bolt-e4b",
+      "models": [
+        "nemotron-3.5-bolt-e4b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-23",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3.5-bolt-e4b.toml"
+    },
+    {
+      "id": "nemotron-3.5-content-safety",
+      "models": [
+        "nemotron-3.5-content-safety"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-02",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3.5-content-safety.toml"
+    },
+    {
+      "id": "nemotron-3.5-lightning",
+      "models": [
+        "nemotron-3.5-lightning"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-11",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3.5-lightning.toml"
+    },
+    {
+      "id": "nemotron-3.5-super-120b-a12b",
+      "models": [
+        "nemotron-3.5-super-120b-a12b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3.5-super-120b-a12b.toml"
+    },
+    {
+      "id": "nemotron-3.5-super-vl-120b-a12b",
+      "models": [
+        "nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3.5-super-vl-120b-a12b.toml"
+    },
+    {
+      "id": "nemotron-3.5-transcribe-30b-a4b",
+      "models": [
+        "nemotron-3.5-transcribe-30b-a4b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-28",
+      "contextWindow": 65536,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-3.5-transcribe-30b-a4b.toml"
+    },
+    {
+      "id": "nemotron-cascade-2-30b-a3b",
+      "models": [
+        "nemotron-cascade-2-30b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-19",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-cascade-2-30b-a3b.toml"
+    },
+    {
+      "id": "nemotron-content-safety-reasoning-4b",
+      "models": [
+        "nemotron-content-safety-reasoning-4b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-22",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-content-safety-reasoning-4b.toml"
+    },
+    {
+      "id": "nemotron-voicechat",
+      "models": [
+        "nemotron-voicechat"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-16",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/nemotron-voicechat.toml"
+    },
+    {
+      "id": "nex-n2-pro",
+      "models": [
+        "nex-n2-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nex-agi/nex-n2-pro.toml"
+    },
+    {
+      "id": "north-mini-code-1-0",
+      "models": [
+        "north-mini-code-1-0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-09",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/north-mini-code-1-0.toml"
+    },
+    {
+      "id": "north-small-translate-1-0",
+      "models": [
+        "north-small-translate-1-0"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-09",
+      "contextWindow": 16000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/north-small-translate-1-0.toml"
+    },
+    {
+      "id": "nova-2-5-sonic",
+      "models": [
+        "nova-2-5-sonic"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-05",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/amazon/nova-2-5-sonic.toml"
+    },
+    {
+      "id": "olala-mini-7a1b",
+      "models": [
+        "olala-mini-7a1b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-18",
+      "contextWindow": 32000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/ovh/olala-mini-7a1b.toml"
+    },
+    {
+      "id": "openpangu-2.0-flash",
+      "models": [
+        "openpangu-2.0-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-30",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/huawei/openpangu-2.0-flash.toml"
+    },
+    {
+      "id": "openpangu-2.0-pro",
+      "models": [
+        "openpangu-2.0-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-31",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/huawei/openpangu-2.0-pro.toml"
+    },
+    {
+      "id": "orion-plus",
+      "models": [
+        "orion-plus"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/substrate-ai/orion-plus.toml"
+    },
+    {
+      "id": "orion-pro",
+      "models": [
+        "orion-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/substrate-ai/orion-pro.toml"
+    },
+    {
+      "id": "ornith-1.0-31b",
+      "models": [
+        "ornith-1.0-31b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-25",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepreinforce/ornith-1.0-31b.toml"
+    },
+    {
+      "id": "ornith-1.0-35b",
+      "models": [
+        "ornith-1.0-35b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-25",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepreinforce/ornith-1.0-35b.toml"
+    },
+    {
+      "id": "ornith-1.0-397b",
+      "models": [
+        "ornith-1.0-397b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-25",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepreinforce/ornith-1.0-397b.toml"
+    },
+    {
+      "id": "ornith-1.0-9b",
+      "models": [
+        "ornith-1.0-9b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-25",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepreinforce/ornith-1.0-9b.toml"
+    },
+    {
+      "id": "ornith-1.5-122b",
+      "models": [
+        "ornith-1.5-122b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-20",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepreinforce/ornith-1.5-122b.toml"
+    },
+    {
+      "id": "ornith-1.5-35b-a3b",
+      "models": [
+        "ornith-1.5-35b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-18",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/deepreinforce/ornith-1.5-35b-a3b.toml"
+    },
+    {
+      "id": "palmyra-vision-7b",
+      "models": [
+        "palmyra-vision-7b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-26",
+      "contextWindow": 4096,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/writer/palmyra-vision-7b.toml"
+    },
+    {
+      "id": "pareto",
+      "models": [
+        "pareto"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-17",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/unbiased/pareto.toml"
+    },
+    {
+      "id": "pareto-26.10",
+      "models": [
+        "pareto-26.10"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/unbiased/pareto-26.10.toml"
+    },
+    {
+      "id": "particle-1",
+      "models": [
+        "particle-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-28",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/particle-ai/particle-1.toml"
+    },
+    {
+      "id": "pegasus1.5",
+      "models": [
+        "pegasus1.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-19",
+      "contextWindow": 261120,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/twelvelabs/pegasus1.5.toml"
+    },
+    {
+      "id": "perceptron-mk1",
+      "models": [
+        "perceptron-mk1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-12",
+      "contextWindow": 32768,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/perceptron/perceptron-mk1.toml"
+    },
+    {
+      "id": "perceptron-mk1.5",
+      "models": [
+        "perceptron-mk1.5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-25",
+      "contextWindow": 36864,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/perceptron/perceptron-mk1.5.toml"
+    },
+    {
+      "id": "phonellm-mini-alpha-2",
+      "models": [
+        "phonellm-mini-alpha-2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/pipecat-ai/phonellm-mini-alpha-2.toml"
+    },
+    {
+      "id": "qwen3-coder-next",
+      "models": [
+        "qwen3-coder-next"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-03",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3-coder-next.toml"
+    },
+    {
+      "id": "qwen3.5-0.8b",
+      "models": [
+        "qwen3.5-0.8b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-0.8b.toml"
+    },
+    {
+      "id": "qwen3.5-122b-a10b",
+      "models": [
+        "qwen3.5-122b-a10b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-122b-a10b.toml"
+    },
+    {
+      "id": "qwen3.5-27b",
+      "models": [
+        "qwen3.5-27b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-27b.toml"
+    },
+    {
+      "id": "qwen3.5-2b",
+      "models": [
+        "qwen3.5-2b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-2b.toml"
+    },
+    {
+      "id": "qwen3.5-35b-a3b",
+      "models": [
+        "qwen3.5-35b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-35b-a3b.toml"
+    },
+    {
+      "id": "qwen3.5-35b-a3b-base",
+      "models": [
+        "qwen3.5-35b-a3b-base"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-24",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-35b-a3b-base.toml"
+    },
+    {
+      "id": "qwen3.5-397b-a17b",
+      "models": [
+        "qwen3.5-397b-a17b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-15",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-397b-a17b.toml"
+    },
+    {
+      "id": "qwen3.5-4b",
+      "models": [
+        "qwen3.5-4b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-02",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-4b.toml"
+    },
+    {
+      "id": "qwen3.5-9b",
+      "models": [
+        "qwen3.5-9b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-9b.toml"
+    },
+    {
+      "id": "qwen3.5-9b-base",
+      "models": [
+        "qwen3.5-9b-base"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-26",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-9b-base.toml"
+    },
+    {
+      "id": "qwen3.5-flash",
+      "models": [
+        "qwen3.5-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-23",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-flash.toml"
+    },
+    {
+      "id": "qwen3.5-omni-flash",
+      "models": [
+        "qwen3.5-omni-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-30",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-omni-flash.toml"
+    },
+    {
+      "id": "qwen3.5-omni-plus",
+      "models": [
+        "qwen3.5-omni-plus"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-30",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-omni-plus.toml"
+    },
+    {
+      "id": "qwen3.5-plus",
+      "models": [
+        "qwen3.5-plus"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-16",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.5-plus.toml"
+    },
+    {
+      "id": "qwen3.6-27b",
+      "models": [
+        "qwen3.6-27b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-22",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.6-27b.toml"
+    },
+    {
+      "id": "qwen3.6-35b-a3b",
+      "models": [
+        "qwen3.6-35b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-17",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.6-35b-a3b.toml"
+    },
+    {
+      "id": "qwen3.6-flash",
+      "models": [
+        "qwen3.6-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-27",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.6-flash.toml"
+    },
+    {
+      "id": "qwen3.6-max-preview",
+      "models": [
+        "qwen3.6-max-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-20",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.6-max-preview.toml"
+    },
+    {
+      "id": "qwen3.6-plus",
+      "models": [
+        "qwen3.6-plus"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-02",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.6-plus.toml"
+    },
+    {
+      "id": "qwen3.7-flash",
+      "models": [
+        "qwen3.7-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-15",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.7-flash.toml"
+    },
+    {
+      "id": "qwen3.7-max",
+      "models": [
+        "qwen3.7-max"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-21",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.7-max.toml"
+    },
+    {
+      "id": "qwen3.7-plus",
+      "models": [
+        "qwen3.7-plus"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-02",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.7-plus.toml"
+    },
+    {
+      "id": "qwen3.8-2.4t-a95b",
+      "models": [
+        "qwen3.8-2.4t-a95b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-12",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-2.4t-a95b.toml"
+    },
+    {
+      "id": "qwen3.8-27b",
+      "models": [
+        "qwen3.8-27b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-14",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-27b.toml"
+    },
+    {
+      "id": "qwen3.8-flash",
+      "models": [
+        "qwen3.8-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-26",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-flash.toml"
+    },
+    {
+      "id": "qwen3.8-flash-next",
+      "models": [
+        "qwen3.8-flash-next"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-27",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-flash-next.toml"
+    },
+    {
+      "id": "qwen3.8-max",
+      "models": [
+        "qwen3.8-max"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-03",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-max.toml"
+    },
+    {
+      "id": "qwen3.8-max-0902",
+      "models": [
+        "qwen3.8-max-0902"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-02",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-max-0902.toml"
+    },
+    {
+      "id": "qwen3.8-max-preview",
+      "models": [
+        "qwen3.8-max-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-19",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-max-preview.toml"
+    },
+    {
+      "id": "qwen3.8-max-prime",
+      "models": [
+        "qwen3.8-max-prime"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-23",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-max-prime.toml"
+    },
+    {
+      "id": "qwen3.8-omni-flash",
+      "models": [
+        "qwen3.8-omni-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-17",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen3.8-omni-flash.toml"
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-04",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen4-35b-a3b.toml"
+    },
+    {
+      "id": "qwen4-max-preview",
+      "models": [
+        "qwen4-max-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-11",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/alibaba/qwen4-max-preview.toml"
+    },
+    {
+      "id": "reka-edge",
+      "models": [
+        "reka-edge"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-03-11",
+      "contextWindow": 16384,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/rekaai/reka-edge.toml"
+    },
+    {
+      "id": "restyler-1",
+      "models": [
+        "restyler-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-02",
+      "contextWindow": 4096,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/meragpt/restyler-1.toml"
+    },
+    {
+      "id": "ripple-65b-preview",
+      "models": [
+        "ripple-65b-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-04",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/ricursiveai/ripple-65b-preview.toml"
+    },
+    {
+      "id": "riva-translate-4b-instruct-v2",
+      "models": [
+        "riva-translate-4b-instruct-v2"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-27",
+      "contextWindow": 8192,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/nvidia/riva-translate-4b-instruct-v2.toml"
+    },
+    {
+      "id": "sakana-namazu",
+      "models": [
+        "sakana-namazu"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-03",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/sakana/sakana-namazu.toml"
+    },
+    {
+      "id": "sarvam-105b",
+      "models": [
+        "sarvam-105b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-18",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/sarvam/sarvam-105b.toml"
+    },
+    {
+      "id": "schematron-v2-small",
+      "models": [
+        "schematron-v2-small"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-16",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inference-net/schematron-v2-small.toml"
+    },
+    {
+      "id": "schematron-v2-turbo",
+      "models": [
+        "schematron-v2-turbo"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-16",
+      "contextWindow": 128000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/inference-net/schematron-v2-turbo.toml"
+    },
+    {
+      "id": "seed-2.0-code",
+      "models": [
+        "seed-2.0-code"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-14",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.0-code.toml"
+    },
+    {
+      "id": "seed-2.0-lite",
+      "models": [
+        "seed-2.0-lite"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-14",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.0-lite.toml"
+    },
+    {
+      "id": "seed-2.0-mini",
+      "models": [
+        "seed-2.0-mini"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-14",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.0-mini.toml"
+    },
+    {
+      "id": "seed-2.0-pro",
+      "models": [
+        "seed-2.0-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-14",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.0-pro.toml"
+    },
+    {
+      "id": "seed-2.1-lite",
+      "models": [
+        "seed-2.1-lite"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-15",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.1-lite.toml"
+    },
+    {
+      "id": "seed-2.1-pro",
+      "models": [
+        "seed-2.1-pro"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-23",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.1-pro.toml"
+    },
+    {
+      "id": "seed-2.1-turbo",
+      "models": [
+        "seed-2.1-turbo"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-23",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-2.1-turbo.toml"
+    },
+    {
+      "id": "seed-character",
+      "models": [
+        "seed-character"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-23",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-character.toml"
+    },
+    {
+      "id": "seed-evolving",
+      "models": [
+        "seed-evolving"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-06-23",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/bytedance-seed/seed-evolving.toml"
+    },
+    {
+      "id": "solar-mini-4-5",
+      "models": [
+        "solar-mini-4-5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-03",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/upstage/solar-mini-4-5.toml"
+    },
+    {
+      "id": "solar-mini4",
+      "models": [
+        "solar-mini4"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-22",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/upstage/solar-mini4.toml"
+    },
+    {
+      "id": "solar-pro3",
+      "models": [
+        "solar-pro3"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-26",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/upstage/solar-pro3.toml"
+    },
+    {
+      "id": "solar-pro4",
+      "models": [
+        "solar-pro4"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-06",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/upstage/solar-pro4.toml"
+    },
+    {
+      "id": "span-02",
+      "models": [
+        "span-02"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-15",
+      "contextWindow": 131072,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/respan/span-02.toml"
+    },
+    {
+      "id": "step-3.5-flash",
+      "models": [
+        "step-3.5-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-29",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/stepfun/step-3.5-flash.toml"
+    },
+    {
+      "id": "step-3.5-flash-2603",
+      "models": [
+        "step-3.5-flash-2603"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-02",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/stepfun/step-3.5-flash-2603.toml"
+    },
+    {
+      "id": "step-3.7-flash",
+      "models": [
+        "step-3.7-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-05-29",
+      "contextWindow": 256000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/stepfun/step-3.7-flash.toml"
+    },
+    {
+      "id": "step-5",
+      "models": [
+        "step-5"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-01",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/stepfun/step-5.toml"
+    },
+    {
+      "id": "step-5-preview",
+      "models": [
+        "step-5-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-16",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/stepfun/step-5-preview.toml"
+    },
+    {
+      "id": "subq-savant-1.4",
+      "models": [
+        "subq-savant-1.4"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-12-02",
+      "contextWindow": 4194304,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/subquadratic/subq-savant-1.4.toml"
+    },
+    {
+      "id": "ternary-bonsai-27b",
+      "models": [
+        "ternary-bonsai-27b"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-07-04",
+      "contextWindow": 262144,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/prism-ml/ternary-bonsai-27b.toml"
+    },
+    {
+      "id": "tiny-aya-earth",
+      "models": [
+        "tiny-aya-earth"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-17",
+      "contextWindow": 8000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/tiny-aya-earth.toml"
+    },
+    {
+      "id": "tiny-aya-fire",
+      "models": [
+        "tiny-aya-fire"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-17",
+      "contextWindow": 8000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/tiny-aya-fire.toml"
+    },
+    {
+      "id": "tiny-aya-global",
+      "models": [
+        "tiny-aya-global"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-17",
+      "contextWindow": 8000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/tiny-aya-global.toml"
+    },
+    {
+      "id": "tiny-aya-water",
+      "models": [
+        "tiny-aya-water"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-02-17",
+      "contextWindow": 8000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/cohere/tiny-aya-water.toml"
+    },
+    {
+      "id": "toast-1",
+      "models": [
+        "toast-1"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-08-13",
+      "contextWindow": 131000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/mixedbread/toast-1.toml"
+    },
+    {
+      "id": "trinity-large-preview",
+      "models": [
+        "trinity-large-preview"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-01-27",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/arcee-ai/trinity-large-preview.toml"
+    },
+    {
+      "id": "trinity-large-thinking",
+      "models": [
+        "trinity-large-thinking"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-04-01",
+      "contextWindow": 524288,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/arcee-ai/trinity-large-thinking.toml"
+    },
+    {
+      "id": "turion-extract-alpha",
+      "models": [
+        "turion-extract-alpha"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-10-25",
+      "contextWindow": 16384,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/turion/turion-extract-alpha.toml"
+    },
+    {
+      "id": "ultramarine-1-flash",
+      "models": [
+        "ultramarine-1-flash"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-11-12",
+      "contextWindow": 1048576,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/paperinstruments/ultramarine-1-flash.toml"
+    },
+    {
+      "id": "viv-fast",
+      "models": [
+        "viv-fast"
+      ],
+      "protocols": [
+        "openAiChat",
+        "openAiResponses",
+        "anthropic",
+        "gemini"
+      ],
+      "efforts": [],
+      "sourceUrl": "https://models.dev/",
+      "checkedAt": "2026-12-15",
+      "releaseDate": "2026-09-21",
+      "contextWindow": 1000000,
+      "contextCatalogUrl": "https://github.com/anomalyco/models.dev/blob/9f1837d40be295717833cca5f3baf2d478f4e38b/models/vivgrid/viv-fast.toml"
     }
   ]
 }

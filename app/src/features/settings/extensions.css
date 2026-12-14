@@ -1,0 +1,227 @@
+.settings-content:has(> .extension-settings) {
+  padding: 0;
+}
+.extension-settings {
+  padding: 12px 22px 20px;
+}
+.external-mcp-settings {
+  margin: 0 22px 8px;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  justify-items: start;
+}
+.external-mcp-settings header {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.external-mcp-settings h3 {
+  margin: 0 0 5px;
+  font-size: 1.05rem;
+}
+.external-mcp-settings p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.external-mcp-settings select {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 8px;
+}
+.external-mcp-config {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+.external-mcp-config textarea {
+  min-height: 7rem;
+  max-height: 12rem;
+  resize: vertical;
+  font:
+    12px / 1.55 Consolas,
+    monospace;
+}
+.external-mcp-config > div,
+.external-mcp-settings .secondary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.extension-heading,
+.extension-item-actions,
+.extension-heading button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.extension-heading {
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.extension-heading h3 {
+  margin: 0 0 5px;
+  font-size: 1.05rem;
+}
+.extension-heading p,
+.extension-info small,
+.extension-status,
+.extension-form small,
+.extension-item :where(li) small {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.extension-heading p {
+  margin: 0;
+}
+.extension-heading button {
+  flex-shrink: 0;
+}
+.extension-empty {
+  display: grid;
+  justify-items: center;
+  padding: 35px 12px;
+  color: var(--muted);
+  gap: 8px;
+}
+.extension-empty p {
+  margin: 0;
+}
+.extension-status:empty {
+  margin: 0;
+}
+.package-sources {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.installed-extensions:has(.extension-item) + .local-skills {
+  margin-top: 20px;
+}
+.skill-group-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.skill-group-title small,
+.extension-description {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.skill-group-title small {
+  margin-inline-start: 4px;
+}
+.skill-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+}
+.skill-list-heading label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.skill-list-heading h4 {
+  margin-inline-end: auto;
+}
+.installed-extensions .skill-list-heading button:enabled {
+  color: var(--danger);
+}
+.skill-list label,
+.skill-list input[type="checkbox"] {
+  cursor: pointer;
+}
+.skill-list input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.extension-description p {
+  margin: 4px 0;
+  line-height: 1.5;
+}
+.extension-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.extension-item:has(> input) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+.extension-item > input[type="checkbox"] {
+  align-self: start;
+  margin-block-start: 3px;
+}
+.extension-info,
+.extension-form,
+.extension-form label {
+  display: grid;
+  gap: 5px;
+}
+.extension-info {
+  overflow-wrap: anywhere;
+}
+.extension-form {
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.extension-form .modal-actions {
+  padding: 0;
+}
+.extension-form details label {
+  margin-top: 8px;
+}
+.extension-form input,
+.extension-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+.extension-item details {
+  grid-column: 1 / -1;
+}
+.extension-item li small {
+  display: block;
+}
+.extension-item ul {
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .extension-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .extension-item:has(> input) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .extension-item:has(> input) .extension-item-actions {
+    grid-column: 2;
+  }
+}
