@@ -406,6 +406,9 @@ pub struct SaveProviderInput {
     /// None 兼容旧调用并保留分配；空列表明确取消分配。
     #[serde(default)]
     pub runtime_ids: Option<Vec<String>>,
+    /// 本次选中的新型号和能力更新。省略时保留原目录。
+    #[serde(default)]
+    pub models: Vec<ModelEntry>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

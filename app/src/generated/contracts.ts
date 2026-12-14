@@ -372,7 +372,11 @@ export type SaveProviderInput = { id: string, name: string, baseUrl: string, pro
 /**
  * None 兼容旧调用并保留分配；空列表明确取消分配。
  */
-runtimeIds: Array<string> | null, };
+runtimeIds: Array<string> | null,
+/**
+ * 本次选中的新型号和能力更新。省略时保留原目录。
+ */
+models: Array<ModelEntry>, };
 
 export type ModelTestResult = { succeeded: boolean, elapsedMs: number, message: string, };
 

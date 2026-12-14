@@ -345,6 +345,7 @@ fn main() {
             integrations::account_refresh,
             integrations::provider_balance,
             integrations::cached_provider_balance,
+            integrations::preview_provider_models,
             integrations::save_provider,
             integrations::import_native,
             integrations::discover_models,

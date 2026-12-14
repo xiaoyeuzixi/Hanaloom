@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import type { ModelSettings, ModelTestResult, Provider } from "../../generated/contracts";
-import { useIntegrations } from "../../state/integrations";
+import { useIntegrations, useModelDraft } from "../../state/integrations";
 
 function ModelConfiguration({
   providerId,
@@ -25,6 +25,7 @@ function ModelConfiguration({
   const [draft, setDraft] = useState<{ base: string; settings: ModelSettings }>();
   const [presetQuery, setPresetQuery] = useState("");
   const value = draft?.settings ?? saved;
+  useModelDraft(!!draft && JSON.stringify(value) !== savedKey);
   const conflict = !!draft && draft.base !== savedKey;
   function setValue(settings: ModelSettings) {
     setDraft({ base: draft?.base ?? savedKey, settings });
@@ -175,9 +176,8 @@ function ModelConfiguration({
 }
 
 export function ModelCatalog({ provider }: { provider: Provider }) {
-  const { write, run, working, setFeedback } = useIntegrations();
+  const { run, working, setFeedback } = useIntegrations();
   const [query, setQuery] = useState("");
-  const [modelId, setModelId] = useState("");
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string | null>(null);
@@ -207,23 +207,9 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
             模型 <span className="service-count">{provider.models.length}</span>
           </h3>
         </div>
-        <button
-          className={empty ? "primary" : "secondary"}
-          type="button"
-          disabled={!!working}
-          onClick={() =>
-            void write(
-              "discover_models",
-              { providerId: provider.id },
-              "正在获取模型，最多等待 40 秒…",
-            )
-          }
-        >
-          获取模型
-        </button>
       </div>
       {empty ? (
-        <p className="field-hint">从服务获取模型列表，或直接填写模型 ID。</p>
+        <p className="field-hint">点「编辑服务」获取模型，或直接填写模型 ID。</p>
       ) : (
         <>
           <input
@@ -300,30 +286,6 @@ export function ModelCatalog({ provider }: { provider: Provider }) {
           </button>
         </div>
       )}
-      <details className="manual-model" open={empty}>
-        <summary>添加自定义模型</summary>
-        <form
-          className="inline-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void write("add_model", { providerId: provider.id, modelId }).then((next) => {
-              if (next) setModelId("");
-            });
-          }}
-        >
-          <input
-            required
-            maxLength={512}
-            aria-label="模型 ID"
-            placeholder="填写服务支持的完整模型 ID"
-            value={modelId}
-            onChange={(e) => setModelId(e.target.value)}
-          />
-          <button className="secondary" type="submit" disabled={!!working}>
-            添加
-          </button>
-        </form>
-      </details>
     </div>
   );
 }

@@ -142,6 +142,7 @@
   font-weight: 600;
 }
 .provider-connection,
+.provider-models,
 .agent-assignments {
   margin: 0;
   padding: 0;
@@ -201,10 +202,10 @@
 .service-agents > summary > :first-child {
   flex: none;
 }
-.service-agents > summary > svg {
+.service-agents > :where(summary) > svg {
   color: var(--muted);
 }
-.service-agents[open] > summary > svg {
+.service-agents:where([open]) > :where(summary) > svg {
   transform: rotate(180deg);
 }
 .service-usage {
@@ -308,7 +309,7 @@
   outline: none;
   cursor: inherit;
 }
-.agent-check input:checked {
+.agent-check input:where(:checked) {
   border-color: var(--button);
   background: var(--button);
 }
@@ -377,12 +378,83 @@
 .preset-search input {
   margin-top: 8px;
 }
-.manual-model {
-  padding-top: 18px;
+.provider-models {
+  padding-block: 2px 4px;
 }
-.manual-model summary {
-  cursor: pointer;
+.provider-models .assignment-heading {
+  margin-bottom: 0;
+}
+.provider-models .assignment-heading > .text-button {
+  margin-left: auto;
+}
+.provider-models .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 13px;
+  min-height: 30px;
+  padding: 5px 12px;
+}
+.provider-models .lucide-loader-circle {
+  animation: balance-refresh 1.1s linear infinite;
+}
+.provider-error {
+  margin: 6px 0;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.provider-picker,
+.provider-models .inline-form {
+  margin-top: 8px;
+}
+.provider-picker {
+  background: var(--side);
+  border-radius: 12px;
+  padding: 4px 12px 6px;
+}
+.provider-filter,
+.provider-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+}
+.provider-filter {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+.provider-filter input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 3px;
+  border: 0;
+  background: transparent;
+}
+.provider-options {
+  max-height: 136px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.provider-option {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 7px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.provider-option:hover {
+  background: var(--hover);
+}
+.provider-option:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.provider-option small {
+  margin-left: auto;
+  color: var(--muted);
+  text-align: right;
+  font-size: 12px;
 }
 .service-remove {
   margin-top: 24px;

@@ -30,17 +30,12 @@ pub(crate) fn find_ref<'a>(snapshot: &'a Snapshot, id: &str) -> Result<&'a Provi
         .ok_or_else(|| AppError::new("provider_missing", "原模型服务已移除，请重新选择模型。"))
 }
 
-pub fn save(
-    store: &mut Store,
-    expected_revision: u32,
-    input: SaveProviderInput,
-) -> Result<Snapshot, AppError> {
-    let key = Zeroizing::new(input.api_key.unwrap_or_default());
-    let snapshot = store.snapshot()?;
-    if snapshot.revision != expected_revision {
-        return Err(AppError::new("conflict", "配置已变化，请刷新后保存。"));
-    }
-    let old = snapshot.providers.iter().find(|p| p.id == input.id);
+// 获取目录和保存使用同一套连接校验。只有保存路径可以写入凭据管理器。
+fn connection(
+    old: Option<&Provider>,
+    input: &SaveProviderInput,
+    key: &str,
+) -> Result<Provider, AppError> {
     if old.is_some_and(|provider| !hanabi_core::provider_assignable(provider)) {
         return Err(AppError::new(
             "native_readonly",
@@ -49,24 +44,21 @@ pub fn save(
     }
     let base_url = crate::http::normalize_url(&input.base_url)?;
     if uuid::Uuid::parse_str(&input.id).is_err()
-        || input.name.trim().is_empty()
-        || input.name.chars().count() > 80
+        || base_url.len() > 2048
         || key.len() > 16384
+        || key.chars().any(char::is_control)
     {
         return Err(AppError::new(
             "invalid_provider",
             "请填写有效的服务名称、地址和密钥。",
         ));
     }
-    let new_credential = if !key.is_empty() && !input.no_auth {
-        Some(uuid::Uuid::new_v4().to_string())
-    } else {
-        None
-    };
     let credential = if input.no_auth {
         CredentialRef::None
-    } else if let Some(id) = &new_credential {
-        CredentialRef::Vault { id: id.clone() }
+    } else if !key.is_empty() {
+        CredentialRef::Vault {
+            id: uuid::Uuid::new_v4().to_string(),
+        }
     } else if let Some(old) = old.filter(|p| p.credential != CredentialRef::None) {
         if old.base_url != base_url
             || old.protocol != input.protocol
@@ -84,20 +76,67 @@ pub fn save(
             "请填写密钥；本地免密服务可选择无需密钥。",
         ));
     };
-    if let Some(id) = &new_credential {
-        crate::vault::put(id, &key)?;
-    }
-    let provider = Provider {
-        id: input.id,
+    Ok(Provider {
+        id: input.id.clone(),
         name: input.name.trim().into(),
         base_url,
-        protocol: input.protocol,
-        auth_kind: input.auth_kind,
-        credential: credential.clone(),
-        models: old.map(|p| p.models.clone()).unwrap_or_default(),
+        protocol: input.protocol.clone(),
+        auth_kind: input.auth_kind.clone(),
+        credential,
+        models: vec![],
         source: "manual".into(),
         tool_catalog_loaded: false,
+    })
+}
+
+/// 只为这一次目录查询准备连接。尚未保存的密钥只随请求存活。
+pub fn prepare_discovery(
+    snapshot: &Snapshot,
+    mut input: SaveProviderInput,
+) -> Result<(Provider, Zeroizing<String>), AppError> {
+    let key = Zeroizing::new(input.api_key.take().unwrap_or_default());
+    let old = snapshot.providers.iter().find(|p| p.id == input.id);
+    let provider = connection(old, &input, &key)?;
+    let secret = if input.no_auth || key.is_empty() {
+        resolve(&provider)?
+    } else {
+        key
     };
+    Ok((provider, secret))
+}
+
+pub fn save(
+    store: &mut Store,
+    expected_revision: u32,
+    mut input: SaveProviderInput,
+) -> Result<Snapshot, AppError> {
+    let key = Zeroizing::new(input.api_key.take().unwrap_or_default());
+    let snapshot = store.snapshot()?;
+    if snapshot.revision != expected_revision {
+        return Err(AppError::new("conflict", "配置已变化，请刷新后保存。"));
+    }
+    let old = snapshot.providers.iter().find(|p| p.id == input.id);
+    let mut provider = connection(old, &input, &key)?;
+    if provider.name.is_empty() || input.name.chars().count() > 80 {
+        return Err(AppError::new("invalid_provider", "请填写有效的服务名称。"));
+    }
+    if input.models.len() > 5000
+        || input
+            .models
+            .iter()
+            .any(|m| !matches!(m.source.as_str(), "manual" | "discovered") || m.name.len() > 512)
+    {
+        return Err(AppError::new(
+            "invalid_model",
+            "请检查模型数量、名称和来源。",
+        ));
+    }
+    provider.models = merge(old.map_or(&[], |p| p.models.as_slice()), input.models);
+    let credential = provider.credential.clone();
+    let writing = !key.is_empty() && !input.no_auth;
+    if writing && let CredentialRef::Vault { id } = &credential {
+        crate::vault::put(id, &key)?;
+    }
     let result = store.apply(Mutation {
         expected_revision,
         command: Command::SaveProvider {
@@ -114,8 +153,8 @@ pub fn save(
             }
         }
         Err(_) => {
-            if let Some(id) = new_credential {
-                let _ = crate::vault::remove(&id);
+            if writing {
+                cleanup(&credential);
             }
         }
     }

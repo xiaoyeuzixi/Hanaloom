@@ -118,6 +118,23 @@ pub async fn integration_inventory(
 }
 
 #[tauri::command]
+pub async fn preview_provider_models(
+    state: State<'_, ApplicationState>,
+    expected_revision: u32,
+    input: SaveProviderInput,
+) -> Result<Vec<ModelEntry>, AppError> {
+    let (provider, secret) = with_store(&state, move |store| {
+        let snapshot = store.snapshot()?;
+        if snapshot.revision != expected_revision {
+            return Err(AppError::new("conflict", "配置已变化，请重新获取模型。"));
+        }
+        providers::prepare_discovery(&snapshot, input)
+    })
+    .await?;
+    http::discover(&provider, &secret).await
+}
+
+#[tauri::command]
 pub async fn save_provider(
     app: tauri::AppHandle,
     state: State<'_, ApplicationState>,

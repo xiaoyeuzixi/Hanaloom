@@ -231,6 +231,7 @@ async fn save(
                 protocol: connection.protocol,
                 auth_kind: connection.auth_kind,
                 runtime_ids: connection.runtime_ids,
+                models: vec![],
                 no_auth,
                 api_key,
             },

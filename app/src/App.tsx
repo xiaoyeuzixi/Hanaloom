@@ -79,8 +79,13 @@ export function App() {
   );
   const target = location?.sessionId === workspace ? location : null;
   const unsaved = useRef(false);
-  unsaved.current = chatDirty || sessionEditing || !!work;
-  const closeSettings = () => void mutate({ type: "setSettingsTab", tab: null });
+  const hasEdits = chatDirty || sessionEditing || !!work || integrations.modelDraft;
+  unsaved.current = hasEdits;
+  const closeSettings = () => {
+    const close = () => void mutate({ type: "setSettingsTab", tab: null });
+    if (integrations.modelDraft) leave(close);
+    else close();
+  };
 
   useLayoutEffect(() => {
     if (!snapshot?.theme) return;
@@ -104,9 +109,9 @@ export function App() {
     if (native)
       void invoke("protect_navigation", {
         chat: composing || chatDirty,
-        unsaved: chatDirty || sessionEditing || !!work,
+        unsaved: hasEdits,
       }).catch((e) => setError(errorMessage(e)));
-  }, [chatDirty, composing, sessionEditing, work, setError]);
+  }, [chatDirty, composing, hasEdits, setError]);
   useEffect(() => {
     const guard = (event: BeforeUnloadEvent) => {
       if (unsaved.current) event.preventDefault();
@@ -534,7 +539,7 @@ export function App() {
                 error={error}
                 onClose={closeSettings}
                 update={update}
-                unsaved={chatDirty || sessionEditing}
+                unsaved={hasEdits}
                 onTheme={(theme) => void mutate({ type: "setTheme", theme })}
               />
             </Suspense>

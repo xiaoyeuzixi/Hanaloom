@@ -257,7 +257,12 @@ export function Settings({
             </select>
           </label>
         </section>
-        {tab === "appearance" && <AppUpdateSection update={update} unsaved={unsaved} />}
+        {tab === "appearance" && (
+          <AppUpdateSection
+            update={update}
+            unsaved={unsaved || (limitInput !== null && Number(limitInput) !== runLimit)}
+          />
+        )}
         {tab === "appearance" && <RunCacheSection />}
       </div>
     </Modal>

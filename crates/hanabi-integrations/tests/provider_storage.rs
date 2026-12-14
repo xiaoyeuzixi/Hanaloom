@@ -12,6 +12,7 @@ fn input(id: String) -> SaveProviderInput {
         no_auth: true,
         auth_kind: AuthKind::ApiKey,
         runtime_ids: None,
+        models: vec![],
     }
 }
 
@@ -333,6 +334,95 @@ fn removal_preserves_history_and_allows_replacing_models_one_member_at_a_time() 
     turn.session.members[0] = session.members[0].clone();
     store.begin_chat(turn, "cli".into()).unwrap();
     assert_eq!(store.chat_run(&run.id).unwrap().unwrap().member, member);
+}
+
+#[test]
+fn discovery_never_commits_a_draft_or_reuses_a_key_at_another_destination() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("preview.db")).unwrap();
+    let mut snapshot = store.snapshot().unwrap();
+    let id = uuid::Uuid::new_v4().to_string();
+    let mut draft = input(id.clone());
+    draft.name.clear();
+    draft.no_auth = false;
+    draft.api_key = Some("draft-value".into());
+    let (provider, secret) = providers::prepare_discovery(&snapshot, draft).unwrap();
+    assert_eq!(secret.as_str(), "draft-value");
+    assert!(store.snapshot().unwrap().providers.is_empty());
+    assert_eq!(store.snapshot().unwrap().revision, 0);
+    #[cfg(windows)]
+    if let CredentialRef::Vault { id } = &provider.credential {
+        assert!(hanabi_integrations::vault::get(id).is_err());
+    }
+    snapshot.providers.push(provider);
+    for change in ["address", "protocol", "auth"] {
+        let mut other = input(id.clone());
+        other.no_auth = false;
+        match change {
+            "address" => other.base_url = "https://other.invalid/v1".into(),
+            "protocol" => other.protocol = ApiProtocol::Anthropic,
+            _ => other.auth_kind = AuthKind::Bearer,
+        }
+        assert_eq!(
+            providers::prepare_discovery(&snapshot, other)
+                .unwrap_err()
+                .code,
+            "credential_reentry"
+        );
+    }
+    let mut anonymous = input(id);
+    anonymous.api_key = Some("unused".into());
+    let (_, secret) = providers::prepare_discovery(&snapshot, anonymous).unwrap();
+    assert!(secret.is_empty());
+}
+
+#[test]
+fn model_selection_is_atomic_and_keeps_previously_added_models() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(&dir.path().join("models.db")).unwrap();
+    let id = uuid::Uuid::new_v4().to_string();
+    let model = |id: &str, source: &str| ModelEntry {
+        id: id.into(),
+        name: id.into(),
+        source: source.into(),
+        capabilities: Default::default(),
+    };
+    let mut draft = input(id.clone());
+    draft.runtime_ids = Some(vec!["codex".into()]);
+    draft.models = vec![model("custom", "manual"), model("custom", "manual")];
+    let saved = providers::save(&mut store, 0, draft).unwrap();
+    assert_eq!(saved.revision, 1);
+    assert_eq!(saved.providers[0].models.len(), 1);
+    assert!(model_available(
+        &saved,
+        "codex",
+        &saved.providers[0],
+        "custom"
+    ));
+    let mut edit = input(id.clone());
+    let mut updated = model("custom", "discovered");
+    updated.capabilities.context_window = Some(65536);
+    edit.models = vec![updated, model("another", "discovered")];
+    let saved = providers::save(&mut store, 1, edit).unwrap();
+    let list = &saved.providers[0].models;
+    assert_eq!(list.len(), 2);
+    assert_eq!(list[1].source, "manual");
+    assert_eq!(list[1].capabilities.context_window, Some(65536));
+    let mut invalid = input(id.clone());
+    invalid.models = vec![model("", "manual")];
+    invalid.runtime_ids = Some(vec![]);
+    assert_eq!(
+        providers::save(&mut store, 2, invalid).unwrap_err().code,
+        "invalid_model"
+    );
+    assert_eq!(
+        providers::save(&mut store, 1, input(id)).unwrap_err().code,
+        "conflict"
+    );
+    let current = store.snapshot().unwrap();
+    assert_eq!(current.revision, 2);
+    assert_eq!(current.providers, saved.providers);
+    assert_eq!(current.tool_models, saved.tool_models);
 }
 
 #[test]

@@ -1,7 +1,15 @@
-import { useState } from "react";
-import type { ApiProtocol, Provider, SaveProviderInput } from "../../generated/contracts";
-import { useIntegrations } from "../../state/integrations";
+import { invoke } from "@tauri-apps/api/core";
+import { useRef, useState } from "react";
+import type {
+  ApiProtocol,
+  ModelEntry,
+  Provider,
+  SaveProviderInput,
+} from "../../generated/contracts";
+import { useIntegrations, useModelDraft } from "../../state/integrations";
+import { errorMessage } from "../../state/useApplication";
 import { AgentAssignments } from "./AgentAssignments";
+import { ProviderModels } from "./ProviderModels";
 
 export const protocolNames: Record<ApiProtocol, string> = {
   openAiChat: "OpenAI 兼容 · Chat Completions",
@@ -17,13 +25,12 @@ export function ProviderForm({
   provider?: Provider;
   onDone: (id?: string) => void;
 }) {
-  const { write, working, providers, toolModels, setFeedback } = useIntegrations();
+  const { write, working, providers, toolModels, revision, setFeedback } = useIntegrations();
   const assigned = toolModels
     .filter((b) => provider && b.providerIds.includes(provider.id))
     .map((b) => b.runtimeId)
     .sort();
-  const [initialAssignments] = useState(() => JSON.stringify(assigned));
-  const [value, setValue] = useState<SaveProviderInput>(() => ({
+  const [initial] = useState<SaveProviderInput>(() => ({
     id: provider?.id ?? crypto.randomUUID(),
     name: provider?.name ?? "",
     baseUrl: provider?.baseUrl ?? "",
@@ -32,7 +39,29 @@ export function ProviderForm({
     noAuth: provider?.credential.kind === "none",
     authKind: provider?.authKind ?? "apiKey",
     runtimeIds: assigned,
+    models: [],
   }));
+  const [value, setValue] = useState(initial);
+  const [catalog, setCatalog] = useState<ModelEntry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [failure, setFailure] = useState("");
+  const [manual, setManual] = useState<string | null>(null);
+  const sequence = useRef(0);
+  const conflict =
+    !!provider &&
+    (JSON.stringify(providers.find((p) => p.id === provider.id)) !== JSON.stringify(provider) ||
+      JSON.stringify(assigned) !== JSON.stringify(initial.runtimeIds));
+  useModelDraft(
+    !!manual?.trim() ||
+      value.name !== initial.name ||
+      value.baseUrl !== initial.baseUrl ||
+      value.protocol !== initial.protocol ||
+      value.noAuth !== initial.noAuth ||
+      value.authKind !== initial.authKind ||
+      !!value.apiKey ||
+      value.models.length > 0 ||
+      JSON.stringify(value.runtimeIds) !== JSON.stringify(initial.runtimeIds),
+  );
   const canReuseKey =
     provider &&
     provider.credential.kind !== "none" &&
@@ -41,21 +70,51 @@ export function ProviderForm({
     value.authKind === provider.authKind;
   const missingAgent = !provider && !value.runtimeIds?.length;
   const keyLabel = value.authKind === "bearer" ? "Bearer Token" : "API 密钥";
+  const cannotSave = !!working || loading || missingAgent || !!manual?.trim() || conflict;
+
+  function changeConnection(change: Partial<SaveProviderInput>) {
+    // 连接变化后丢弃旧接口的结果，手动填写的型号仍然保留。
+    sequence.current++;
+    setLoading(false);
+    setFailure("");
+    setCatalog([]);
+    setValue({ ...value, ...change, models: value.models.filter((m) => m.source === "manual") });
+  }
+
+  async function discover() {
+    const request = ++sequence.current;
+    setFailure("");
+    setFeedback("");
+    setLoading(true);
+    try {
+      const models = await invoke<ModelEntry[]>("preview_provider_models", {
+        input: { ...value, models: [], apiKey: value.noAuth ? null : value.apiKey },
+        expectedRevision: revision,
+      });
+      if (sequence.current !== request) return;
+      const rejected = new Set(catalog.map((m) => m.id));
+      for (const m of value.models) rejected.delete(m.id);
+      const ids = new Set(models.map((m) => m.id));
+      setCatalog(models);
+      setValue((current) => ({
+        ...current,
+        models: [
+          ...current.models.filter((m) => m.source === "manual" && !ids.has(m.id)),
+          ...models.filter((m) => !rejected.has(m.id)),
+        ],
+      }));
+    } catch (cause) {
+      if (sequence.current === request) setFailure(errorMessage(cause));
+    } finally {
+      if (sequence.current === request) setLoading(false);
+    }
+  }
   return (
     <form
       className="provider-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (working || missingAgent) return;
-        if (
-          provider &&
-          (JSON.stringify(providers.find((p) => p.id === provider.id)) !==
-            JSON.stringify(provider) ||
-            JSON.stringify(assigned) !== initialAssignments)
-        ) {
-          setFeedback("此服务已被其他入口更新。输入已保留，请重新核对连接后保存。");
-          return;
-        }
+        if (cannotSave) return;
         const input = value.noAuth ? { ...value, apiKey: null } : value;
         void write("save_provider", { input }).then((result) => {
           if (result) {
@@ -65,7 +124,12 @@ export function ProviderForm({
         });
       }}
     >
-      <h3>{provider ? "编辑连接" : "添加模型服务"}</h3>
+      <h3>{provider ? "编辑模型服务" : "添加模型服务"}</h3>
+      {conflict && (
+        <p className="provider-error" role="alert">
+          此服务已被其他入口更新。请先保留需要的输入，取消后重新打开服务。
+        </p>
+      )}
       <fieldset className="provider-connection" aria-label="连接信息" disabled={!!working}>
         <label>
           服务名称
@@ -83,7 +147,7 @@ export function ProviderForm({
             value={value.protocol}
             onChange={(e) => {
               const protocol = e.target.value as ApiProtocol;
-              setValue({ ...value, protocol, authKind: "apiKey" });
+              changeConnection({ protocol, authKind: "apiKey" });
             }}
           >
             {Object.entries(protocolNames).map(([id, name]) => (
@@ -102,7 +166,7 @@ export function ProviderForm({
             spellCheck={false}
             placeholder="https://api.example.com/v1"
             value={value.baseUrl}
-            onChange={(e) => setValue({ ...value, baseUrl: e.target.value })}
+            onChange={(e) => changeConnection({ baseUrl: e.target.value })}
           />
         </label>
         <div className="provider-auth">
@@ -110,8 +174,8 @@ export function ProviderForm({
             aria-label="认证方式"
             value={value.noAuth ? "none" : value.authKind}
             onChange={(e) =>
-              setValue({
-                ...value,
+              changeConnection({
+                apiKey: "",
                 noAuth: e.target.value === "none",
                 authKind: e.target.value === "bearer" ? "bearer" : "apiKey",
               })
@@ -137,11 +201,24 @@ export function ProviderForm({
                     : "仅保存在本机 Windows 凭据管理器"
               }
               value={value.apiKey ?? ""}
-              onChange={(e) => setValue({ ...value, apiKey: e.target.value })}
+              onChange={(e) => changeConnection({ apiKey: e.target.value })}
             />
           )}
         </div>
       </fieldset>
+      <ProviderModels
+        existing={provider?.models ?? []}
+        catalog={catalog}
+        selected={value.models}
+        onChange={(models) => setValue({ ...value, models })}
+        discover={discover}
+        ready={!!value.baseUrl.trim() && !!(value.noAuth || value.apiKey?.trim() || canReuseKey)}
+        disabled={!!working || conflict}
+        loading={loading}
+        failure={failure}
+        manual={manual}
+        setManual={setManual}
+      />
       <AgentAssignments
         draft
         value={value.runtimeIds ?? []}
@@ -153,7 +230,7 @@ export function ProviderForm({
         <button type="button" className="secondary" disabled={!!working} onClick={() => onDone()}>
           取消
         </button>
-        <button type="submit" className="primary" disabled={!!working || missingAgent}>
+        <button type="submit" className="primary" disabled={cannotSave}>
           {working ? "正在保存…" : provider ? "保存更改" : "添加并分配"}
         </button>
       </footer>

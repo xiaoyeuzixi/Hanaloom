@@ -94,7 +94,7 @@ export function Models({ visible }: { visible: boolean }) {
               disabled={!!working}
               onClick={() => setForm(active)}
             >
-              编辑连接
+              编辑服务
             </button>
           </div>
           <AgentAssignments

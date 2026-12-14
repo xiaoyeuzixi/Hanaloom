@@ -22,6 +22,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     warnings: [],
   });
   const [working, setWorking] = useState("");
+  const [modelDraft, setModelDraft] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [presetIndex, setPresetIndex] = useState<{ key: string; matches: PresetIndex }>();
   const catalogVersion = snapshot?.presetCatalog?.version ?? presetVersion;
@@ -223,6 +224,9 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
   const profiles = [...inventory.profiles, ...loginProfiles(accountRows)];
   const selectableRuntimes = runtimes.filter((r) => !disabledRuntimes.includes(r.id));
   return {
+    revision: snapshot?.revision,
+    modelDraft,
+    setModelDraft,
     inventory: { ...inventory, profiles },
     initialAgent: initialAgent(
       selectableRuntimes,
@@ -268,4 +272,13 @@ export function useIntegrations() {
   const value = useContext(IntegrationsContext);
   if (!value) throw new Error("模型服务上下文尚未初始化。");
   return value;
+}
+
+// 切换设置分类时表单仍然挂载，升级重启和退出也要保护其中尚未保存的内容。
+export function useModelDraft(dirty: boolean) {
+  const { setModelDraft } = useIntegrations();
+  useEffect(() => {
+    setModelDraft(dirty);
+    return () => setModelDraft(false);
+  }, [dirty, setModelDraft]);
 }
