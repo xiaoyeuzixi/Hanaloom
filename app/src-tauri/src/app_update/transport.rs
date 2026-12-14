@@ -98,6 +98,13 @@ impl Channel {
     }
 
     pub async fn check(&self, app: &tauri::AppHandle) -> Result<Option<Update>, AppError> {
+        let target = tauri_plugin_updater::target().ok_or_else(platform_error)?;
+        let arch = match target.as_str() {
+            "windows-x86_64" => "x64",
+            "windows-i686" => "x86",
+            "windows-aarch64" => "arm64",
+            _ => return Err(platform_error()),
+        };
         let response = self.get(&self.endpoint, 15, "application/json").await?;
         if response.status() == reqwest::StatusCode::NO_CONTENT {
             return Ok(None);
@@ -107,7 +114,7 @@ impl Channel {
             (read(response, MANIFEST_LIMIT, |_, _| {}).await?, None)
         } else {
             let index = read(response, 1024 * 1024, |_, _| {}).await?;
-            let version = latest_version(&index)?;
+            let version = latest_version(&index, arch)?;
             if !version.cmp_precedence(&app.package_info().version).is_gt() {
                 return Ok(None);
             }
@@ -126,7 +133,6 @@ impl Channel {
         {
             return Err(manifest_error());
         }
-        let target = tauri_plugin_updater::target().ok_or_else(platform_error)?;
         if !manifest
             .get("platforms")
             .is_some_and(serde_json::Value::is_object)
@@ -156,15 +162,9 @@ impl Channel {
             let origin = if self.fixture {
                 url.origin() == self.endpoint.origin()
             } else {
-                let arch = match target.as_str() {
-                    "windows-x86_64" => "x64",
-                    "windows-i686" => "x86",
-                    "windows-aarch64" => "arm64",
-                    _ => return Err(platform_error()),
-                };
                 github_asset(url).is_some_and(|(tag, file)| {
                     tag.strip_prefix('v') == Some(update.version.as_str())
-                        && file.ends_with(&format!("_{}_{arch}-setup.exe", update.version))
+                        && file == installer_name(&update.version, arch)
                 })
             };
             if !origin || !plain(url) || !url.path().ends_with("-setup.exe") {
@@ -269,7 +269,11 @@ impl Channel {
     }
 }
 
-fn latest_version(bytes: &[u8]) -> Result<Version, AppError> {
+fn installer_name(version: &str, arch: &str) -> String {
+    format!("Lyra_{version}_{arch}-setup.exe")
+}
+
+fn latest_version(bytes: &[u8], arch: &str) -> Result<Version, AppError> {
     #[derive(Deserialize)]
     struct Release {
         tag_name: String,
@@ -284,14 +288,19 @@ fn latest_version(bytes: &[u8]) -> Result<Version, AppError> {
     let releases: Vec<Release> = serde_json::from_slice(bytes).map_err(|_| manifest_error())?;
     releases
         .into_iter()
-        .filter(|release| {
-            !release.draft
-                && release
+        .filter(|release| !release.draft)
+        .filter_map(|release| {
+            let tag = release.tag_name.strip_prefix('v')?;
+            let version = Version::parse(tag).ok()?;
+            // 上传过程中清单可能先于安装包可见。只向用户提供可下载的同版安装包。
+            let uploaded = |name: &str| {
+                release
                     .assets
                     .iter()
-                    .any(|asset| asset.name == "latest.json" && asset.state == "uploaded")
+                    .any(|asset| asset.name == name && asset.state == "uploaded")
+            };
+            (uploaded("latest.json") && uploaded(&installer_name(tag, arch))).then_some(version)
         })
-        .filter_map(|release| Version::parse(release.tag_name.strip_prefix('v')?).ok())
         .max_by(Version::cmp_precedence)
         .ok_or_else(|| AppError::new("update_unavailable", "暂时没有可用的更新清单。"))
 }
@@ -392,7 +401,10 @@ mod tests {
     use serde_json::json;
 
     fn release(tag: &str) -> serde_json::Value {
-        json!({"tag_name": tag, "draft": false, "assets": [{"name":"latest.json","state":"uploaded"}]})
+        json!({"tag_name": tag, "draft": false, "assets": [
+            {"name":"latest.json","state":"uploaded"},
+            {"name":installer_name(tag.trim_start_matches('v'), "x64"),"state":"uploaded"}
+        ]})
     }
 
     #[test]
@@ -403,7 +415,7 @@ mod tests {
             release("v0.0.9"),
         ];
         let latest = |list: &[_]| {
-            latest_version(&serde_json::to_vec(list).unwrap())
+            latest_version(&serde_json::to_vec(list).unwrap(), "x64")
                 .unwrap()
                 .to_string()
         };
@@ -422,20 +434,30 @@ mod tests {
         incomplete["assets"][0]["state"] = json!("starter");
         let mut source_only = release("v4.0.0");
         source_only["assets"] = json!([]);
+        let mut partial = release("v5.0.0");
+        partial["assets"][1]["state"] = json!("starter");
+        let mut other_platform = release("v6.0.0");
+        other_platform["assets"][1]["name"] = json!("Lyra_6.0.0_arm64-setup.exe");
         let list = json!([
             draft,
             incomplete,
             source_only,
+            partial,
+            other_platform,
             release("nightly"),
             release("v0.1.0-BETA.1")
         ]);
         assert_eq!(
-            latest_version(&serde_json::to_vec(&list).unwrap())
+            latest_version(&serde_json::to_vec(&list).unwrap(), "x64")
                 .unwrap()
                 .to_string(),
             "0.1.0-BETA.1"
         );
-        assert!(latest_version(b"[]").is_err());
-        assert!(latest_version(b"{}").is_err());
+        assert_eq!(
+            latest_version(&serde_json::to_vec(&list).unwrap(), "arm64").unwrap(),
+            Version::new(6, 0, 0)
+        );
+        assert!(latest_version(b"[]", "x64").is_err());
+        assert!(latest_version(b"{}", "x64").is_err());
     }
 }
