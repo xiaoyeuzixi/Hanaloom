@@ -1,6 +1,6 @@
 # Windows 安装和源码更新
 
-从 [Lyra 发布页](https://github.com/xiaoyeuzixi/Lyra/releases)选择 Windows x64 的安装包。当前版本为 `v0.1.0-BETA.1`。安装使用当前 Windows 用户的目录。请先从主窗口或托盘退出正在运行的旧版本。
+从 [Lyra 发布页](https://github.com/xiaoyeuzixi/Lyra/releases)下载 Windows x64 安装包 `Lyra_0.1.0-BETA.1_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
 
 ## 核对下载
 
