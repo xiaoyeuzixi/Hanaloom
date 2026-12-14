@@ -1,4 +1,4 @@
-use hanabi_core::{AppError, ValidationSession};
+use hanaloom_core::{AppError, ValidationSession};
 use std::path::PathBuf;
 use tauri::Manager;
 use uuid::Uuid;

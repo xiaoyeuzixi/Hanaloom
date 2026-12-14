@@ -1,6 +1,6 @@
 //! 按调用方指定的视图投影状态，单独打开对象时才返回完整配置。
 use super::invalid;
-use hanabi_core::{AppError, Store};
+use hanaloom_core::{AppError, Store};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -32,9 +32,9 @@ pub(super) struct StateQuery {
     session_id: Option<String>,
     team_id: Option<String>,
     provider_id: Option<String>,
-    member: Option<hanabi_core::Member>,
-    preset: Option<hanabi_core::TeamPrompt>,
-    prompts: Option<hanabi_core::SessionPrompts>,
+    member: Option<hanaloom_core::Member>,
+    preset: Option<hanaloom_core::TeamPrompt>,
+    prompts: Option<hanaloom_core::SessionPrompts>,
 }
 
 /// 切片保留存储顺序供状态查询使用，对外列表仍显示最新项在前。
@@ -97,7 +97,7 @@ pub(super) fn view(s: &mut Store, query: StateQuery) -> Result<Value, AppError> 
         return Ok(result);
     }
     if view == Section::Prompt {
-        result["prompt"] = json!(hanabi_core::resolve_prompt(
+        result["prompt"] = json!(hanaloom_core::resolve_prompt(
             &member.ok_or_else(invalid)?,
             &preset.unwrap_or_default(),
             &prompts.unwrap_or_default()

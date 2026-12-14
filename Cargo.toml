@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/hanabi-core", "crates/hanabi-integrations", "app/src-tauri"]
+members = ["crates/hanaloom-core", "crates/hanaloom-integrations", "app/src-tauri"]
 resolver = "2"
 
 [workspace.package]
@@ -11,8 +11,8 @@ publish = false
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-hanabi-core = { path = "crates/hanabi-core" }
-hanabi-integrations = { path = "crates/hanabi-integrations" }
+hanaloom-core = { path = "crates/hanaloom-core" }
+hanaloom-integrations = { path = "crates/hanaloom-integrations" }
 
 [profile.release]
 lto = "thin"

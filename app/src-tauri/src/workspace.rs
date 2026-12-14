@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError,
     git_work::workspace::{WorkspaceQuery, WorkspaceRead, WorkspaceResult},
 };
@@ -68,7 +68,7 @@ pub async fn workspace_action(
     state: State<'_, ApplicationState>,
     session_id: String,
     project_id: String,
-    action: hanabi_core::git_work::workspace::WorkspaceAction,
+    action: hanaloom_core::git_work::workspace::WorkspaceAction,
 ) -> Result<(), AppError> {
     let session = session_id.clone();
     let location = with_store(&state, move |store| {

@@ -1,5 +1,5 @@
 use super::{error, native::Binding};
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use std::{
     io::Cursor,
     sync::{

@@ -1,4 +1,4 @@
-!macro HanaBiProgramBusy
+!macro HanaloomProgramBusy
   StrCpy $R2 "程序文件正在使用。请等待任务结束，从主窗口或系统托盘退出 ${PRODUCTNAME}，释放文件后重试。"
   ${If} ${Silent}
     !insertmacro WriteErrorToConsole "$R2$\n"
@@ -9,7 +9,7 @@
   Quit
 !macroend
 
-!macro HanaBiProgramUse path
+!macro HanaloomProgramUse path
   StrCpy $0 0
   ${If} ${FileExists} "${path}"
     !insertmacro RestartManager_StartSession $R1
@@ -27,23 +27,23 @@
 ; 安装和卸载都只查询 Restart Manager，避免 Tauri 强行结束后台任务。
 !macroundef CheckIfAppIsRunning
 !macro CheckIfAppIsRunning path productName
-  !insertmacro HanaBiProgramUse "${path}"
+  !insertmacro HanaloomProgramUse "${path}"
   ${If} $0 <> 0
-    !insertmacro HanaBiProgramBusy
+    !insertmacro HanaloomProgramBusy
   ${EndIf}
 !macroend
 
-Function HanaBiCheckBeforeMaintenance
+Function HanaloomCheckBeforeMaintenance
   ; 应用内升级先等待交接进程退出，随后仍以 Restart Manager 核对使用情况。
   ${If} $UpdateMode == 1
-    ${GetOptions} $CMDLINE "/HANABI-WAIT=" $0
+    ${GetOptions} $CMDLINE "/HANALOOM-WAIT=" $0
     ${IfNot} ${Errors}
       System::Call 'kernel32::OpenProcess(i 0x100000, i 0, i r0) p .r1'
       ${If} $1 != 0
         System::Call 'kernel32::WaitForSingleObject(p r1, i 5000) i .r0'
         System::Call 'kernel32::CloseHandle(p r1)'
         ${If} $0 != 0
-          !insertmacro HanaBiProgramBusy
+          !insertmacro HanaloomProgramBusy
         ${EndIf}
       ${EndIf}
     ${EndIf}

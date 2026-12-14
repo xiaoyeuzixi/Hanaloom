@@ -13,7 +13,7 @@ Hanaloom 自有代码使用 [MIT 许可证](../LICENSE)。第三方组件仍按�
 | Kimi Code 标志 | [Kimi Code](https://github.com/MoonshotAI/kimi-code/tree/c2dcfe7280189f02561ee1f488958d3681ec792c) | [MIT](../app/public/licenses/agent-icons/Kimi-Code.txt) |
 | ZCode 标志 | [ZCode](https://github.com/zai-org/ZCode/tree/a4b4445141eb7d3b3e99eada9292775383bfc44e) | [Apache-2.0](../app/public/licenses/agent-icons/ZCode.txt) |
 | 模型能力参考 | [Models.dev](https://github.com/anomalyco/models.dev) 及目录中标注的各厂商资料 | [Models.dev MIT](../app/public/licenses/model-catalog/models-dev-MIT.txt) |
-| 内置操作技能部分方法与指引的中文适配 | [Superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) | [MIT](../app/public/licenses/hanabi-skill/Superpowers-MIT.txt) |
+| 内置操作技能部分方法与指引的中文适配 | [Superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) | [MIT](../app/public/licenses/hanaloom-skill/Superpowers-MIT.txt) |
 
 ## 按需安装或使用
 

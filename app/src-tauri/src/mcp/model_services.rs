@@ -3,10 +3,10 @@ use crate::{
     commands::{ApplicationState, with_store},
     integrations,
 };
-use hanabi_core::{
+use hanaloom_core::{
     ApiProtocol, AppError, AuthKind, Command, Mutation, SaveProviderInput, Snapshot, Store,
 };
-use hanabi_integrations::providers;
+use hanaloom_integrations::providers;
 use rmcp::model::Tool;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -276,7 +276,7 @@ pub(super) async fn operate(
                 let epoch =
                     with_store(&state, |store| store.external_collaboration_epoch(None)).await?;
                 let service = app
-                    .state::<hanabi_integrations::chat_service::ChatService>()
+                    .state::<hanaloom_integrations::chat_service::ChatService>()
                     .inner()
                     .clone();
                 let id = provider_id.clone();
@@ -290,7 +290,7 @@ pub(super) async fn operate(
                 let id = provider_id.clone();
                 with_store(&state, move |store| {
                     store.require_external_access()?;
-                    hanabi_integrations::accounts::cached_provider_balance(store, &id)
+                    hanaloom_integrations::accounts::cached_provider_balance(store, &id)
                 })
                 .await?
             };

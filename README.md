@@ -165,8 +165,8 @@ Hanaloom 不附带模型额度或共享密钥。使用在线模型时，费用�
 | --- | --- |
 | [`app/src`](app/src) | React 19、TypeScript、Vite。会话、任务、协作视图、设置和浅色／深色主题 |
 | [`app/src-tauri`](app/src-tauri) | Tauri 2、Rust、WebView2。窗口、系统集成、MCP 接入、安装与更新 |
-| [`crates/hanabi-core`](crates/hanabi-core) | Rust 和 SQLite。维护项目、会话、任务、权限、方案版本和用量等状态 |
-| [`crates/hanabi-integrations`](crates/hanabi-integrations) | CLI 适配、模型服务、技能、搜索、桌面工具和外部服务通信 |
+| [`crates/hanaloom-core`](crates/hanaloom-core) | Rust 和 SQLite。维护项目、会话、任务、权限、方案版本和用量等状态 |
+| [`crates/hanaloom-integrations`](crates/hanaloom-integrations) | CLI 适配、模型服务、技能、搜索、桌面工具和外部服务通信 |
 | [`catalog`](catalog) | 模型能力参考与来源信息 |
 
 桌面界面和外部 MCP 通过同一套 Rust 业务逻辑操作数据。前端契约由 Rust 类型生成。工具选择、模型判断与成员分工保留在用户和 Agent 手中。

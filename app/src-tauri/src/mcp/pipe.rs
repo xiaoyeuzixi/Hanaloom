@@ -1,7 +1,7 @@
 //! 外部桥只负责传输。命名管道限定当前 Windows 用户，收发双方不共享应用状态副本。
 use super::operations;
 use crate::lifecycle::BackgroundIdle;
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -41,8 +41,9 @@ use windows_sys::Win32::{
     },
 };
 
-pub(super) const REQUEST_LIMIT: usize = 4 * hanabi_core::TURN_IMAGE_BYTES.div_ceil(3) + 192 * 1024;
-const RESPONSE_LIMIT: usize = 4 * hanabi_core::IMAGE_BYTES.div_ceil(3) + 256 * 1024;
+pub(super) const REQUEST_LIMIT: usize =
+    4 * hanaloom_core::TURN_IMAGE_BYTES.div_ceil(3) + 192 * 1024;
+const RESPONSE_LIMIT: usize = 4 * hanaloom_core::IMAGE_BYTES.div_ceil(3) + 256 * 1024;
 const IO_TIMEOUT: Duration = Duration::from_secs(15);
 const HANDLER_TIMEOUT: Duration = Duration::from_secs(55);
 const REQUEST_SLOTS: u32 = 32;
@@ -273,7 +274,7 @@ impl Client {
                     if !launched {
                         let db = self.database.clone().ok_or_else(unavailable)?;
                         tokio::task::spawn_blocking(move || {
-                            hanabi_core::Store::check_external_mcp_start(&db, show)?;
+                            hanaloom_core::Store::check_external_mcp_start(&db, show)?;
                             let mut process = std::process::Command::new(
                                 std::env::current_exe().map_err(|_| unavailable())?,
                             );

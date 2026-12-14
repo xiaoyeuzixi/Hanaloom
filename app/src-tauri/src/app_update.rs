@@ -1,7 +1,7 @@
 mod transport;
 
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{AppError, AppUpdateAction, AppUpdateSnapshot, AppUpdateStatus, Store};
+use hanaloom_core::{AppError, AppUpdateAction, AppUpdateSnapshot, AppUpdateStatus, Store};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, OpenOptions},
@@ -18,7 +18,7 @@ use uuid::Uuid;
 use windows_sys::Win32::Foundation::{ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION};
 
 const CHECK_INTERVAL: u32 = 24 * 60 * 60;
-pub(crate) const RESTART_ARG: &str = "--hanabi-updated";
+pub(crate) const RESTART_ARG: &str = "--hanaloom-updated";
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Preferences {
@@ -371,7 +371,7 @@ impl AppUpdates {
                 "/P",
                 "/UPDATE",
                 "/R",
-                &format!("/HANABI-WAIT={}", std::process::id()),
+                &format!("/HANALOOM-WAIT={}", std::process::id()),
                 "/ARGS",
                 RESTART_ARG,
             ])

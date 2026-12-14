@@ -5,8 +5,8 @@ use super::{
 };
 use crate::commands::{ApplicationState, apply_mutation, publish_mutation, with_store};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use hanabi_core::{AppError, Command, ExternalMcpAccess, Mutation, Store};
-use hanabi_integrations::chat_service::ChatService;
+use hanaloom_core::{AppError, Command, ExternalMcpAccess, Mutation, Store};
+use hanaloom_integrations::chat_service::ChatService;
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::sync::{Arc, atomic::Ordering};
@@ -176,7 +176,7 @@ pub(super) async fn respond(
             let (snapshot, removed) = with_store(&state, move |s| {
                 s.external_collaboration_epoch(epoch)?;
                 protect_navigation(&handle)?;
-                let source = hanabi_core::TaskSource {
+                let source = hanaloom_core::TaskSource {
                     session_id: request.session_id,
                     run_id: request.run_id,
                 };
@@ -294,7 +294,7 @@ pub(super) async fn respond(
             .await
         }
         "hanaloom_conversation_search" => {
-            let query = hanabi_core::HistoryQuery {
+            let query = hanaloom_core::HistoryQuery {
                 query: field(&args, "query")?,
                 cursor: field(&args, "cursor")?,
             };
@@ -311,8 +311,8 @@ pub(super) async fn respond(
         }
         "hanaloom_conversation_export" => {
             let session = session_id(&args)?;
-            let sections = field::<Option<Vec<hanabi_core::DocumentSection>>>(&args, "sections")?;
-            let cursor = field::<Option<hanabi_core::DocumentCursor>>(&args, "cursor")?;
+            let sections = field::<Option<Vec<hanaloom_core::DocumentSection>>>(&args, "sections")?;
+            let cursor = field::<Option<hanaloom_core::DocumentCursor>>(&args, "cursor")?;
             with_store(&state, move |s| {
                 s.external_document(&session, sections.as_deref(), cursor.as_ref())
             })

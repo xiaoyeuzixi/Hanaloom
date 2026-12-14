@@ -23,10 +23,10 @@ function showLanguage(locale: Locale) {
 export function restoreAppearance() {
   let language = systemLocale(navigator.language);
   try {
-    if (localStorage.getItem("hanabi.last-theme") === "dark") {
+    if (localStorage.getItem("hanaloom.last-theme") === "dark") {
       document.documentElement.dataset.theme = "dark";
     }
-    const last = localStorage.getItem("hanabi.last-language");
+    const last = localStorage.getItem("hanaloom.last-language");
     if (last === "zh-CN" || last === "en") language = last;
   } catch {
     // 禁用本地缓存时仍能正常启动。
@@ -42,7 +42,7 @@ export function useAppearance(theme?: Theme, language?: Language) {
     const sync = () => {
       const resolved = theme === "system" ? (dark.matches ? "dark" : "light") : theme;
       document.documentElement.dataset.theme = resolved;
-      remember("hanabi.last-theme", resolved);
+      remember("hanaloom.last-theme", resolved);
     };
     sync();
     if (theme !== "system") return;
@@ -63,7 +63,7 @@ export function useAppearance(theme?: Theme, language?: Language) {
       // 切换到指定语言后，之前的系统语言查询不能再覆盖它。
       if (id !== request) return;
       showLanguage(next);
-      remember("hanabi.last-language", next);
+      remember("hanaloom.last-language", next);
     };
     void sync();
     if (language !== "system") return;

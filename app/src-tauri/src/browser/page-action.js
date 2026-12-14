@@ -1,7 +1,7 @@
 // biome-ignore-all lint/performance/useDomNodeTextContent: 页面观察只读取用户能看见的正文与控件名称。
 // biome-ignore lint/correctness/noUnusedVariables: 该函数由 Rust 通过 include_str! 注入页面后调用，文件内无引用。
 function performPageAction([action, scope, token, origin]) {
-  const slot = Symbol.for("hanabi.page.controls");
+  const slot = Symbol.for("hanaloom.page.controls");
   const visible = (e) =>
     e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
     e.getClientRects().length > 0;

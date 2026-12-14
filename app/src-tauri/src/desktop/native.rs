@@ -1,5 +1,5 @@
 use super::error;
-use hanabi_core::{AppError, desktop::DesktopWindow};
+use hanaloom_core::{AppError, desktop::DesktopWindow};
 use serde_json::{Value, json};
 use std::{
     os::windows::io::{FromRawHandle, OwnedHandle},
@@ -21,7 +21,7 @@ use windows_sys::Win32::{
 fn property() -> &'static (String, Vec<u16>) {
     static PROPERTY: OnceLock<(String, Vec<u16>)> = OnceLock::new();
     PROPERTY.get_or_init(|| {
-        let name = format!("HanaBi.Desktop.{}", uuid::Uuid::new_v4());
+        let name = format!("Hanaloom.Desktop.{}", uuid::Uuid::new_v4());
         let wide = name.encode_utf16().chain([0]).collect();
         (name, wide)
     })

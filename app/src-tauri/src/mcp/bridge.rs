@@ -225,7 +225,7 @@ fn tools(write: bool) -> Vec<Tool> {
                 "presetId":{"type":["string","null"]},"matchPrefixAliases":{"type":["boolean","null"]}}),&["providerId","modelId"])]});
         let task = json!({"type":"object","required":["sessionId","mode","goal","collaborators","startMembers"],"properties":{
             "sessionId":{"type":"string","format":"uuid","description":"与 session.id 相同"},
-            "mode":{"enum":hanabi_core::TaskMode::ALL,
+            "mode":{"enum":hanaloom_core::TaskMode::ALL,
                 "description":"头脑风暴独立构思、成员互不可见，不设主持人。讨论方案由全员认可同一版建议后直接交付，不制作。讨论后制作全员认可后等用户确认。团队创作、Agent 集群、单 Agent 可直接交付"},
             "goal":{"type":"string","minLength":1,"maxLength":20000},"teamName":{"type":["string","null"]},
             "hostId":{"type":["string","null"],"format":"uuid","description":"可选，传新 UUID 自动添加独立主持人，或指定已配置的主持人 ID。主持人另计，单 Agent 不可用。"},
@@ -239,7 +239,7 @@ fn tools(write: bool) -> Vec<Tool> {
                 "theme":{"enum":["light","dark","system"]},"language":{"enum":["system","zh-CN","en"]},
                 "behavior":{"enum":["ask","exit","background"]} });
         for group in [
-            json!({                "limit":{"type":"integer","minimum":1,"maximum":hanabi_core::MAX_CONCURRENT_RUNS},
+            json!({                "limit":{"type":"integer","minimum":1,"maximum":hanaloom_core::MAX_CONCURRENT_RUNS},
                 "enabled":{"type":"boolean"},"id":id,"label":object(json!({"name":{"type":"string"},"tags":{"type":"array","items":id}}),&["name","tags"]),
                 "runtimeId":id,"runtimeIds":{"type":"array","items":id},"providerId":id,
                 "assignment":object(json!({"runtimeId":id,"providerIds":{"type":"array","items":id}}),&["runtimeId","providerIds"]),

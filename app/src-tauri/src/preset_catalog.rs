@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{AppError, ExternalMcpAccess, PresetPackage, Store};
+use hanaloom_core::{AppError, ExternalMcpAccess, PresetPackage, Store};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::Mutex;
@@ -51,7 +51,7 @@ pub(crate) async fn operate(
     with_store(&state, move |s| access(s, write)).await?;
     let (revision, update) = match request {
         CatalogRequest::Check => {
-            let package = hanabi_integrations::preset_feed::fetch().await?;
+            let package = hanaloom_integrations::preset_feed::fetch().await?;
             let (package, result) = with_store(&state, move |store| {
                 access(store, false)?;
                 let snapshot = store.snapshot()?;

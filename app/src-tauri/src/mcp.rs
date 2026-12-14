@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{AppError, ExternalMcpAccess};
+use hanaloom_core::{AppError, ExternalMcpAccess};
 use serde_json::{Value, json};
 use std::sync::{
     Arc,
@@ -28,14 +28,14 @@ pub const BACKGROUND_ARG: &str = "--mcp-background";
 
 #[cfg(windows)]
 fn local_database(config: &tauri::utils::config::Config) -> Option<std::path::PathBuf> {
-    dirs::data_local_dir().map(|root| hanabi_core::database_path(&root.join(&config.identifier)))
+    dirs::data_local_dir().map(|root| hanaloom_core::database_path(&root.join(&config.identifier)))
 }
 
 #[cfg(windows)]
 pub fn check_background_start(config: &tauri::utils::config::Config) -> Result<(), AppError> {
     let database = local_database(config)
         .ok_or_else(|| AppError::new("mcp_unavailable", "无法定位 Windows 应用数据目录。"))?;
-    hanabi_core::Store::check_external_mcp_start(&database, false)
+    hanaloom_core::Store::check_external_mcp_start(&database, false)
 }
 
 pub struct Endpoint(bool);

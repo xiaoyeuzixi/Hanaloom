@@ -169,8 +169,8 @@ Official installations check GitHub Releases for updates. BETA and stable releas
 | --- | --- |
 | [`app/src`](app/src) | React 19, TypeScript, and Vite for conversations, tasks, collaboration views, settings, and light and dark themes. |
 | [`app/src-tauri`](app/src-tauri) | Tauri 2, Rust, and WebView2 for windows, system integration, MCP, installation, and updates. |
-| [`crates/hanabi-core`](crates/hanabi-core) | Rust and SQLite for projects, conversations, tasks, permissions, plan revisions, and usage records. |
-| [`crates/hanabi-integrations`](crates/hanabi-integrations) | CLI adapters, model providers, skills, search, desktop tools, and connections to external services. |
+| [`crates/hanaloom-core`](crates/hanaloom-core) | Rust and SQLite for projects, conversations, tasks, permissions, plan revisions, and usage records. |
+| [`crates/hanaloom-integrations`](crates/hanaloom-integrations) | CLI adapters, model providers, skills, search, desktop tools, and connections to external services. |
 | [`catalog`](catalog) | Model capability references and their sources. |
 
 The desktop UI and external MCP server share the same Rust application logic. Hanaloom generates frontend contracts from Rust types. Users and agents choose the tools, models, and division of work.

@@ -1,5 +1,5 @@
 use super::{error, runtime};
-use hanabi_core::{
+use hanaloom_core::{
     AppError,
     browser::{AssignedPage, BrowserKind, TaskBrowserTarget},
 };
@@ -160,7 +160,7 @@ fn worker_result(response: Value) -> Result<Value, AppError> {
         Some("rate") => {
             let status = response["status"].as_u64().unwrap_or(429);
             let retry_at_ms = response["retryAt"].as_u64();
-            let wait = retry_at_ms.map_or(0, hanabi_core::browser::retry_seconds);
+            let wait = retry_at_ms.map_or(0, hanaloom_core::browser::retry_seconds);
             let message = if wait > 0 {
                 format!("站点返回 HTTP {status}，网页请求未完成。请在约 {wait} 秒后重试此分工。")
             } else {
@@ -241,7 +241,7 @@ impl TaskPages {
         &self,
         data: &Path,
         session: &str,
-        run: &hanabi_core::ChatRun,
+        run: &hanaloom_core::ChatRun,
         page: &AssignedPage,
     ) -> Result<TaskPage, AppError> {
         if page.kind == BrowserKind::Builtin {

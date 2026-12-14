@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const privatePluginPaths =
-  /(?:^|\/)(?:plugins\/|hanabi\.extension\.json$|PLUGIN_DEVELOPMENT\.md$)|\/extensions\/review\.rs$/i;
+  /(?:^|\/)(?:plugins\/|[\w-]+\.extension\.json$|PLUGIN_DEVELOPMENT\.md$)|\/extensions\/review\.rs$/i;
 const privatePluginCode =
-  /\b(?:hanabi_delivery_plugin|ReviewPluginAction)\b|\bfn\s+task_review_plugin\b|hanabi\.extension\.json|安装插件|启用验收插件|MCP 与插件/;
+  /\b(?:\w+_delivery_plugin|ReviewPluginAction)\b|\bfn\s+task_review_plugin\b|[\w-]+\.extension\.json|安装插件|启用验收插件|MCP 与插件/;
 const sourceFile = /\.(?:c?js|css|json|md|mjs|rs|toml|tsx?)$/i;
 
 export function isPrivatePluginPath(path) {
@@ -23,8 +23,8 @@ export function checkInstallerSources(root) {
     "app/src",
     "app/public",
     "app/src-tauri/src",
-    "crates/hanabi-core/src",
-    "crates/hanabi-integrations/src",
+    "crates/hanaloom-core/src",
+    "crates/hanaloom-integrations/src",
   ]) {
     for (const item of readdirSync(join(root, directory), {
       recursive: true,

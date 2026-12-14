@@ -3,8 +3,8 @@ use crate::{
     commands::{ApplicationState, with_store},
     extensions,
 };
-use hanabi_core::{AppError, ExtensionEntry, ExtensionKind};
-use hanabi_integrations::extensions::mcp::Connection;
+use hanaloom_core::{AppError, ExtensionEntry, ExtensionKind};
+use hanaloom_integrations::extensions::mcp::Connection;
 use rmcp::model::Tool;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

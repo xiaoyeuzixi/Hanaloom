@@ -1,6 +1,6 @@
 use super::exiting;
 use crate::commands::ApplicationState;
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use std::{
     collections::HashMap,
     os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle},

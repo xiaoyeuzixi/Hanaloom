@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};

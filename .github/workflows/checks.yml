@@ -48,7 +48,7 @@ jobs:
       - name: Check Rust formatting
         run: cargo fmt --all -- --check
       - name: Verify generated contracts
-        run: cargo run --locked -p hanabi-core --bin export-types -- --check
+        run: cargo run --locked -p hanaloom-core --bin export-types -- --check
       - name: Check release version
         run: npm run check:release-version
       - name: Lint Rust

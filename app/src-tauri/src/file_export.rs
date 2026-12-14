@@ -1,4 +1,4 @@
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use std::{io::Write, path::PathBuf};
 use tauri_plugin_dialog::DialogExt;
 

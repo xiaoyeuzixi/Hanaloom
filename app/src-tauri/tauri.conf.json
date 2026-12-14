@@ -3,7 +3,7 @@
   "productName": "Hanaloom",
   "mainBinaryName": "Hanaloom",
   "version": "0.1.0-BETA.2",
-  "identifier": "cn.hanabi.orchestrator",
+  "identifier": "cn.hanaloom.desktop",
   "build": {
     "beforeDevCommand": "npm run dev:web --prefix ..",
     "beforeBuildCommand": "npm run build:web --prefix ..",

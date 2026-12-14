@@ -6,12 +6,12 @@ use super::{
     web_address,
 };
 use crate::commands::{ApplicationState, read_store, with_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError, ChatRun, PermissionMode,
     browser::{AssignedPage, BrowserControlState, BrowserTarget, PageAction},
     control_history::ControlSurface,
 };
-use hanabi_integrations::browser_tool::{BrowserHost, BrowserLease, RequestedPage};
+use hanaloom_integrations::browser_tool::{BrowserHost, BrowserLease, RequestedPage};
 use serde_json::{Value, json};
 use std::{
     collections::{HashMap, VecDeque},
@@ -84,7 +84,7 @@ impl BrowserControl {
         }
     }
 
-    pub(crate) fn configure(&self, settings: hanabi_core::DesktopTools) {
+    pub(crate) fn configure(&self, settings: hanaloom_core::DesktopTools) {
         let builtin_changed = self
             .builtin_enabled
             .swap(settings.builtin_browser, Ordering::AcqRel);
@@ -652,7 +652,7 @@ impl BrowserHost for BrowserControl {
     fn preview_project<'a>(
         &'a self,
         root: &'a std::path::Path,
-        preview: &'a hanabi_integrations::browser_tool::ProjectPreview,
+        preview: &'a hanaloom_integrations::browser_tool::ProjectPreview,
     ) -> Pin<Box<dyn Future<Output = Result<String, AppError>> + Send + 'a>> {
         Box::pin(async move {
             self.require_agent_enabled()?;
@@ -749,7 +749,7 @@ impl BrowserHost for BrowserControl {
                 return Err(error("只读权限可观察或滚动当前网页。"));
             }
             if let PageAction::Open { ref url, target } = action {
-                let url = hanabi_core::browser::task_address(url)
+                let url = hanaloom_core::browser::task_address(url)
                     .ok_or_else(|| error("请输入有效的 HTTP 或 HTTPS 网页地址。"))?;
                 self.require_agent_enabled()?;
                 if let Some(target) = target {
@@ -782,7 +782,7 @@ impl BrowserHost for BrowserControl {
                 self.task_pages.remove(session, &run.id);
                 let page = AssignedPage {
                     number: 1,
-                    kind: hanabi_core::browser::BrowserKind::Edge,
+                    kind: hanaloom_core::browser::BrowserKind::Edge,
                     url: url.to_string(),
                     interact: run.member.permission != PermissionMode::ReadOnly,
                     instructions: String::new(),

@@ -1,9 +1,9 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError, IntegrationInventory, ModelEntry, ModelTestResult, Provider, SaveProviderInput,
     Snapshot, Store,
 };
-use hanabi_integrations::{http, providers};
+use hanaloom_integrations::{http, providers};
 use tauri::{Emitter, State};
 
 pub(crate) fn publish(app: &tauri::AppHandle, snapshot: Snapshot) -> Snapshot {
@@ -13,7 +13,7 @@ pub(crate) fn publish(app: &tauri::AppHandle, snapshot: Snapshot) -> Snapshot {
 
 #[tauri::command]
 pub async fn accounts_sync(
-    service: State<'_, hanabi_integrations::chat_service::ChatService>,
+    service: State<'_, hanaloom_integrations::chat_service::ChatService>,
     automatic: Option<bool>,
 ) -> Result<String, AppError> {
     let service = service.inner().clone();
@@ -24,12 +24,12 @@ pub async fn accounts_sync(
 
 #[tauri::command]
 pub async fn account_activate(
-    service: State<'_, hanabi_integrations::chat_service::ChatService>,
+    service: State<'_, hanaloom_integrations::chat_service::ChatService>,
     id: String,
 ) -> Result<String, AppError> {
     let service = service.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        hanabi_integrations::accounts::activate_linked_account(&service, &id)
+        hanaloom_integrations::accounts::activate_linked_account(&service, &id)
     })
     .await
     .map_err(|_| AppError::new("worker", "切换账号失败。"))?
@@ -38,14 +38,14 @@ pub async fn account_activate(
 #[tauri::command]
 pub async fn accounts_list(
     state: State<'_, ApplicationState>,
-) -> Result<Vec<hanabi_core::AccountRow>, AppError> {
-    with_store(&state, |store| hanabi_integrations::accounts::list(store)).await
+) -> Result<Vec<hanaloom_core::AccountRow>, AppError> {
+    with_store(&state, |store| hanaloom_integrations::accounts::list(store)).await
 }
 
 #[tauri::command]
 pub async fn account_login(
     app: tauri::AppHandle,
-    service: State<'_, hanabi_integrations::chat_service::ChatService>,
+    service: State<'_, hanaloom_integrations::chat_service::ChatService>,
     tools: State<'_, crate::tools::ToolState>,
     name: String,
     expected_revision: u32,
@@ -62,10 +62,10 @@ pub async fn account_login(
 
 #[tauri::command]
 pub async fn account_refresh(
-    service: State<'_, hanabi_integrations::chat_service::ChatService>,
+    service: State<'_, hanaloom_integrations::chat_service::ChatService>,
     id: String,
     force: bool,
-) -> Result<hanabi_core::AccountQuota, AppError> {
+) -> Result<hanaloom_core::AccountQuota, AppError> {
     let service = service.inner().clone();
     tauri::async_runtime::spawn_blocking(move || service.login_quota(&id, force))
         .await
@@ -74,10 +74,10 @@ pub async fn account_refresh(
 
 #[tauri::command]
 pub async fn provider_balance(
-    service: State<'_, hanabi_integrations::chat_service::ChatService>,
+    service: State<'_, hanaloom_integrations::chat_service::ChatService>,
     id: String,
     force: bool,
-) -> Result<hanabi_core::AccountQuota, AppError> {
+) -> Result<hanaloom_core::AccountQuota, AppError> {
     let service = service.inner().clone();
     tauri::async_runtime::spawn_blocking(move || service.provider_balance(&id, force))
         .await
@@ -88,9 +88,9 @@ pub async fn provider_balance(
 pub async fn cached_provider_balance(
     state: State<'_, ApplicationState>,
     id: String,
-) -> Result<Option<hanabi_core::AccountQuota>, AppError> {
+) -> Result<Option<hanaloom_core::AccountQuota>, AppError> {
     with_store(&state, move |store| {
-        hanabi_integrations::accounts::cached_provider_balance(store, &id)
+        hanaloom_integrations::accounts::cached_provider_balance(store, &id)
     })
     .await
 }
@@ -98,7 +98,7 @@ pub async fn cached_provider_balance(
 #[tauri::command]
 pub async fn model_preset_matches(
     state: State<'_, ApplicationState>,
-) -> Result<hanabi_core::PresetIndex, AppError> {
+) -> Result<hanaloom_core::PresetIndex, AppError> {
     with_store(&state, |store| {
         Ok(store.dispatch_snapshot()?.preset_matches())
     })
@@ -111,7 +111,7 @@ pub async fn integration_inventory(
 ) -> Result<IntegrationInventory, AppError> {
     let (snapshot, runtimes) = crate::tools::detect_tools(&app).await?;
     tauri::async_runtime::spawn_blocking(move || {
-        hanabi_integrations::inventory(snapshot.catalog_entries(), runtimes)
+        hanaloom_integrations::inventory(snapshot.catalog_entries(), runtimes)
     })
     .await
     .map_err(|_| AppError::new("worker", "读取工具配置失败。"))
@@ -197,7 +197,7 @@ pub async fn discover_models(
 }
 
 pub(crate) fn manual_service(provider: &Provider) -> Result<(), AppError> {
-    if !hanabi_core::provider_assignable(provider) {
+    if !hanaloom_core::provider_assignable(provider) {
         return Err(AppError::new(
             "native_readonly",
             "此操作只适用于手动添加的模型服务。",
@@ -306,7 +306,7 @@ pub(crate) async fn save_native_models(
                 AppError::new("install_required", "请先安装 Codex，再刷新工具模型目录。")
             })?;
             tauri::async_runtime::spawn_blocking(move || {
-                hanabi_integrations::tool_models::discover(&installation, &native_id)
+                hanaloom_integrations::tool_models::discover(&installation, &native_id)
             })
             .await
             .map_err(|_| AppError::new("worker", "读取工具模型目录失败。"))??
@@ -406,7 +406,7 @@ pub(crate) async fn test_service_model(
 pub async fn provider_references(
     state: State<'_, ApplicationState>,
     provider_id: String,
-) -> Result<Vec<hanabi_core::ProviderReferenceGroup>, AppError> {
+) -> Result<Vec<hanaloom_core::ProviderReferenceGroup>, AppError> {
     with_store(&state, move |store| {
         Ok(store.snapshot()?.provider_references(&provider_id))
     })

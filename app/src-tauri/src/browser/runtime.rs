@@ -1,5 +1,5 @@
 use super::error;
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use std::{
     path::{Path, PathBuf},
     process::Stdio,
@@ -42,7 +42,7 @@ pub(super) fn node(node: &Path) -> Command {
 }
 
 pub(super) async fn prepare(data: &Path) -> Result<(PathBuf, PathBuf), AppError> {
-    let node_path = hanabi_integrations::installer::node_path()?;
+    let node_path = hanaloom_integrations::installer::node_path()?;
     let _install = INSTALL.lock().await;
     let base = data.join("browser-tools");
     let root = base.join(VERSION);

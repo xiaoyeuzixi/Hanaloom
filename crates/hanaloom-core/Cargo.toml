@@ -1,0 +1,22 @@
+[package]
+name = "hanaloom-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+regex = "1.13.2"
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+serde_path_to_error = "0.1.20"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+sha2 = "0.11"
+similar = "=2.7.0"
+ts-rs = "12.0.1"
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+
+tempfile = "3"

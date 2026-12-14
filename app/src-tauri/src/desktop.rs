@@ -5,12 +5,12 @@ mod preview;
 mod visual;
 
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError, ChatRun, ChatStatus, PermissionMode, Store,
     control_history::ControlSurface,
     desktop::{DesktopAction, DesktopCommand, DesktopState, DesktopTarget, DesktopWindow},
 };
-use hanabi_integrations::desktop_tool::{
+use hanaloom_integrations::desktop_tool::{
     DesktopHost, DesktopReply, supports_visual_observation, windows_mcp,
 };
 use native::{Binding, Identity};
@@ -428,7 +428,7 @@ impl DesktopControl {
         }
     }
 
-    pub fn prune_archived(&self, store: &hanabi_core::Store) {
+    pub fn prune_archived(&self, store: &hanaloom_core::Store) {
         let Ok(all) = self.sessions() else {
             return;
         };
@@ -759,12 +759,12 @@ impl DesktopControl {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hanabi_core::{Command, ExternalMcpAccess, Mutation};
+    use hanaloom_core::{Command, ExternalMcpAccess, Mutation};
 
     #[test]
     fn desktop_dispatch_rejects_a_request_from_an_earlier_mcp_grant() {
         let directory = tempfile::tempdir().unwrap();
-        let mut store = Store::open(&directory.path().join("hanabi.db")).unwrap();
+        let mut store = Store::open(&directory.path().join("hanaloom.db")).unwrap();
         let session = store
             .apply(Mutation {
                 expected_revision: store.snapshot().unwrap().revision,

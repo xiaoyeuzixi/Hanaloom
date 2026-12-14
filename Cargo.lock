@@ -1610,7 +1610,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "hanabi-core"
+name = "hanaloom-core"
 version = "0.1.0-BETA.2"
 dependencies = [
  "base64 0.23.1",
@@ -1629,13 +1629,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "hanabi-desktop"
+name = "hanaloom-desktop"
 version = "0.1.0-BETA.2"
 dependencies = [
  "base64 0.23.1",
  "dirs",
- "hanabi-core",
- "hanabi-integrations",
+ "hanaloom-core",
+ "hanaloom-integrations",
  "png",
  "reqwest",
  "rmcp",
@@ -1658,7 +1658,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "hanabi-integrations"
+name = "hanaloom-integrations"
 version = "0.1.0-BETA.2"
 dependencies = [
  "axum",
@@ -1667,7 +1667,7 @@ dependencies = [
  "dom_query",
  "encoding_rs",
  "futures-util",
- "hanabi-core",
+ "hanaloom-core",
  "json5",
  "junction",
  "keyring",

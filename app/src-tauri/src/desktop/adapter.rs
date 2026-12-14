@@ -1,6 +1,6 @@
 use super::{error, native::Binding};
-use hanabi_core::{AppError, desktop::DesktopAction};
-use hanabi_integrations::desktop_tool::windows_mcp;
+use hanaloom_core::{AppError, desktop::DesktopAction};
+use hanaloom_integrations::desktop_tool::windows_mcp;
 use serde_json::{Value, json};
 use std::path::Path;
 

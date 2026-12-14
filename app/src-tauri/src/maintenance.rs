@@ -2,11 +2,11 @@ use crate::{
     commands::{ApplicationState, with_store},
     file_export::{Format, save_text},
 };
-use hanabi_core::{
+use hanaloom_core::{
     AppError,
     maintenance::{RunCacheAction, RunCacheResult},
 };
-use hanabi_integrations::diagnostics::{DiagnosticEvent, DiagnosticReport, Diagnostics};
+use hanaloom_integrations::diagnostics::{DiagnosticEvent, DiagnosticReport, Diagnostics};
 use std::sync::Arc;
 use tauri::{Emitter, Manager, State};
 
@@ -31,7 +31,7 @@ pub(crate) async fn operate(
         .app_local_data_dir()
         .map_err(|_| AppError::new("run_cache", "无法定位临时缓存所在的应用目录。"))?;
     tauri::async_runtime::spawn_blocking(move || {
-        let result = hanabi_integrations::run_cache::manage(&data, action, || {
+        let result = hanaloom_integrations::run_cache::manage(&data, action, || {
             let guard = shared
                 .lock()
                 .map_err(|_| AppError::new("state", "状态服务暂不可用，请重启应用。"))?;

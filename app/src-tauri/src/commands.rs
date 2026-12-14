@@ -1,17 +1,17 @@
-use hanabi_core::{AppError, Command, Mutation, Snapshot, Store};
+use hanaloom_core::{AppError, Command, Mutation, Snapshot, Store};
 use std::sync::{Arc, Mutex};
 use tauri::{Emitter, Manager, State};
 
 pub struct ApplicationState(
     pub Arc<Mutex<Result<Store, AppError>>>,
-    pub Result<Arc<hanabi_core::ReadStore>, AppError>,
+    pub Result<Arc<hanaloom_core::ReadStore>, AppError>,
 );
 
 pub(crate) fn apply_mutation(
     app: &tauri::AppHandle,
     store: &mut Store,
     mutation: Mutation,
-) -> Result<(Snapshot, Vec<hanabi_core::DeletionEntry>), AppError> {
+) -> Result<(Snapshot, Vec<hanaloom_core::DeletionEntry>), AppError> {
     let changes_appearance = matches!(
         mutation.command,
         Command::SetTheme { .. } | Command::SetLanguage { .. }
@@ -87,7 +87,7 @@ pub async fn snapshot(
 pub async fn session_delete_scope(
     state: State<'_, ApplicationState>,
     session_id: String,
-) -> Result<Vec<hanabi_core::DeletionEntry>, AppError> {
+) -> Result<Vec<hanaloom_core::DeletionEntry>, AppError> {
     read_store(&state, move |store| store.session_delete_scope(&session_id)).await
 }
 
@@ -106,10 +106,10 @@ pub async fn history_before(
 #[tauri::command]
 pub async fn history_search(
     state: State<'_, ApplicationState>,
-    input: hanabi_core::HistoryQuery,
+    input: hanaloom_core::HistoryQuery,
     archived: bool,
     sessions: Option<Vec<String>>,
-) -> Result<hanabi_core::HistoryResults, AppError> {
+) -> Result<hanaloom_core::HistoryResults, AppError> {
     read_store(&state, move |store| {
         store.search_history(&input, archived, sessions.as_deref())
     })
@@ -143,7 +143,7 @@ pub(crate) async fn reveal_project(folder: std::path::PathBuf) -> Result<(), App
 #[tauri::command]
 pub async fn usage_overview(
     state: State<'_, ApplicationState>,
-) -> Result<hanabi_core::UsageOverview, AppError> {
+) -> Result<hanaloom_core::UsageOverview, AppError> {
     read_store(&state, Store::usage_overview).await
 }
 
@@ -188,13 +188,13 @@ pub async fn mutate(
 ) -> Result<MutationReply, AppError> {
     if matches!(
         mutation.command,
-        hanabi_core::Command::SaveProvider { .. }
-            | hanabi_core::Command::SetSearchConnection { .. }
-            | hanabi_core::Command::RemoveProvider { .. }
-            | hanabi_core::Command::RecordToolOperation { .. }
-            | hanabi_core::Command::ActivateTool { .. }
-            | hanabi_core::Command::RecordToolUpdates { .. }
-            | hanabi_core::Command::RemoveToolInstallation { .. }
+        hanaloom_core::Command::SaveProvider { .. }
+            | hanaloom_core::Command::SetSearchConnection { .. }
+            | hanaloom_core::Command::RemoveProvider { .. }
+            | hanaloom_core::Command::RecordToolOperation { .. }
+            | hanaloom_core::Command::ActivateTool { .. }
+            | hanaloom_core::Command::RecordToolUpdates { .. }
+            | hanaloom_core::Command::RemoveToolInstallation { .. }
     ) {
         return Err(AppError::new(
             "service_required",
@@ -215,7 +215,7 @@ pub async fn mutate(
 pub(crate) fn publish_mutation(
     app: &tauri::AppHandle,
     revision: u32,
-    removed: Vec<hanabi_core::DeletionEntry>,
+    removed: Vec<hanaloom_core::DeletionEntry>,
 ) {
     // 通知失败不伪报事务失败；窗口重新聚焦时会按持久版本补读。
     let _ = app.emit("state-committed", revision);
@@ -243,10 +243,10 @@ mod tests {
         for command in [
             Command::NewChat { project_id: None },
             Command::SetSettingsTab {
-                tab: Some(hanabi_core::SettingsTab::Models),
+                tab: Some(hanaloom_core::SettingsTab::Models),
             },
             Command::Navigate {
-                view: hanabi_core::View::Sessions,
+                view: hanaloom_core::View::Sessions,
             },
         ] {
             assert!(navigation_only(&command));

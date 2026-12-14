@@ -26,7 +26,7 @@ mod validation;
 mod workspace;
 
 use commands::ApplicationState;
-use hanabi_core::Store;
+use hanaloom_core::Store;
 use std::sync::{Arc, Mutex};
 use tauri::{Emitter, Manager};
 
@@ -78,13 +78,52 @@ fn set_shell_icon(handle: windows_sys::Win32::Foundation::HWND) {
     }
 }
 
+// 桌面、后台和 MCP 在打开 WebView 或数据库前选定同一份用户目录。
+// 已安装版本可能还有 SQLite 日志、浏览器资料和工具路径，沿用原目录避免拆开这些文件。
+#[cfg(windows)]
+fn use_existing_profile(root: &std::path::Path, identifier: &mut String) {
+    const PREVIOUS: &str = "cn.hanabi.orchestrator";
+    if identifier == "cn.hanaloom.desktop"
+        && !hanaloom_core::database_path(&root.join(&*identifier)).exists()
+        && hanaloom_core::database_path(&root.join(PREVIOUS)).is_file()
+    {
+        *identifier = PREVIOUS.to_owned();
+    }
+}
+
+#[cfg(all(windows, test))]
+#[test]
+fn profile_selection_is_shared_and_never_redirects_an_isolated_build() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let select = |name: &str| {
+        let mut id = name.to_owned();
+        use_existing_profile(root, &mut id);
+        id
+    };
+    let current = "cn.hanaloom.desktop";
+    let previous = "cn.hanabi.orchestrator";
+    let qa = "cn.hanaloom.qa.isolated";
+    assert_eq!(select(current), current);
+    std::fs::create_dir(root.join(previous)).unwrap();
+    std::fs::write(root.join(previous).join("lyra.db"), []).unwrap();
+    assert_eq!(select(current), previous);
+    assert_eq!(select(qa), qa);
+    std::fs::create_dir(root.join(current)).unwrap();
+    std::fs::write(root.join(current).join(hanaloom_core::DATABASE_NAME), []).unwrap();
+    assert_eq!(select(current), current);
+}
+
 fn main() {
     #[cfg(windows)]
-    hanabi_integrations::workspace_host::run_if_requested();
+    hanaloom_integrations::workspace_host::run_if_requested();
     let context = tauri::generate_context!();
     #[cfg(windows)]
     let (context, background, updated) = {
         let mut context = context;
+        if let Some(root) = dirs::data_local_dir() {
+            use_existing_profile(&root, &mut context.config_mut().identifier);
+        }
         let arg = std::env::args_os().nth(1);
         if arg.as_deref() == Some(std::ffi::OsStr::new("--mcp")) {
             std::process::exit(mcp::bridge_main(context.config()));
@@ -154,17 +193,17 @@ fn main() {
             }
             let data_dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
-            use hanabi_integrations::diagnostics::{DiagnosticEvent, Diagnostics};
+            use hanaloom_integrations::diagnostics::{DiagnosticEvent, Diagnostics};
             let diagnostics = Arc::new(Diagnostics::new(&data_dir));
             #[cfg(windows)]
             let (app_updates, resuming) = app_update::AppUpdates::load(app.handle(), &data_dir);
             #[cfg(not(windows))]
             let resuming = false;
             #[cfg(windows)]
-            let mut desktop_tools = hanabi_core::DesktopTools::default();
+            let mut desktop_tools = hanaloom_core::DesktopTools::default();
             // 启动失败也保留窗口，让用户能看到可处理的错误。
-            let database = hanabi_core::database_path(&data_dir);
-            let mut language = hanabi_core::Language::default();
+            let database = hanaloom_core::database_path(&data_dir);
+            let mut language = hanaloom_core::Language::default();
             let store = Store::open(&database).and_then(|mut store| {
                 if background {
                     store.require_external_access()?;
@@ -174,9 +213,9 @@ fn main() {
                 store.recover_chats()?;
                 let mut initial = store.snapshot()?;
                 if !background && !updated && !resuming {
-                    initial = store.apply(hanabi_core::Mutation {
+                    initial = store.apply(hanaloom_core::Mutation {
                         expected_revision: initial.revision,
-                        command: hanabi_core::Command::NewChat { project_id: None },
+                        command: hanaloom_core::Command::NewChat { project_id: None },
                     })?;
                 }
                 #[cfg(windows)]
@@ -197,14 +236,14 @@ fn main() {
             }
             let readable = store
                 .as_ref()
-                .map(|_| Arc::new(hanabi_core::ReadStore::new(database)))
+                .map(|_| Arc::new(hanaloom_core::ReadStore::new(database)))
                 .map_err(Clone::clone);
             let shared = Arc::new(Mutex::new(store));
             let accounts_window = app.handle().clone();
             let previews = app.handle().clone();
             let task_window = app.handle().clone();
             let workspace = app.handle().clone();
-            let chat = hanabi_integrations::chat_service::ChatService::new(
+            let chat = hanaloom_integrations::chat_service::ChatService::new(
                 Arc::clone(&shared),
                 data_dir.join("runs"),
             )
@@ -274,7 +313,7 @@ fn main() {
             lifecycle::window_work,
             lifecycle::hide_main,
             lifecycle::close_main,
-            lifecycle::exit_hanabi,
+            lifecycle::exit_hanaloom,
             #[cfg(windows)]
             app_update::app_update,
             #[cfg(windows)]

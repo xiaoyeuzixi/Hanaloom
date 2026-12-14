@@ -1,5 +1,5 @@
 //! 外来网页使用独立的原生子视图，只有主界面持有 Tauri IPC。
-use hanabi_core::{
+use hanaloom_core::{
     AppError,
     browser::{BrowserBounds, BrowserCommand, BrowserKind, BrowserPage, BrowserTab, BrowserTarget},
 };

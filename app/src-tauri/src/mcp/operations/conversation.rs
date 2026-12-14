@@ -2,8 +2,8 @@
 use super::{check_session, denied, invalid, parse};
 use crate::commands::{ApplicationState, with_store};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use hanabi_core::{AppError, ChatStart, IncomingImage, Store};
-use hanabi_integrations::chat_service::ChatService;
+use hanaloom_core::{AppError, ChatStart, IncomingImage, Store};
+use hanaloom_integrations::chat_service::ChatService;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
@@ -69,7 +69,7 @@ pub(super) async fn send(
     .await?;
     let handle = app.clone();
     let started = tauri::async_runtime::spawn_blocking(move || {
-        if request.images.len() > hanabi_core::TURN_IMAGES {
+        if request.images.len() > hanaloom_core::TURN_IMAGES {
             return Err(invalid());
         }
         let images = request

@@ -1,9 +1,9 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError, Command, Mutation, RuntimeEntry, Snapshot, Store, ToolInstallation, ToolOperation,
     ToolOperationKind,
 };
-use hanabi_integrations::{installer, tool_lifecycle};
+use hanaloom_integrations::{installer, tool_lifecycle};
 use std::{
     collections::HashMap,
     path::PathBuf,
@@ -70,7 +70,7 @@ impl ToolState {
 }
 
 pub fn recover(store: &mut Store) -> Result<(), AppError> {
-    store.observe_local_tools(hanabi_integrations::catalog::scan_local_tools().1)?;
+    store.observe_local_tools(hanaloom_integrations::catalog::scan_local_tools().1)?;
     let pending = store
         .snapshot()?
         .tool_operations
@@ -95,7 +95,7 @@ pub(crate) async fn detect_tools(
     app: &tauri::AppHandle,
 ) -> Result<(Snapshot, Vec<RuntimeEntry>), AppError> {
     let (runtimes, local) =
-        tauri::async_runtime::spawn_blocking(hanabi_integrations::catalog::scan_local_tools)
+        tauri::async_runtime::spawn_blocking(hanaloom_integrations::catalog::scan_local_tools)
             .await
             .map_err(|_| AppError::new("worker", "检测本机 Agent 工具未完成。"))?;
     let (snapshot, changed) = with_store(&app.state::<ApplicationState>(), move |store| {

@@ -48,7 +48,7 @@ export function CloseDialog({
           await invoke("hide_main");
         } else if (!next.count && preferred === "exit") {
           try {
-            await invoke("exit_hanabi");
+            await invoke("exit_hanaloom");
           } catch (cause) {
             // 后台任务可能刚入队。由宿主最终检查，再用最新状态更新原弹窗。
             if (disposed) return;

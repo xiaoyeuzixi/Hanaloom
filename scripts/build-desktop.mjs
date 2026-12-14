@@ -29,12 +29,12 @@ function checkReleaseVersion() {
       },
     ),
   );
-  const rust = cargo.packages.find((item) => item.name === "hanabi-desktop");
+  const rust = cargo.packages.find((item) => item.name === "hanaloom-desktop");
   const sources = [
     ["package-lock.json", lock.version],
     ["package-lock.json 应用入口", lock.packages?.[""]?.version],
     ["Tauri", tauri.version],
-    ["hanabi-desktop", rust?.version],
+    ["hanaloom-desktop", rust?.version],
   ];
   const differences = sources.filter(([, value]) => value !== version);
   if (!version || differences.length) {
@@ -89,15 +89,15 @@ if (installer) {
   args.shift();
   if (process.platform !== "win32") throw new Error("请在 Windows 上构建 NSIS 安装包。");
 }
-const publicKey = process.env.HANABI_UPDATE_PUBLIC_KEY?.trim();
+const publicKey = process.env.HANALOOM_UPDATE_PUBLIC_KEY?.trim();
 let notes;
 if (signed) {
   if (!publicKey || !process.env.TAURI_SIGNING_PRIVATE_KEY) {
     throw new Error("需要提供更新公钥与 Tauri 签名凭据。");
   }
   if (args.length) throw new Error("签名构建按已核对的源码配置生成 Windows x64 安装包。");
-  if (process.env.HANABI_UPDATE_NOTES_FILE) {
-    notes = readFileSync(process.env.HANABI_UPDATE_NOTES_FILE, "utf8").trim();
+  if (process.env.HANALOOM_UPDATE_NOTES_FILE) {
+    notes = readFileSync(process.env.HANALOOM_UPDATE_NOTES_FILE, "utf8").trim();
     if (Buffer.byteLength(notes) > 24 * 1024) throw new Error("更新说明超过 24 KiB。");
   }
 }

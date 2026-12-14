@@ -1,5 +1,5 @@
-use hanabi_core::{AppError, ChatPage, ChatRun, ChatStart, ChatStarted};
-use hanabi_integrations::chat_service::ChatService;
+use hanaloom_core::{AppError, ChatPage, ChatRun, ChatStart, ChatStarted};
+use hanaloom_integrations::chat_service::ChatService;
 use tauri::{Emitter, State};
 
 #[tauri::command]
@@ -50,7 +50,7 @@ pub async fn run_activity(
     state: State<'_, crate::commands::ApplicationState>,
     run_id: String,
     after: u32,
-) -> Result<Vec<hanabi_core::ActivityRow>, AppError> {
+) -> Result<Vec<hanaloom_core::ActivityRow>, AppError> {
     crate::commands::read_store(&state, move |s| s.run_activity(&run_id, after)).await
 }
 
@@ -59,7 +59,7 @@ pub async fn team_posts(
     state: State<'_, crate::commands::ApplicationState>,
     root: String,
     after: u32,
-) -> Result<Vec<hanabi_core::TeamPost>, AppError> {
+) -> Result<Vec<hanaloom_core::TeamPost>, AppError> {
     crate::commands::read_store(&state, move |s| s.team_posts(&root, after)).await
 }
 
@@ -68,7 +68,7 @@ pub async fn task_results(
     state: State<'_, crate::commands::ApplicationState>,
     session_id: String,
     root: String,
-) -> Result<hanabi_core::TaskResults, AppError> {
+) -> Result<hanaloom_core::TaskResults, AppError> {
     crate::commands::read_store(&state, move |s| s.task_results(&session_id, &root)).await
 }
 
@@ -76,14 +76,14 @@ pub async fn task_results(
 pub async fn task_activity(
     state: State<'_, crate::commands::ApplicationState>,
     session_id: String,
-) -> Result<Vec<hanabi_core::TaskMemberActivity>, AppError> {
+) -> Result<Vec<hanaloom_core::TaskMemberActivity>, AppError> {
     crate::commands::read_store(&state, move |s| s.task_activity(&session_id)).await
 }
 
 #[tauri::command]
 pub async fn task_runs(
     state: State<'_, crate::commands::ApplicationState>,
-) -> Result<Vec<hanabi_core::TaskRun>, AppError> {
+) -> Result<Vec<hanaloom_core::TaskRun>, AppError> {
     crate::commands::read_store(&state, move |s| s.task_runs()).await
 }
 
@@ -129,7 +129,7 @@ pub async fn agent_flow(
     root: String,
     after: Option<u32>,
     before: Option<u32>,
-) -> Result<hanabi_core::AgentFlow, AppError> {
+) -> Result<hanaloom_core::AgentFlow, AppError> {
     let service = service.inner().clone();
     tauri::async_runtime::spawn_blocking(move || service.agent_flow(&root, after, before))
         .await
@@ -140,7 +140,7 @@ pub async fn agent_flow(
 pub async fn session_usage(
     state: State<'_, crate::commands::ApplicationState>,
     session_id: String,
-) -> Result<hanabi_core::SessionUsage, AppError> {
+) -> Result<hanaloom_core::SessionUsage, AppError> {
     crate::commands::read_store(&state, move |store| store.session_usage(&session_id)).await
 }
 
@@ -150,7 +150,7 @@ pub async fn member_inspection(
     session_id: String,
     member_id: String,
     run_id: Option<String>,
-) -> Result<hanabi_core::MemberInspection, AppError> {
+) -> Result<hanaloom_core::MemberInspection, AppError> {
     crate::commands::read_store(&state, move |store| {
         store.member_inspection(&session_id, &member_id, run_id.as_deref())
     })
@@ -210,11 +210,11 @@ pub async fn chat_cancel(
 
 #[tauri::command]
 pub fn preview_prompt(
-    member: hanabi_core::Member,
-    preset: hanabi_core::TeamPrompt,
-    prompts: hanabi_core::SessionPrompts,
+    member: hanaloom_core::Member,
+    preset: hanaloom_core::TeamPrompt,
+    prompts: hanaloom_core::SessionPrompts,
 ) -> Result<String, AppError> {
-    hanabi_core::resolve_prompt(&member, &preset, &prompts)
+    hanaloom_core::resolve_prompt(&member, &preset, &prompts)
 }
 
 pub(crate) async fn cancel_run(

@@ -42,6 +42,37 @@ import { closeTabs } from "../app/src/features/workspace/documentTabs.ts";
 import { localLinkPath } from "../app/src/features/workspace/localPath.ts";
 import { dateFormat, setLocale, subscribeLocale, systemLocale, tr } from "../app/src/i18n.ts";
 import { nativeText } from "../app/src/nativeText.ts";
+import { migratePreferences } from "../app/src/state/localDraft.ts";
+
+test("升级保留旧草稿和附件，跳过未知键，不覆盖已有内容", () => {
+  const data = {
+    "hanabi.draft.chat": "草稿 Keep this text 123",
+    "hanabi.draft.chat.files": '[{"imageId":"example"}]',
+    "hanabi.usage-tour.seen": "yes",
+    "hanabi.workspace.width": "450",
+    "hanaloom.workspace.width": "520",
+    "hanabi.other": "untouched",
+  };
+  const storage = Object.assign(data, {
+    getItem(key) {
+      return data[key] ?? null;
+    },
+    setItem(key, value) {
+      data[key] = value;
+    },
+    removeItem(key) {
+      delete data[key];
+    },
+  });
+  migratePreferences(storage);
+  migratePreferences(storage);
+  assert.equal(data["hanaloom.draft.chat"], "草稿 Keep this text 123");
+  assert.equal(data["hanaloom.draft.chat.files"], '[{"imageId":"example"}]');
+  assert.equal(data["hanaloom.usage-tour.seen"], "yes");
+  assert.equal(data["hanaloom.workspace.width"], "520");
+  assert.equal(data["hanabi.other"], "untouched");
+  assert.equal(data["hanabi.draft.chat"], undefined);
+});
 
 test("中英文切换会更新任务名、日期和状态，保留文件名和用户输入", () => {
   const month = dateFormat({ month: "long", timeZone: "UTC" });

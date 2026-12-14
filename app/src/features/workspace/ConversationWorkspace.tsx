@@ -66,7 +66,7 @@ const tabIcons = {
   浏览器: Globe,
   桌面: Monitor,
 };
-const widthPreference = "hanabi.workspace.width";
+const widthPreference = "hanaloom.workspace.width";
 function initialWidth() {
   try {
     const saved = Number(localStorage.getItem(widthPreference));
@@ -123,7 +123,7 @@ export function ConversationWorkspace({
     if (newest) return "团队";
     try {
       return (
-        workspaceTabs.find((t) => t === sessionStorage.getItem(`hanabi.worktab.${session}`)) ??
+        workspaceTabs.find((t) => t === sessionStorage.getItem(`hanaloom.worktab.${session}`)) ??
         "文件"
       );
     } catch {
@@ -222,7 +222,7 @@ export function ConversationWorkspace({
     closeFileMenu();
     setTab(next);
     try {
-      sessionStorage.setItem(`hanabi.worktab.${session}`, next);
+      sessionStorage.setItem(`hanaloom.worktab.${session}`, next);
     } catch {
       /* 当前窗口仍可使用页签。 */
     }

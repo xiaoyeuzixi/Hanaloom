@@ -1,5 +1,5 @@
 [package]
-name = "hanabi-desktop"
+name = "hanaloom-desktop"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,8 +10,8 @@ tauri-build = { version = "2.8.0", features = [] }
 
 [dependencies]
 base64 = "0.23.1"
-hanabi-core.workspace = true
-hanabi-integrations.workspace = true
+hanaloom-core.workspace = true
+hanaloom-integrations.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 uuid = { version = "1", features = ["serde", "v4"] }

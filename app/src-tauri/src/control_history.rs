@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, read_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError,
     control_history::{ControlHistoryPage, ControlOutcome},
 };

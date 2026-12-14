@@ -3,11 +3,11 @@ use crate::{
     commands::{ApplicationState, publish_mutation, with_store},
     integrations::{NativeModels, save_native_models},
 };
-use hanabi_core::{
+use hanaloom_core::{
     AccountLabel, AppError, Command, CredentialRef, LoginProfile, ModelEntry, Mutation,
     NativeProfile, Provider,
 };
-use hanabi_integrations::{accounts, chat_service::ChatService};
+use hanaloom_integrations::{accounts, chat_service::ChatService};
 use rmcp::model::Tool;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -201,7 +201,7 @@ pub(super) async fn native_models(
     }
     with_store(&state, |store| store.require_external_access()).await?;
     let scanned = tauri::async_runtime::spawn_blocking(|| {
-        let mut profiles: Vec<_> = hanabi_integrations::native::scan()
+        let mut profiles: Vec<_> = hanaloom_integrations::native::scan()
             .profiles
             .into_iter()
             .map(|mut candidate| {
@@ -269,7 +269,7 @@ fn native_summary(profile: &NativeProfile, provider: Option<&Provider>, count: u
         "importable":profile.importable,"providerId":provider.map(|p| &p.id)})
 }
 
-pub(super) fn quota_summary(quota: &hanabi_core::AccountQuota) -> Value {
+pub(super) fn quota_summary(quota: &hanaloom_core::AccountQuota) -> Value {
     json!({"state":quota.state,"plan":quota.plan,"amounts":quota.amounts,"checkedAt":quota.checked_at,
         "observedAt":quota.observed_at,"queryFailed":quota.query_failed,"recheckAt":quota.recheck_at,
         "unavailableModels":quota.unavailable_models})

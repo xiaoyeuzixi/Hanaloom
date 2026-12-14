@@ -3,7 +3,7 @@ use super::{
     native::Binding,
     preview::{Image, Preview},
 };
-use hanabi_core::{AppError, ChatImageData};
+use hanaloom_core::{AppError, ChatImageData};
 use std::{cell::Cell, ptr::null_mut, sync::Arc};
 use windows_sys::Win32::{
     Foundation::{GetLastError, POINT, RECT, SetLastError},

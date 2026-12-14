@@ -1,5 +1,5 @@
 use super::{BrowserControl, control::LeaseGuard, error, runtime};
-use hanabi_core::{AppError, browser::BrowserKind};
+use hanaloom_core::{AppError, browser::BrowserKind};
 use serde_json::Value;
 use std::{
     path::Path,

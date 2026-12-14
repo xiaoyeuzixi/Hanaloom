@@ -14,7 +14,7 @@ export function restoreImageDrafts() {
     const keep: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (!key?.startsWith("hanabi.draft.") || !key.endsWith(".files")) continue;
+      if (!key || !/^(?:hanaloom|hanabi)\.draft\..*\.files$/.test(key)) continue;
       const saved = JSON.parse(localStorage.getItem(key) ?? "[]") as { imageId?: string }[];
       for (const item of saved) if (item.imageId) keep.push(item.imageId);
     }

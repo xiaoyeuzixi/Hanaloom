@@ -3,14 +3,14 @@ use super::{
     web_address,
 };
 use crate::commands::{ApplicationState, read_store, with_store};
-use hanabi_core::{
+use hanaloom_core::{
     AppError,
     browser::{
         BrowserCommand, BrowserControlCommand, BrowserControlState, BrowserKind, BrowserPage,
         BrowserTarget,
     },
 };
-use hanabi_integrations::browser_tool::RequestedPage;
+use hanaloom_integrations::browser_tool::RequestedPage;
 use serde_json::json;
 use std::{
     collections::HashMap,
@@ -151,7 +151,7 @@ impl BrowserControl {
         }
     }
 
-    pub(crate) fn prune_archived(&self, store: &hanabi_core::Store) {
+    pub(crate) fn prune_archived(&self, store: &hanaloom_core::Store) {
         for id in self
             .task_pages
             .clear(|id| store.desktop_session_open(id).is_err())

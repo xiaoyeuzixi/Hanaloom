@@ -1,7 +1,7 @@
 use crate::commands::{ApplicationState, with_store};
 use crate::file_export::{Format, save_text};
-use hanabi_core::{AppError, Snapshot, WebPage};
-use hanabi_integrations::research::{self, SearchSettings};
+use hanaloom_core::{AppError, Snapshot, WebPage};
+use hanaloom_integrations::research::{self, SearchSettings};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tauri::{Emitter, State};
@@ -104,7 +104,7 @@ pub async fn save_web_sources(
 pub async fn conversation_document(
     state: State<'_, ApplicationState>,
     session_id: String,
-) -> Result<hanabi_core::ConversationDocument, AppError> {
+) -> Result<hanaloom_core::ConversationDocument, AppError> {
     with_store(&state, move |s| s.conversation_document(&session_id)).await
 }
 

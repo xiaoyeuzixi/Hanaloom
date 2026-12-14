@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{Language, Theme};
+use hanaloom_core::{Language, Theme};
 use tauri::{Emitter, Manager};
 
 #[tauri::command]

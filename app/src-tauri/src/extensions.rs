@@ -2,8 +2,8 @@ use crate::{
     commands::{ApplicationState, with_store},
     integrations::publish,
 };
-use hanabi_core::{AppError, ExtensionEntry, ExtensionKind, Snapshot, Store};
-use hanabi_integrations::{
+use hanaloom_core::{AppError, ExtensionEntry, ExtensionKind, Snapshot, Store};
+use hanaloom_integrations::{
     extensions::{ImportedExtension, import_package, mcp, skills},
     vault,
 };
@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use tauri::State;
 
 #[tauri::command]
-pub async fn skill_discover() -> Result<Vec<hanabi_core::LocalSkill>, AppError> {
-    tauri::async_runtime::spawn_blocking(hanabi_integrations::extensions::skills::discover)
+pub async fn skill_discover() -> Result<Vec<hanaloom_core::LocalSkill>, AppError> {
+    tauri::async_runtime::spawn_blocking(hanaloom_integrations::extensions::skills::discover)
         .await
         .map_err(|_| AppError::new("skill_scan", "读取本机技能目录失败。"))?
 }

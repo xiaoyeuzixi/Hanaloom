@@ -4,8 +4,8 @@ use crate::{
     integrations::publish,
     tools::{self, ToolState},
 };
-use hanabi_core::{AppError, Command, Mutation, Snapshot, ToolOperation, ToolOperationKind};
-use hanabi_integrations::chat;
+use hanaloom_core::{AppError, Command, Mutation, Snapshot, ToolOperation, ToolOperationKind};
+use hanaloom_integrations::chat;
 use rmcp::model::Tool;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

@@ -1,7 +1,7 @@
 //! 拖入与粘贴沿用同一份附件规则，路径来自主窗口的系统输入。
 use crate::commands::{ApplicationState, with_store};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use hanabi_core::{AppError, ChatImage, DroppedAttachment, IMAGE_BYTES};
+use hanaloom_core::{AppError, ChatImage, DroppedAttachment, IMAGE_BYTES};
 use std::{
     fs,
     io::Read,
@@ -165,7 +165,7 @@ fn folder_contents(
                 directories.push(path.clone());
             } else if is_image {
                 images.push(path.clone());
-                if images.len() > hanabi_core::TURN_IMAGES {
+                if images.len() > hanaloom_core::TURN_IMAGES {
                     return Err(err(
                         "文件夹中超过 4 张图片，请选择本轮需要的图片，或将文件夹作为项目打开。",
                     ));
@@ -241,7 +241,7 @@ fn prepare_paths(
     let native_images = native_images == Some(true);
     let mut remaining = budget.min(20_000);
     let mut preview_budget = 32 * 1024 * 1024;
-    let mut image_budget = hanabi_core::TURN_IMAGE_BYTES;
+    let mut image_budget = hanaloom_core::TURN_IMAGE_BYTES;
     let mut image_count = 0;
     let mut pending = VecDeque::from(paths);
     let mut seen = HashSet::new();
@@ -293,7 +293,7 @@ fn prepare_paths(
         };
         let preview = if is_image {
             image_count += 1;
-            if image_count > hanabi_core::TURN_IMAGES {
+            if image_count > hanaloom_core::TURN_IMAGES {
                 return Err(err("每条消息最多添加 4 张图片，请选择本轮需要的文件。"));
             }
             if meta.len() > IMAGE_BYTES as u64 {
@@ -481,7 +481,7 @@ mod tests {
         let items = prepare_paths(paths, 20_000, Some(true)).unwrap();
         assert_eq!(items.len(), 4);
         assert!(items[0].directory && items[0].body.contains("确认方案后再制作"));
-        let store = hanabi_core::Store::open(&temp.path().join("chat.db")).unwrap();
+        let store = hanaloom_core::Store::open(&temp.path().join("chat.db")).unwrap();
         for ((item, name), png) in items[1..]
             .iter()
             .zip(["a.png", "b.PNG", "c.png"])
@@ -505,7 +505,7 @@ mod tests {
     #[test]
     fn oversized_image_sets_are_reported_before_staging() {
         let temp = tempfile::tempdir().unwrap();
-        for i in 0..=hanabi_core::TURN_IMAGES {
+        for i in 0..=hanaloom_core::TURN_IMAGES {
             fs::write(temp.path().join(format!("{i}.png")), [i as u8]).unwrap();
         }
         let error = prepare_paths(vec![temp.path().into()], 20_000, Some(true))

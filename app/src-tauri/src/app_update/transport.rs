@@ -1,4 +1,4 @@
-use hanabi_core::AppError;
+use hanaloom_core::AppError;
 use reqwest::{Client, Response, Url};
 use semver::Version;
 use serde::Deserialize;
@@ -55,12 +55,15 @@ impl Channel {
         if public_key.trim().is_empty() {
             return None;
         }
-        let fixture = app.config().identifier.starts_with("cn.hanabi.qa.update-");
+        let fixture = app
+            .config()
+            .identifier
+            .starts_with("cn.hanaloom.qa.update-");
         let endpoint = if fixture {
             // 升级验收使用独立标识。正式应用始终使用发布仓库的固定地址。
             let url = Url::parse(
                 config
-                    .get("hanabiUpdateFixture")?
+                    .get("hanaloomUpdateFixture")?
                     .get("endpoint")?
                     .as_str()?,
             )

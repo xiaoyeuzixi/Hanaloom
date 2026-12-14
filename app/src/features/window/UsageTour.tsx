@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { tr } from "../../i18n.ts";
 import "./usage-guide.css";
 
-const preference = "hanabi.usage-tour.seen";
+const preference = "hanaloom.usage-tour.seen";
 
 export function shouldShowUsageTour() {
   try {

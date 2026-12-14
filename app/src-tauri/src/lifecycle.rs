@@ -1,5 +1,5 @@
 use crate::commands::{ApplicationState, with_store};
-use hanabi_core::{AppError, Store};
+use hanaloom_core::{AppError, Store};
 use tauri::{Emitter, Manager, State};
 
 #[cfg(windows)]
@@ -26,7 +26,7 @@ pub(crate) fn single_main_window<R: tauri::Runtime>() -> tauri::plugin::TauriPlu
         }
     }
 
-    tauri::plugin::Builder::new("hanabi-main-window")
+    tauri::plugin::Builder::new("hanaloom-main-window")
         .setup(|app, _| {
             // 数据目录和应用标识不同的构建也共享同一个 Windows 主窗口名额。
             let name: Vec<u16> = r"Local\cn.hanabi.orchestrator.main-window"
@@ -126,7 +126,7 @@ struct TrayItems {
 }
 
 #[cfg(windows)]
-fn tray_labels(app: &tauri::AppHandle, language: hanabi_core::Language) -> (String, String) {
+fn tray_labels(app: &tauri::AppHandle, language: hanaloom_core::Language) -> (String, String) {
     let name = &app.package_info().name;
     if crate::appearance::english(language) {
         (format!("Open {name}"), format!("Quit {name}…"))
@@ -136,7 +136,7 @@ fn tray_labels(app: &tauri::AppHandle, language: hanabi_core::Language) -> (Stri
 }
 
 #[cfg(windows)]
-pub fn localize_tray(app: &tauri::AppHandle, language: hanabi_core::Language) {
+pub fn localize_tray(app: &tauri::AppHandle, language: hanaloom_core::Language) {
     if let Some(items) = app.try_state::<TrayItems>() {
         let (open, exit) = tray_labels(app, language);
         let _ = items.open.set_text(open);
@@ -145,7 +145,7 @@ pub fn localize_tray(app: &tauri::AppHandle, language: hanabi_core::Language) {
 }
 
 #[cfg(windows)]
-pub fn setup_tray(app: &tauri::AppHandle, language: hanabi_core::Language) -> tauri::Result<()> {
+pub fn setup_tray(app: &tauri::AppHandle, language: hanaloom_core::Language) -> tauri::Result<()> {
     use tauri::{
         menu::{Menu, MenuItem},
         tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -153,10 +153,10 @@ pub fn setup_tray(app: &tauri::AppHandle, language: hanabi_core::Language) -> ta
 
     let name = &app.package_info().name;
     let (open_text, exit_text) = tray_labels(app, language);
-    let open = MenuItem::with_id(app, "hanabi-open", open_text, true, None::<&str>)?;
-    let exit = MenuItem::with_id(app, "hanabi-exit", exit_text, true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "hanaloom-open", open_text, true, None::<&str>)?;
+    let exit = MenuItem::with_id(app, "hanaloom-exit", exit_text, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &exit])?;
-    let mut builder = TrayIconBuilder::with_id("hanabi")
+    let mut builder = TrayIconBuilder::with_id("hanaloom")
         .tooltip(name)
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -173,10 +173,10 @@ pub fn setup_tray(app: &tauri::AppHandle, language: hanabi_core::Language) -> ta
             }
         })
         .on_menu_event(|app, item| match item.id().as_ref() {
-            "hanabi-open" => {
+            "hanaloom-open" => {
                 let _ = show_main(app);
             }
-            "hanabi-exit" if show_main(app).is_ok() => {
+            "hanaloom-exit" if show_main(app).is_ok() => {
                 let _ = app.emit("request-app-exit", ());
             }
             _ => (),
@@ -230,15 +230,15 @@ pub fn hide_main(app: tauri::AppHandle) -> Result<(), AppError> {
 pub async fn close_main(
     app: tauri::AppHandle,
     state: State<'_, ApplicationState>,
-    behavior: hanabi_core::WindowCloseBehavior,
+    behavior: hanaloom_core::WindowCloseBehavior,
     remember: bool,
     stop_work: Option<bool>,
 ) -> Result<(), AppError> {
-    use hanabi_core::WindowCloseBehavior::{Ask, Background, Exit};
+    use hanaloom_core::WindowCloseBehavior::{Ask, Background, Exit};
     let stop_work = stop_work.unwrap_or(false);
     match behavior {
         Ask => return Err(AppError::new("close_action", "请选择关闭方式。")),
-        Exit if !remember && !stop_work => return exit_hanabi(app, state).await,
+        Exit if !remember && !stop_work => return exit_hanaloom(app, state).await,
         Background if !remember => return hide_main(app),
         _ => {}
     }
@@ -263,9 +263,9 @@ pub async fn close_main(
             let snapshot = store.snapshot()?;
             Some(
                 store
-                    .apply(hanabi_core::Mutation {
+                    .apply(hanaloom_core::Mutation {
                         expected_revision: snapshot.revision,
-                        command: hanabi_core::Command::SetWindowCloseBehavior { behavior },
+                        command: hanaloom_core::Command::SetWindowCloseBehavior { behavior },
                     })?
                     .revision,
             )
@@ -278,7 +278,7 @@ pub async fn close_main(
             drop(store);
             if stop_work {
                 runtime
-                    .state::<hanabi_integrations::chat_service::ChatService>()
+                    .state::<hanaloom_integrations::chat_service::ChatService>()
                     .signal_exit();
                 runtime.state::<crate::tools::ToolState>().signal_exit();
             }
@@ -344,7 +344,7 @@ fn finish_exit(app: &tauri::AppHandle) {
 }
 
 #[tauri::command]
-pub async fn exit_hanabi(
+pub async fn exit_hanaloom(
     app: tauri::AppHandle,
     state: State<'_, ApplicationState>,
 ) -> Result<(), AppError> {
