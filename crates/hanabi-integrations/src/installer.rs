@@ -595,6 +595,20 @@ fn reserve_stage(data_dir: &Path, package: &Package, version: &str) -> Result<Pa
 }
 
 fn remove_failed_stage(data_dir: &Path, package: &Package, stage: &Path) -> Result<(), AppError> {
+    // Windows 报告进程退出时，文件句柄有时还未释放。每次重试都重新检查目录边界。
+    #[cfg(windows)]
+    for delay in [25, 50, 100, 200, 400] {
+        match try_remove_stage(data_dir, package, stage) {
+            Err(error) if matches!(error.code.as_str(), "uninstall_io" | "tool_io") => {
+                std::thread::sleep(Duration::from_millis(delay));
+            }
+            result => return result,
+        }
+    }
+    try_remove_stage(data_dir, package, stage)
+}
+
+fn try_remove_stage(data_dir: &Path, package: &Package, stage: &Path) -> Result<(), AppError> {
     let (_, parent) = managed_stage_parent(data_dir, package, false)?;
     let expected = parent.join(stage.file_name().ok_or_else(unsafe_stage)?);
     if !crate::tool_lifecycle::no_link(stage).is_ok_and(|meta| meta.is_dir())
@@ -823,6 +837,30 @@ mod stage_tests {
 
     #[cfg(windows)]
     use std::os::windows::process::CommandExt;
+
+    #[cfg(windows)]
+    #[test]
+    fn cancelled_stage_recovers_after_a_temporary_file_lock() {
+        use std::os::windows::fs::OpenOptionsExt;
+
+        let data = tempfile::tempdir().unwrap();
+        let codex = package("codex").unwrap();
+        let stage = reserve_stage(data.path(), codex, "1.2.3").unwrap();
+        let lock = std::fs::File::options()
+            .write(true)
+            .create_new(true)
+            .share_mode(0)
+            .open(stage.join("transient.txt"))
+            .unwrap();
+        std::thread::scope(|scope| {
+            scope.spawn(move || {
+                std::thread::sleep(Duration::from_millis(100));
+                drop(lock);
+            });
+            remove_failed_stage(data.path(), codex, &stage).unwrap();
+        });
+        assert!(!stage.exists());
+    }
 
     #[cfg(windows)]
     #[test]
