@@ -1,6 +1,26 @@
 use super::*;
 use tempfile::tempdir;
 
+impl Repo<'_> {
+    pub(super) fn commit_baseline(&self) {
+        // 测试不依赖开发机的 Git 身份和签名配置，也不写入全局配置。
+        self.require(
+            &[
+                "-c",
+                "user.name=Lyra Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "--no-gpg-sign",
+                "-m",
+                "基线",
+            ],
+            "commit",
+        )
+        .unwrap();
+    }
+}
+
 fn text(result: WorkspaceResult) -> String {
     let WorkspaceResult::Preview {
         text: Some(text),
@@ -28,7 +48,7 @@ fn each_side_of_the_index_uses_its_own_content() {
         fs::write(nested.join(name), body).unwrap();
     }
     repo.require(&["add", "."], "add").unwrap();
-    repo.require(&["commit", "-m", "基线"], "commit").unwrap();
+    repo.commit_baseline();
     fs::write(nested.join("说明.md"), "索引正文").unwrap();
     repo.require(&["mv", "资料/旧名.txt", "资料/新名.txt"], "mv")
         .unwrap();

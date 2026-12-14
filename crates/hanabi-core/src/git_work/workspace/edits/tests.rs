@@ -76,7 +76,7 @@ fn crlf_baseline_preserves_the_working_bytes_in_a_git_subdirectory() {
     let path = sub.join("交接.txt");
     fs::write(&path, "未改\r\n旧行\r\n").unwrap();
     repo.require(&["add", "."], "add").unwrap();
-    repo.require(&["commit", "-m", "起点"], "commit").unwrap();
+    repo.commit_baseline();
     let mut capture = EditCapture::start(&sub).unwrap();
     fs::write(&path, "未改\r\n新行\r\n").unwrap();
     let edits = capture
