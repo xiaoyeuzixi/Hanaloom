@@ -83,8 +83,8 @@ pub(super) enum ServiceAction {
 
 pub(super) fn balance_definition() -> Tool {
     tool(
-        "hanabi_model_service",
-        "inspect 查模型能力与分配，references 查引用，balance 读最近一次余额。服务 ID 见 hanabi_state 的 models。",
+        "lyra_model_service",
+        "inspect 查模型能力与分配，references 查引用，balance 读最近一次余额。服务 ID 见 lyra_state 的 models。",
         json!({"type":"object","oneOf":read_actions(false)}),
     )
 }
@@ -175,12 +175,12 @@ pub(super) fn tools() -> [Tool; 2] {
     }
     [
         tool(
-            "hanabi_model_service",
-            "先用 hanabi_state 的 models 读取 ID 和 revision。inspect 分页查模型能力与分配，references 查服务引用。save 保存连接，discover 获取目录，addModel 添加型号，testModel 真实请求，assign 设置分配，remove 移除服务和分配并保留历史。balance 读取余额，refresh 为 true 时主动查询。",
+            "lyra_model_service",
+            "先用 lyra_state 的 models 读取 ID 和 revision。inspect 分页查模型能力与分配，references 查服务引用。save 保存连接，discover 获取目录，addModel 添加型号，testModel 真实请求，assign 设置分配，remove 移除服务和分配并保留历史。balance 读取余额，refresh 为 true 时主动查询。",
             json!({"type":"object","oneOf":actions}),
         ),
         tool(
-            "hanabi_credentials_bind",
+            "lyra_credentials_bind",
             "用户已授权提交密钥时，为手动模型服务新建或更换凭据。新服务使用新的 providerId UUID，更新使用已有 ID。连接和可选的 runtimeIds 分配一次保存，回执只返回服务 ID 和 revision。",
             json!({
                 "type":"object","properties":{

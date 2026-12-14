@@ -112,7 +112,7 @@ fn tools(write: bool) -> Vec<Tool> {
     let empty = object(json!({}), &[]);
     let session = object(json!({"sessionId":id,"before":offset}), &["sessionId"]);
     let member = json!({
-        "type":"object","description":"成员配置与 hanabi_state 返回的会话成员一致，id 使用独立 UUID",
+        "type":"object","description":"成员配置与 lyra_state 返回的会话成员一致，id 使用独立 UUID",
         "required":["id","name","runtime","prompt","reasoning","permission"],
         "properties":{"id":{"type":"string","format":"uuid"},"name":{"type":"string","minLength":1,"maxLength":40},
             "runtime":id,"prompt":{"type":"string","maxLength":12000},"reasoning":{"enum":["officialDefault","toolDefault","none","minimal","low","medium","high","xhigh","max","ultra","enabled","disabled"],"default":"officialDefault"},
@@ -129,7 +129,7 @@ fn tools(write: bool) -> Vec<Tool> {
     let prompts = json!({"type":"object","properties":{"shared":layer,"members":{"type":"object","additionalProperties":layer}}});
     let mut tools = vec![
         tool(
-            "hanabi_state",
+            "lyra_state",
             "summary 查权限、版本与导航。running 列出进行中的单聊和团队成员，用 sessionId、rootRunId 跟进整组，用 runId 跟进个人。sessions、tasks 和 teams 用 offset 分页，传 sessionId 或 teamId 读完整配置。presets 读预设，传 providerId 查匹配。prompt 用 member 和可选 preset、prompts 预览提示词。window 查窗口、输入和未保存状态。省略 view 返回完整配置及最近 50 个会话。",
             object(
                 json!({"offset":offset,"view":{"enum":["all","summary","running","projects","sessions","teams","tasks","models","presets","settings","prompt","window"]},
@@ -138,7 +138,7 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_agent_flow",
+            "lyra_agent_flow",
             "按根运行号读取交互方向、时间与当前等待关系，使用 before 或 after 翻页",
             object(
                 json!({"runId":id,"before":offset,"after":offset}),
@@ -146,7 +146,7 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_conversation",
+            "lyra_conversation",
             "page 读会话与运行。results 带根 runId 只读本次方案和最终答复，也可直接给 resultRunId。activity 查成员、分工与进度。posts 带根 runId 查看群聊，用 nextAfter 续读。locate 用消息 sequence 定位，deleteScope 列出删除影响。",
             object(
                 json!({"sessionId":id,"before":offset,"resultRunId":id,"runId":id,"after":offset,"sequence":offset,
@@ -155,7 +155,7 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_conversation_search",
+            "lyra_conversation_search",
             "搜索会话及消息",
             object(
                 json!({"query":id,"cursor":obj,"archived":{"type":"boolean"},"sessions":{"type":"array","items":id,"uniqueItems":true}}),
@@ -163,7 +163,7 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_conversation_export",
+            "lyra_conversation_export",
             "按章节导出会话 Markdown",
             object(
                 json!({"sessionId":id,"sections":{"type":"array","items":{"enum":["summary","sources","deliveries"]}},"cursor":object(json!({"offset":offset,"digest":id}),&["offset","digest"])}),
@@ -171,12 +171,12 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_conversation_image",
+            "lyra_conversation_image",
             "读取会话中的一张图片",
             object(json!({"runId":id,"imageId":id}), &["runId", "imageId"]),
         ),
         tool(
-            "hanabi_run",
+            "lyra_run",
             "inspect 查运行、消息、前后记录和用量。preview 查实时输出。activity 分页查工具名称和成败，用 nextAfter 续读，不含命令和原始输出。",
             object(
                 json!({"runId":id,"view":{"enum":["inspect","preview","activity"]},"after":offset}),
@@ -184,12 +184,12 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_usage_overview",
+            "lyra_usage_overview",
             "查看 Agent 用量概览。传 sessionId 时仅返回该会话及协作者的模型用量与实际耗时",
             object(json!({"sessionId":id}), &[]),
         ),
         tool(
-            "hanabi_workspace",
+            "lyra_workspace",
             "查看项目、目录、文件或改动。目录从空路径开始，diff 用 path 和 group，turnFile 用 runId、path 和 source。",
             object(
                 json!({"sessionId":id,"root":id,"query":object(json!({"kind":{"enum":["roots","directory","file","turnChanges","turnFile","changes","diff"]},
@@ -198,16 +198,16 @@ fn tools(write: bool) -> Vec<Tool> {
             ),
         ),
         tool(
-            "hanabi_control_history",
+            "lyra_control_history",
             "读取会话中的页面和桌面操作记录",
             session,
         ),
         tool(
-            "hanabi_web_page",
+            "lyra_web_page",
             "读取会话中已引用的网页",
             object(json!({"runId":id,"sourceId":id}), &["runId", "sourceId"]),
         ),
-        tool("hanabi_diagnostics", "读取应用脱敏诊断摘要", empty.clone()),
+        tool("lyra_diagnostics", "读取应用脱敏诊断摘要", empty.clone()),
         agent_tools::definition(write),
         extensions::definition(write),
     ];
@@ -254,17 +254,17 @@ fn tools(write: bool) -> Vec<Tool> {
                 .extend(group.as_object().unwrap().clone());
         }
         tools.extend([
-            tool("hanabi_show_window","空参数显示主窗口。hide 收起到托盘，requestClose 走桌面关闭流程。提供会话、根运行、提案编号和版本时，定位已全员认可的方案，等待用户点击确认。不会直接开始制作。",json!({"type":"object","oneOf":[empty,object(json!({"action":{"enum":["show","hide","requestClose"]}}),&["action"]),object(json!({"sessionId":id,"runId":id,"proposal":offset,"expectedRevision":offset}),&["sessionId","runId","proposal","expectedRevision"])]})),
-            tool("hanabi_start_task","按版本启动已有任务及用户选定的成员，同一任务只启动一次",object(json!({"sessionId":id,"expectedRevision":offset}),&["sessionId","expectedRevision"])),
-            tool("hanabi_mutate","使用 hanabi_state 的 revision。addProject 接入已有目录，createProject 按 title 在用户 Lyra/Projects 下新建独立目录，回执的 activeProjectId 可用于后续任务。saveTeam 保存团队，saveTask 传 session 和 task，另用 hanabi_start_task 启动。讨论类全员只读。deleteSession 先用 deleteScope 核对 confirmedSessions。未关联会话的 session.projectId 填空字符串。",object(json!({
+            tool("lyra_show_window","空参数显示主窗口。hide 收起到托盘，requestClose 走桌面关闭流程。提供会话、根运行、提案编号和版本时，定位已全员认可的方案，等待用户点击确认。不会直接开始制作。",json!({"type":"object","oneOf":[empty,object(json!({"action":{"enum":["show","hide","requestClose"]}}),&["action"]),object(json!({"sessionId":id,"runId":id,"proposal":offset,"expectedRevision":offset}),&["sessionId","runId","proposal","expectedRevision"])]})),
+            tool("lyra_start_task","按版本启动已有任务及用户选定的成员，同一任务只启动一次",object(json!({"sessionId":id,"expectedRevision":offset}),&["sessionId","expectedRevision"])),
+            tool("lyra_mutate","使用 lyra_state 的 revision。addProject 接入已有目录，createProject 按 title 在用户 Lyra/Projects 下新建独立目录，回执的 activeProjectId 可用于后续任务。saveTeam 保存团队，saveTask 传 session 和 task，另用 lyra_start_task 启动。讨论类全员只读。deleteSession 先用 deleteScope 核对 confirmedSessions。未关联会话的 session.projectId 填空字符串。",object(json!({
                 "expectedRevision":offset,"command":command_schema(&fields)
             }),&["expectedRevision","command"])),
-            tool("hanabi_send_message","向已有会话发送原文和图片，或用 retryOf 和新请求号重试。团队运行中用 feedbackRunId 指定根运行，发文字到群聊，不重启成员。结束后省略该字段在原会话续聊。重传同一请求须沿用 requestId。",object(json!({
+            tool("lyra_send_message","向已有会话发送原文和图片，或用 retryOf 和新请求号重试。团队运行中用 feedbackRunId 指定根运行，发文字到群聊，不重启成员。结束后省略该字段在原会话续聊。重传同一请求须沿用 requestId。",object(json!({
                 "sessionId":id,"requestId":{"type":"string","format":"uuid"},"expectedRevision":offset,"text":{"type":"string"},
                 "retryOf":id,"feedbackRunId":id,"images":{"type":"array","items":object(json!({"name":id,"data":id}),&["name","data"])}
             }),&["sessionId","requestId","expectedRevision"])),
-            tool("hanabi_stop_conversation","默认只停止指定成员。group 为 true 时停止本轮全部成员",object(json!({"sessionId":id,"runId":id,"group":{"type":"boolean"}}),&["sessionId","runId"])),
-            tool("hanabi_workspace_action","openProjectFolder 打开指定项目目录。其他操作需 sessionId。initialize 和 createBranch 传 branch，reveal 用 path，undoFile 和 undoTurn 需 runId。",object(json!({"sessionId":id,"projectId":id,
+            tool("lyra_stop_conversation","默认只停止指定成员。group 为 true 时停止本轮全部成员",object(json!({"sessionId":id,"runId":id,"group":{"type":"boolean"}}),&["sessionId","runId"])),
+            tool("lyra_workspace_action","openProjectFolder 打开指定项目目录。其他操作需 sessionId。initialize 和 createBranch 传 branch，reveal 用 path，undoFile 和 undoTurn 需 runId。",object(json!({"sessionId":id,"projectId":id,
                 "action":object(json!({"kind":{"enum":["openProjectFolder","reveal","initialize","createBranch","undoFile","undoTurn"]},
                 "path":{"type":"string"},"root":{"type":["string","null"]},"branch":id,"runId":id}),&["kind"])}),&["projectId","action"])),
         ]);
@@ -300,26 +300,26 @@ fn tools(write: bool) -> Vec<Tool> {
     }
     tools.extend([
         tool(
-            "hanabi_guide",
+            "lyra_guide",
             "查看或打开使用指南",
             actions(&["inspect", "open", "close", "tour"]),
         ),
         tool(
-            "hanabi_run_cache",
+            "lyra_run_cache",
             "检查或清理运行缓存",
             actions(&["inspect", "clean"]),
         ),
-        tool("hanabi_search_settings", "查看或修改搜索设置", search),
-        tool("hanabi_app_update", "查询应用更新状态或管理更新", update),
+        tool("lyra_search_settings", "查看或修改搜索设置", search),
+        tool("lyra_app_update", "查询应用更新状态或管理更新", update),
         tool(
-            "hanabi_preset_catalog",
+            "lyra_preset_catalog",
             "检查模型预设，应用或回滚已验证的版本",
             catalog,
         ),
     ]);
     for (name, description) in [
-        ("hanabi_browser", "读取或操作会话已授权的页面"),
-        ("hanabi_desktop_control", "读取或操作会话已授权的桌面窗口"),
+        ("lyra_browser", "读取或操作会话已授权的页面"),
+        ("lyra_desktop_control", "读取或操作会话已授权的桌面窗口"),
     ] {
         let state = object(
             json!({"sessionId":id,"operation":{"const":"state"}}),
@@ -329,7 +329,7 @@ fn tools(write: bool) -> Vec<Tool> {
             tools.push(tool(name, description, state));
             continue;
         }
-        let operation = if name == "hanabi_browser" {
+        let operation = if name == "lyra_browser" {
             object(
                 json!({"action":{"enum":["open","observe","click","select","scroll"]},"url":id,
                 "target":{"enum":["builtin","edge","chrome"]},"position":offset,"observation":id,"element":offset,

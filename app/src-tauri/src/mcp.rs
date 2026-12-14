@@ -116,5 +116,5 @@ pub fn external_mcp_config(app: tauri::AppHandle) -> Result<Value, AppError> {
     }
     let exe = std::env::current_exe()
         .map_err(|_| AppError::new("mcp_unavailable", "无法定位本机 MCP 程序。"))?;
-    Ok(json!({"mcpServers":{"hanabi":{"command":exe,"args":["--mcp"]}}}))
+    Ok(json!({"mcpServers":{"lyra":{"command":exe,"args":["--mcp"]}}}))
 }

@@ -1,6 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { initialAgent } from "../features/team/modelChoices";
 import {
   type Command,
@@ -277,7 +285,8 @@ export function useIntegrations() {
 // 切换设置分类时表单仍然挂载，升级重启和退出也要保护其中尚未保存的内容。
 export function useModelDraft(dirty: boolean) {
   const { setModelDraft } = useIntegrations();
-  useEffect(() => {
+  // 表单卸载时同步撤销标记，避免紧接着按 Esc 仍被当成有草稿。
+  useLayoutEffect(() => {
     setModelDraft(dirty);
     return () => setModelDraft(false);
   }, [dirty, setModelDraft]);

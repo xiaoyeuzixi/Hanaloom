@@ -122,7 +122,7 @@ pub(super) async fn respond(
         return Err(denied());
     }
     match name.as_str() {
-        "hanabi_state" => {
+        "lyra_state" => {
             let query: StateQuery = parse(args)?;
             let window = query.view == Section::Window;
             let mut result = with_store(&state, move |s| view(s, query)).await?;
@@ -142,7 +142,7 @@ pub(super) async fn respond(
             }
             Ok(result)
         }
-        "hanabi_show_window" => {
+        "lyra_show_window" => {
             let handle = app.clone();
             if args.get("action").is_some() || args.as_object().is_some_and(|o| o.is_empty()) {
                 if args.as_object().is_none_or(|o| o.len() > 1) {
@@ -200,7 +200,7 @@ pub(super) async fn respond(
                     "sessionId":snapshot.active_session_id,"awaitingUserConfirmation":true,"proposal":request.proposal}),
             )
         }
-        "hanabi_mutate" => {
+        "lyra_mutate" => {
             let input = mutation(args)?;
             let handle = app.clone();
             let (snapshot, removed) = with_store(&state, move |s| {
@@ -233,8 +233,8 @@ pub(super) async fn respond(
                     "view":snapshot.view,"settingsTab":snapshot.settings_tab,"chatDraft":snapshot.chat_draft}),
             )
         }
-        "hanabi_send_message" => send(app, args, epoch.ok_or_else(denied)?).await,
-        "hanabi_start_task" => {
+        "lyra_send_message" => send(app, args, epoch.ok_or_else(denied)?).await,
+        "lyra_start_task" => {
             let service = app.state::<ChatService>().inner().clone();
             let epoch = epoch.ok_or_else(denied)?;
             let started = crate::chat::start_saved_task(
@@ -249,7 +249,7 @@ pub(super) async fn respond(
                 json!({"created":started.created,"run":started.run,"revision":started.snapshot.revision}),
             )
         }
-        "hanabi_agent_flow" => {
+        "lyra_agent_flow" => {
             let id: String = field(&args, "runId")?;
             let root = id.clone();
             with_store(&state, move |s| check_root(s, &root, None)).await?;
@@ -264,7 +264,7 @@ pub(super) async fn respond(
             with_store(&state, |s| s.require_external_access()).await?;
             Ok(json!(flow))
         }
-        "hanabi_stop_conversation" => {
+        "lyra_stop_conversation" => {
             let session = session_id(&args)?;
             let run: String = field(&args, "runId")?;
             let group: Option<bool> = field(&args, "group")?;
@@ -280,11 +280,11 @@ pub(super) async fn respond(
                 .await?
             ))
         }
-        "hanabi_conversation" => {
+        "lyra_conversation" => {
             let input = parse(args)?;
             with_store(&state, move |s| conversation(s, input)).await
         }
-        "hanabi_control_history" => {
+        "lyra_control_history" => {
             let session = session_id(&args)?;
             let before = field::<Option<u32>>(&args, "before")?;
             with_store(&state, move |s| {
@@ -293,7 +293,7 @@ pub(super) async fn respond(
             })
             .await
         }
-        "hanabi_conversation_search" => {
+        "lyra_conversation_search" => {
             let query = hanabi_core::HistoryQuery {
                 query: field(&args, "query")?,
                 cursor: field(&args, "cursor")?,
@@ -309,7 +309,7 @@ pub(super) async fn respond(
             })
             .await
         }
-        "hanabi_conversation_export" => {
+        "lyra_conversation_export" => {
             let session = session_id(&args)?;
             let sections = field::<Option<Vec<hanabi_core::DocumentSection>>>(&args, "sections")?;
             let cursor = field::<Option<hanabi_core::DocumentCursor>>(&args, "cursor")?;
@@ -318,15 +318,15 @@ pub(super) async fn respond(
             })
             .await
         }
-        "hanabi_run" | "hanabi_conversation_image" => {
+        "lyra_run" | "lyra_conversation_image" => {
             let id: String = field(&args, "runId")?;
-            let preview = (name == "hanabi_run" && args["view"] == "preview")
+            let preview = (name == "lyra_run" && args["view"] == "preview")
                 .then(|| app.state::<ChatService>().preview(&id))
                 .flatten();
             with_store(&state, move |s| {
                 let run = s.chat_run(&id)?.ok_or_else(denied)?;
                 check_session(s, run.root_session())?;
-                if name == "hanabi_run" {
+                if name == "lyra_run" {
                     let view = field::<Option<String>>(&args, "view")?;
                     let after = field::<Option<u32>>(&args, "after")?;
                     return match (view.as_deref(), after) {
@@ -360,7 +360,7 @@ pub(super) async fn respond(
             })
             .await
         }
-        "hanabi_usage_overview" => {
+        "lyra_usage_overview" => {
             let session = field::<Option<String>>(&args, "sessionId")?;
             with_store(&state, move |s| {
                 if let Some(id) = session {
@@ -372,7 +372,7 @@ pub(super) async fn respond(
             })
             .await
         }
-        "hanabi_workspace" => {
+        "lyra_workspace" => {
             let session = session_id(&args)?;
             let root = field::<Option<String>>(&args, "root")?;
             let query = field(&args, "query")?;
@@ -385,7 +385,7 @@ pub(super) async fn respond(
             with_store(&state, |s| s.require_external_access()).await?;
             Ok(json!(output))
         }
-        "hanabi_workspace_action" => {
+        "lyra_workspace_action" => {
             if args["action"]["kind"] == "openProjectFolder" {
                 let project: String = field(&args, "projectId")?;
                 let folder = with_store(&state, move |s| {
@@ -409,7 +409,7 @@ pub(super) async fn respond(
             crate::workspace::finish_action(app, session, location).await?;
             Ok(json!({"completed":true}))
         }
-        "hanabi_web_page" => Ok(json!(
+        "lyra_web_page" => Ok(json!(
             crate::research::read_page(
                 &state,
                 field(&args, "runId")?,
@@ -418,27 +418,25 @@ pub(super) async fn respond(
             )
             .await?
         )),
-        "hanabi_browser" | "hanabi_desktop_control" => {
-            control(app, name == "hanabi_browser", args, pid, epoch).await
+        "lyra_browser" | "lyra_desktop_control" => {
+            control(app, name == "lyra_browser", args, pid, epoch).await
         }
-        "hanabi_agent_tools" => agent_tools::operate(app, parse(args)?).await,
-        "hanabi_native_models" => connections::native_models(app, parse(args)?).await,
-        "hanabi_accounts" => connections::account(app, parse(args)?).await,
-        "hanabi_extensions" => extensions::operate(app, parse(args)?).await,
-        "hanabi_model_service" => model_services::operate(app, parse(args)?).await,
-        "hanabi_credentials_bind" => model_services::bind(app, parse(args)?).await,
-        "hanabi_search_settings" => {
-            crate::research::external_search(app, &state, parse(args)?).await
-        }
-        "hanabi_guide" => crate::guide::external_guide(app, field(&args, "action")?).await,
-        "hanabi_preset_catalog" => crate::preset_catalog::operate(app, parse(args)?).await,
-        "hanabi_app_update" => Ok(json!(
+        "lyra_agent_tools" => agent_tools::operate(app, parse(args)?).await,
+        "lyra_native_models" => connections::native_models(app, parse(args)?).await,
+        "lyra_accounts" => connections::account(app, parse(args)?).await,
+        "lyra_extensions" => extensions::operate(app, parse(args)?).await,
+        "lyra_model_service" => model_services::operate(app, parse(args)?).await,
+        "lyra_credentials_bind" => model_services::bind(app, parse(args)?).await,
+        "lyra_search_settings" => crate::research::external_search(app, &state, parse(args)?).await,
+        "lyra_guide" => crate::guide::external_guide(app, field(&args, "action")?).await,
+        "lyra_preset_catalog" => crate::preset_catalog::operate(app, parse(args)?).await,
+        "lyra_app_update" => Ok(json!(
             crate::app_update::operate(app, parse(args)?, true).await?
         )),
-        "hanabi_run_cache" => Ok(json!(
+        "lyra_run_cache" => Ok(json!(
             crate::maintenance::operate(app, field(&args, "action")?, true).await?
         )),
-        "hanabi_diagnostics" => Ok(json!(
+        "lyra_diagnostics" => Ok(json!(
             crate::maintenance::diagnostics_report(app, true).await?
         )),
         _ => Err(invalid()),
@@ -515,9 +513,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn external_tools_use_unique_lyra_names_in_both_access_modes() {
+        for write in [false, true] {
+            let tools = bridge::available(write);
+            let mut names = std::collections::HashSet::new();
+            for tool in tools {
+                assert!(tool.name.starts_with("lyra_"), "{}", tool.name);
+                assert!(names.insert(tool.name.as_ref()), "{}", tool.name);
+            }
+            assert!(names.contains("lyra_state"));
+            assert_eq!(names.contains("lyra_start_task"), write);
+        }
+    }
+
+    #[test]
     fn discovery_and_execution_share_the_same_commands() {
         let tools = bridge::available(true);
-        let tool = tools.iter().find(|t| t.name == "hanabi_mutate").unwrap();
+        let tool = tools.iter().find(|t| t.name == "lyra_mutate").unwrap();
         let schema = serde_json::to_value(tool).unwrap();
         let choices = schema["inputSchema"]["properties"]["command"]["oneOf"]
             .as_array()
@@ -569,12 +581,12 @@ mod tests {
     fn read_only_discovery_excludes_writes_and_summary_excludes_large_objects() {
         let read = bridge::available(false);
         for name in [
-            "hanabi_mutate",
-            "hanabi_send_message",
-            "hanabi_start_task",
-            "hanabi_show_window",
-            "hanabi_credentials_bind",
-            "hanabi_stop_conversation",
+            "lyra_mutate",
+            "lyra_send_message",
+            "lyra_start_task",
+            "lyra_show_window",
+            "lyra_credentials_bind",
+            "lyra_stop_conversation",
         ] {
             assert!(!read.iter().any(|t| t.name == name));
         }

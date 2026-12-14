@@ -19,4 +19,5 @@ Lyra 自有代码使用 [MIT 许可证](../LICENSE)。第三方组件仍按各�
 
 - 浏览器使用 [Playwright Core](https://github.com/microsoft/playwright) 及配套浏览器组件。Windows 界面使用 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。
 - 桌面操控按需下载 [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) 的控件模块、[CPython](https://www.python.org/) 和 [comtypes](https://github.com/enthought/comtypes)，保留下载包中的许可证及控件组件的 [Apache-2.0 声明](../app/public/licenses/windows-desktop/Apache-2.0.txt)。
+- 联网搜索支持开源项目 [Mwmbl](https://github.com/mwmbl/mwmbl)、[SearXNG](https://github.com/searxng/searxng)，也可接入 [DeepSeek Search API](https://api-docs.deepseek.com/guides/search/)。
 - 用户选择的 Agent CLI、技能、MCP 服务、模型供应商和联网搜索服务各自适用其使用条款和许可。接入前请检查来源、访问权限与费用。

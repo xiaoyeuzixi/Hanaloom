@@ -301,7 +301,7 @@ impl Client {
     }
 
     pub(super) async fn call(&self, name: &str, args: Value) -> Result<Value, AppError> {
-        let mut pipe = timeout(IO_TIMEOUT, self.open(name == "hanabi_show_window"))
+        let mut pipe = timeout(IO_TIMEOUT, self.open(name == "lyra_show_window"))
             .await
             .map_err(|_| timed_out())??;
         let request = Request {
