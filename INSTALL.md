@@ -1,15 +1,15 @@
 # Windows 安装和源码更新
 
-从 [Hanaloom 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.2_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
+从 [Hanaloom BETA.3 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.3_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
 
-从 BETA.1 升级时，请先退出旧版，手动安装本版并保留应用数据。重新从「设置 → MCP」复制连接配置，将外部客户端的服务名改为 `hanaloom`，并刷新工具列表。
+已安装官方版的用户可以在「设置 → 外观与更新」中检查更新。手动升级时，请先保存工作并退出 Hanaloom，直接运行新版安装包即可保留原有项目、会话和设置。
 
 ## 核对下载
 
 将安装程序和同一版本的 `SHA256SUMS.txt` 下载到同一目录，在该目录打开 PowerShell。
 
 ```powershell
-$file = 'Hanaloom_0.1.0-BETA.2_x64-setup.exe'
+$file = 'Hanaloom_0.1.0-BETA.3_x64-setup.exe'
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw '校验失败，请停止安装并重新从 GitHub 发布页下载。'
@@ -23,6 +23,8 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
 应用内的「设置 → 外观与更新」显示当前版本。下载更新后，等待正在运行的任务结束，保存手头的工作，再确认安装并重启。卸载界面提供应用数据的保留或清理选项，默认保留。
 
 刚安装后可在右上角问号中查看使用指南。首次接入模型时先选择 CLI，再按该工具支持的方式登录或配置服务。用量和模型费用由你选择的服务决定。
+
+需要中英文听写时，打开「设置 → 外观与更新 → 语音输入」，下载约 136 MiB 的可选语音包。校验完成后，发送键左侧才会出现麦克风。未下载、下载中或移除后，输入框都会隐藏麦克风。
 
 ### 遇到问题
 

@@ -1,8 +1,10 @@
-# Hanaloom v0.1.0-BETA.2
+# Hanaloom v0.1.0-BETA.3
 
 本版支持简体中文和英文，语言与主题可分别跟随 Windows。当前提供 Windows x64 的 NSIS 安装包。其他系统和处理器架构还没有经过同等安装测试。
 
-如果你已安装 BETA.1，请先退出旧版，手动安装本版一次。已有项目保留原位置，新项目默认创建在用户目录的 `Hanaloom/Projects` 下。外部客户端请从「设置 → MCP」重新复制连接配置，并刷新 `hanaloom_` 工具列表。
+**本版新增离线语音输入，支持中文、英文和中英混说。** 语音包独立于安装程序。在「设置 → 外观与更新 → 语音输入」下载约 136 MiB 的语音包，校验通过后，发送键左侧才会出现麦克风。
+
+听写时可以实时预览文字。点击对勾将文字放入草稿，按 Esc 取消。音频仅在本机处理，不保存录音。你可以编辑草稿并决定何时发送。移除语音包后，麦克风会自动隐藏。
 
 ## 这次可以试什么
 
@@ -15,13 +17,13 @@
 
 ## 下载和更新
 
-[发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.2) 提供以下文件。
+[发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3) 提供以下文件。
 
 | 文件 | 用途 |
 | --- | --- |
-| `Hanaloom_0.1.0-BETA.2_x64-setup.exe` | Windows x64 安装程序，普通用户下载这一项 |
+| `Hanaloom_0.1.0-BETA.3_x64-setup.exe` | Windows x64 安装程序，普通用户下载这一项 |
 | `SHA256SUMS.txt` | 手动核对安装包完整性 |
-| `Hanaloom_0.1.0-BETA.2_x64-setup.exe.sig` | 绑定安装包及版本的更新签名 |
+| `Hanaloom_0.1.0-BETA.3_x64-setup.exe.sig` | 绑定安装包及版本的更新签名 |
 | `latest.json` | 桌面应用读取的版本、更新说明、下载地址和签名 |
 
 官方安装版从公开 GitHub Releases 中检查带有更新清单的版本，按版本号比较。后续 BETA 与正式版共用这一流程。应用不会自动安装普通 Git 提交，也不会替你更新工作区里的项目源码。

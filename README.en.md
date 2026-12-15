@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Start a task in your favorite agent. See the whole team at work in Hanaloom.</strong></p>
 <p align="center">
-  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.2"><strong>Download for Windows x64 · BETA</strong></a>
+  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3"><strong>Download for Windows x64 · BETA.3</strong></a>
   &nbsp; · &nbsp; <a href="#connect-your-agent-to-hanaloom">Connect via MCP</a>
   &nbsp; · &nbsp; <a href="#getting-started">Get started</a>
   &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
@@ -85,7 +85,7 @@ Here's one way to staff a dashboard project. You can also let the agents decide 
 
 ## Getting started
 
-1. Download `Hanaloom_0.1.0-BETA.2_x64-setup.exe` from [Releases](https://github.com/xiaoyeuzixi/Hanaloom/releases). For your first run with the BETA, choose a project you can restore from a backup or Git.
+1. Download `Hanaloom_0.1.0-BETA.3_x64-setup.exe` from the [BETA.3 release page](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3). For your first run with the BETA, choose a project you can restore from a backup or Git.
 2. In **Settings → Agent tools**, detect existing tools or follow the prompts to install a CLI. Where supported, use the account you already use with that CLI.
 3. To add a provider, open **Model services**. Enter the endpoint and credentials, fetch and select models or enter model IDs manually, then select compatible agents. Choose **Add and assign**. Use **Edit service** to update the connection or add models later.
 4. Start a conversation and choose a tool, model, and access level. Link a project for file access. For collaborative work, open **New task** or ask your agent to create a team.
