@@ -27,12 +27,14 @@ Suppose you're adding data exports to an app in Claude Code. Once you've connect
 
 > Use Hanaloom to create a **Plan then Build** task in this project. Have the team compare CSV and JSON, accounting for Chinese column names, privacy, and recovery from failed exports. Show me the plan everyone agrees on and wait for my approval before building it.
 
-Add requirements from your client or open Hanaloom to see messages and tool calls. Once everyone agrees on the same revision, select **Approve plan and build** in Hanaloom. When the task finishes, your original agent can retrieve the result, Git diff, elapsed time, and model usage, then review the code or write release notes.
+Use the same conversation to add a requirement while the team works or request changes after delivery. If the team has a moderator, only the moderator receives your message and decides whom to involve. Otherwise, each original member receives it and decides how to respond.
+
+Open Hanaloom to see messages and tool calls. Once everyone agrees on the same revision, select **Approve plan and build** in Hanaloom. When the task finishes, your original agent can retrieve the result, Git diff, elapsed time, and model usage, then review the code or write release notes.
 
 | Goal | What to ask your agent |
 | --- | --- |
 | Check progress | “Look at the tasks running in Hanaloom. Who's still working, and what needs my approval?” |
-| Add a requirement | “Tell the team to preserve Chinese column names in exports. Post it in the existing group chat.” |
+| Add a requirement | “In the team's existing conversation, ask them to keep the Chinese column names in exports.” |
 | Pick up earlier work | “Find yesterday's export conversation. Read the agreed plan and the diff, then list the missing tests.” |
 | Check usage | “For this task alone, summarize elapsed time, input and output tokens, and cache hits.” |
 

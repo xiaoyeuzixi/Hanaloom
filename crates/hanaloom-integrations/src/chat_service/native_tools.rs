@@ -109,10 +109,13 @@ fn guide(run: &ChatRun, catalog: &[Value], teammates: &[String], mode: Option<Ta
         text.push_str("\n独立找灵感，按用户要求构思。team_chat({}) 仅可查收用户补充。直接在最终回复中给出自己的想法，用户会看到每个人的原文。");
     } else if has("team_chat") {
         text.push_str(&format!(
-            "\n你是 {}。已加入同一任务的队友为 {}。无需再次查名单、建组或逐个邀请。",
+            "\n你是 {}。已加入同一任务的队友为 {}。",
             json!(run.member.name),
             json!(teammates)
         ));
+        if !teammates.is_empty() {
+            text.push_str("无需再次查名单、建组或逐个邀请。");
+        }
         text.push_str("\n分工以用户要求为准，未指定的由团队自主决定。team_chat 可发群消息或读取新消息，roles 可公开已约定的职责，yourRole 是你的公开职责。不要公开私人提示。agent_send 可发私信，agent_read 可收私信或读取指定成员的交付。");
         text.push_str(
             "\n会话直接展示最终结果。遵守用户要求的格式。已有共同方案时不要在最终回复里重复粘贴。",
@@ -121,7 +124,7 @@ fn guide(run: &ChatRun, catalog: &[Value], teammates: &[String], mode: Option<Ta
         if mode.is_some_and(TaskMode::reviews_plan) {
             text.push_str("\n只读讨论用 team_chat 交流，等观点用 team_chat({\"waitSeconds\":40})，replyTo 可引用发言的 sequence。agent_wait 等最终交付，等人期间有新群聊也会提前返回 discussion，发言不等于交付。不要把无人响应说成达成一致。");
         } else {
-            text.push_str("\n用户在工作期间的补充会进入 team_chat。交付前查收一次新消息。用验收条件判断是否完成，已有验证结果在对应文件未变化时可复用。仅针对具体缺陷返工，不用等所有队友回复同一句确认。已取回队友最新交付且 canFix=true 时，可用 agent_wake 的 issue 说明缺陷、复现方法和预期。");
+            text.push_str("\n发给你的用户补充可在 team_chat 查收。交付前查收一次新消息。用验收条件判断是否完成，已有验证结果在对应文件未变化时可复用。仅针对具体缺陷返工，不用等所有队友回复同一句确认。已取回队友最新交付且 canFix=true 时，可用 agent_wake 的 issue 说明缺陷、复现方法和预期。");
         }
         text.push_str("\n上游请求临时失败时 Hanaloom 在原请求中最多重连 5 次。team_chat 的 recovery 会列出需要帮助的成员。你也可以用 agent_read 或 agent_list 查看。仍需要对方时，只有 canWake=true 才可用 agent_wake({\"agent\":\"队友名\"}) 主动唤醒，随后核对状态。每人最多唤醒 5 次，全队共用 wakeCount。不要重建成员、绕过停止、重复执行或空等，无法恢复时说明缺项。");
     }
@@ -1420,6 +1423,11 @@ mod tests {
         let tools = peers::catalog(false);
         let team = vec!["乙".to_string(), "丙".to_string()];
         let first = guide(&run, &tools, &team, Some(hanaloom_core::TaskMode::Create));
+        assert!(first.contains("无需再次查名单"));
+        let alone = guide(&run, &tools, &[], Some(hanaloom_core::TaskMode::Create));
+        assert!(!alone.contains("无需再次查名单"));
+        assert!(alone.contains("agent_list"));
+        assert!(tools.iter().any(|tool| tool["name"] == "agent_start"));
         run.peer = Some(
             serde_json::from_value(json!({
                 "parentRun":"root","rootRun":"root","rootSession":"source","request":"任务"
