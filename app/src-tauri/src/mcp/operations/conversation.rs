@@ -2,7 +2,7 @@
 use super::{check_session, denied, invalid, parse};
 use crate::commands::{ApplicationState, with_store};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use hanaloom_core::{AppError, ChatStart, IncomingImage, Store};
+use hanaloom_core::{AppError, ChatStart, IncomingImage, QueueAction, QueueEdit, Store};
 use hanaloom_integrations::chat_service::ChatService;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -28,6 +28,7 @@ struct Send {
     images: Vec<Image>,
     retry_of: Option<String>,
     feedback_run_id: Option<String>,
+    queue_action: Option<QueueAction>,
 }
 
 pub(super) async fn send(
@@ -45,6 +46,25 @@ pub(super) async fn send(
                 "团队补充只接受文字，不能同时附图或重试运行。",
             ));
         }
+        if let Some(action) = request.queue_action {
+            let edit = QueueEdit {
+                action,
+                session_id: request.session_id,
+                request_id: request.request_id.to_string(),
+                root: root.clone(),
+                text: request.text,
+            };
+            let changed = crate::chat::change_queue(
+                app.clone(),
+                service,
+                edit,
+                Some((epoch, request.expected_revision)),
+            )
+            .await?;
+            return Ok(
+                json!({"changed":changed,"queueAction":action,"feedbackRunId":root,"requestId":request.request_id}),
+            );
+        }
         let created = crate::chat::post_feedback(
             app,
             service,
@@ -56,6 +76,9 @@ pub(super) async fn send(
         )
         .await?;
         return Ok(json!({"created":created,"feedbackRunId":root}));
+    }
+    if request.queue_action.is_some() {
+        return Err(invalid());
     }
     let session = with_store(&state, move |s| {
         s.external_collaboration_epoch(Some(epoch))?;
@@ -140,7 +163,16 @@ pub(super) fn conversation(s: &mut Store, input: Conversation) -> Result<Value, 
         sequence,
     ) {
         (None | Some("page"), None, None, before, None, None) => {
-            Ok(json!(s.chat_page(session, before)?))
+            let mut page = s.chat_page(session, before)?;
+            // 本地未发内容与草稿相同，不交给外部客户端。旧授权的队列也不对新授权开放。
+            if let Some(items) = &mut page.queued {
+                let epoch = s.external_collaboration_epoch(None).ok();
+                items.retain(|item| item.external && item.epoch == epoch);
+                if items.is_empty() {
+                    page.queued = None;
+                }
+            }
+            Ok(json!(page))
         }
         (None | Some("results"), None, Some(root), None, None, None)
         | (Some("results"), Some(root), None, None, None, None) => {

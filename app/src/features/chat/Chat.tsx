@@ -1,6 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { ArrowUp, Folder, Network, RotateCcw, Settings2, ShieldCheck, Square } from "lucide-react";
+import {
+  ArrowUp,
+  CornerDownLeft,
+  Folder,
+  ListPlus,
+  Network,
+  RotateCcw,
+  Settings2,
+  ShieldCheck,
+  Square,
+} from "lucide-react";
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import brandIcon from "../../../icon.png";
 import { AgentIcon } from "../../components/AgentIcon";
@@ -12,6 +22,8 @@ import type {
   ChatRun,
   Command,
   Member,
+  QueuedMessage,
+  QueueEdit,
   Session,
   Snapshot,
   WorkTask,
@@ -56,6 +68,7 @@ import {
   messageLimit,
   useAttachments,
 } from "./MessageAttachments";
+import { MessageQueue } from "./MessageQueue";
 import { TaskLink } from "./TaskActivity";
 import { TaskDetails } from "./TaskDetails";
 import "./chat.css";
@@ -258,12 +271,17 @@ export function Chat({
     voice.active;
   const feedbackOpen =
     team && (latest.status === "running" || latestPeers.some((r) => r.status === "running"));
+  const queued = page.queued ?? [];
+  const firstQueued = feedbackOpen ? queued.find((item) => item.root === latest.id) : undefined;
+  const insertFirst = firstQueued && !text.trim() && !files.items.length;
   const sendLabel = !team
     ? tr("发送消息")
-    : hosted
-      ? tr("只发给主持人")
-      : feedbackOpen
-        ? tr("发给全体成员")
+    : feedbackOpen
+      ? insertFirst
+        ? tr("立即插入")
+        : tr("加入队列")
+      : hosted
+        ? tr("只发给主持人")
         : task.mode === "brainstorm"
           ? tr("继续构思")
           : discussion
@@ -354,6 +372,7 @@ export function Chat({
     !invalidReasoning &&
     !conflict;
   const canSend =
+    (!task || pageReady) &&
     !voice.active &&
     (feedbackOpen
       ? !sending && !producing && !session.archived && !files.reading && !hasImages
@@ -521,7 +540,30 @@ export function Chat({
     }
   }
 
-  async function send(retry?: ChatRun) {
+  function editQueue(edit: Omit<QueueEdit, "sessionId">) {
+    return invoke<boolean>("edit_message_queue", { edit: { ...edit, sessionId: session.id } });
+  }
+
+  async function queuedAction(item: QueuedMessage, action: "insert" | "send" | "remove") {
+    if (pending.current || voice.active || (action !== "remove" && session.archived)) return;
+    pending.current = true;
+    setSending(true);
+    onError("");
+    try {
+      await editQueue({ action, root: item.root, requestId: item.requestId, text: "" });
+      if (action !== "remove") returnToLatest();
+    } catch (error) {
+      onError(errorMessage(error));
+    } finally {
+      await reload.current();
+      pending.current = false;
+      setSending(false);
+      requestAnimationFrame(() => composer.current?.focus());
+    }
+  }
+
+  async function send(retry?: ChatRun, immediate = false) {
+    if (!retry && immediate && insertFirst) return queuedAction(firstQueued, "insert");
     if (pending.current || (retry ? !canStart || !retryAvailable : !canSend)) return;
     // 重试从已保存的回合恢复原文和附件，不读取或清空正在编辑的草稿。
     const body = retry ? "" : files.body(text);
@@ -537,7 +579,14 @@ export function Chat({
         ? session.title
         : (text.trim() || files.items[0]?.name || tr("新会话")).slice(0, 60),
     };
-    const signature = JSON.stringify([next, body, imageIds, retry?.id, feedbackOpen && latest?.id]);
+    const signature = JSON.stringify([
+      next,
+      body,
+      imageIds,
+      retry?.id,
+      feedbackOpen && latest?.id,
+      immediate,
+    ]);
     if (request.current?.signature !== signature)
       request.current = { signature, id: crypto.randomUUID() };
     pending.current = true;
@@ -554,7 +603,9 @@ export function Chat({
         retryOf: retry?.id,
       });
     try {
-      if (feedbackOpen && latest) {
+      if (feedbackOpen && latest && !immediate) {
+        await editQueue({ action: "enqueue", requestId, root: latest.id, text: body });
+      } else if (feedbackOpen && latest) {
         try {
           await invoke("discussion_feedback", {
             requestId,
@@ -585,7 +636,7 @@ export function Chat({
       }
       setMemberEdit(null);
       request.current = null;
-      returnToLatest();
+      if (!feedbackOpen || immediate) returnToLatest();
       await reload.current();
     } catch (e) {
       await refresh();
@@ -594,6 +645,7 @@ export function Chat({
     } finally {
       pending.current = false;
       setSending(false);
+      if (feedbackOpen) requestAnimationFrame(() => composer.current?.focus());
     }
   }
 
@@ -1081,6 +1133,16 @@ export function Chat({
                 void send();
               }}
             >
+              {queued.length > 0 && (
+                <MessageQueue
+                  items={queued}
+                  activeRoot={feedbackOpen ? latest.id : undefined}
+                  running={running}
+                  disabled={sending || producing || voice.active || openingProject}
+                  archived={session.archived}
+                  act={queuedAction}
+                />
+              )}
               <AttachmentTray
                 files={files}
                 disabled={sending || session.archived || openingProject}
@@ -1108,9 +1170,7 @@ export function Chat({
                   !team
                     ? tr("说说你想完成的事…")
                     : feedbackOpen
-                      ? hosted
-                        ? tr("随时补充，只发给主持人…")
-                        : tr("随时补充，分别发给全体成员…")
+                      ? tr("写下补充要求…")
                       : running
                         ? tr("可以先写下意见，等成员结束发言后发送…")
                         : hosted
@@ -1124,19 +1184,35 @@ export function Chat({
                                 : tr("还想改哪里？原团队会在这个项目里继续…")
                 }
                 value={voice.preview ?? text}
-                readOnly={voice.active}
+                readOnly={voice.active || sending}
                 maxLength={messageLimit}
                 rows={1}
-                aria-description={tr("Enter 发送，Shift + Enter 换行")}
-                disabled={sending || session.archived || openingProject}
+                aria-description={
+                  feedbackOpen
+                    ? tr("Enter 排队，Ctrl+Enter 立即插入，Shift+Enter 换行")
+                    : tr("Enter 发送，Shift + Enter 换行")
+                }
+                disabled={session.archived || openingProject}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing &&
+                    e.nativeEvent.keyCode !== 229
+                  ) {
                     e.preventDefault();
-                    void send();
+                    if (!e.repeat && !e.altKey)
+                      void send(undefined, feedbackOpen && (e.ctrlKey || e.metaKey));
                   }
                 }}
               />
+              {feedbackOpen && (
+                <div className="chat-queue-keys">
+                  <span>{hosted ? tr("仅主持人") : tr("全体成员")}</span>
+                  <span>{tr("Enter 排队 · Ctrl+Enter 插入")}</span>
+                </div>
+              )}
               <div className="chat-composer-actions">
                 <div className="chat-options" data-guide="models">
                   <MessageAttachments
@@ -1203,10 +1279,10 @@ export function Chat({
                   </button>
                 </div>
                 {voice.button}
-                {page.activeRun && !(feedbackOpen && (text.trim() || files.items.length)) ? (
+                {page.activeRun && (
                   <button
                     type="button"
-                    className="primary chat-send"
+                    className={feedbackOpen ? "chat-queue-stop" : "primary chat-send"}
                     aria-label={tr("停止当前成员")}
                     title={tr("只停止当前成员，整组停止请打开运行详情")}
                     disabled={page.activeRun?.status === "cancelling"}
@@ -1218,19 +1294,33 @@ export function Chat({
                   >
                     <Square size={15} fill="currentColor" />
                   </button>
-                ) : (
+                )}
+                {(!page.activeRun || feedbackOpen) && (
                   <button
-                    type="submit"
+                    type={insertFirst ? "button" : "submit"}
+                    onClick={
+                      insertFirst ? () => void queuedAction(firstQueued, "insert") : undefined
+                    }
                     className="primary chat-send"
                     aria-label={sendLabel}
                     title={
-                      team
-                        ? tr("{0}（Enter）", sendLabel)
-                        : tr("发送消息（Enter），Shift + Enter 换行")
+                      feedbackOpen
+                        ? insertFirst
+                          ? tr("插入第一条待发消息（Ctrl+Enter）")
+                          : tr("Enter 排队，Ctrl+Enter 立即插入，Shift+Enter 换行")
+                        : team
+                          ? tr("{0}（Enter）", sendLabel)
+                          : tr("发送消息（Enter），Shift + Enter 换行")
                     }
-                    disabled={!canSend}
+                    disabled={insertFirst ? sending || voice.active || session.archived : !canSend}
                   >
-                    <ArrowUp size={19} />
+                    {insertFirst ? (
+                      <CornerDownLeft size={17} />
+                    ) : feedbackOpen ? (
+                      <ListPlus size={19} />
+                    ) : (
+                      <ArrowUp size={19} />
+                    )}
                   </button>
                 )}
               </div>

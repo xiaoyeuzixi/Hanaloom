@@ -1,5 +1,216 @@
 use super::*;
 
+fn queued(root: &str, text: &str) -> QueueEdit {
+    QueueEdit {
+        session_id: root.into(),
+        root: root.into(),
+        request_id: id(),
+        text: text.into(),
+        action: QueueAction::Enqueue,
+    }
+}
+
+#[test]
+fn queued_text_stays_private_until_inserted_once_and_does_not_reset_a_vote() {
+    for hosted in [true, false] {
+        let (dir, mut store) = db();
+        let (start, peer) = team_pair(&mut store, dir.path(), TaskMode::DiscussPlan, hosted);
+        let root = &start.request_id;
+        let plan = store
+            .plan_action(root, "propose", None, "原定方案")
+            .unwrap();
+        let agreed = store.plan_action(root, "agree", plan.id, "").unwrap();
+        let a = queued(root, "稍后再看");
+        let b = queued(root, "需要立即修改");
+        for edit in [&a, &b] {
+            assert!(store.edit_queue(edit, None).unwrap());
+            assert!(!store.edit_queue(edit, None).unwrap());
+        }
+        let page = store.chat_page(root, None).unwrap();
+        assert_eq!(page.queued.unwrap().len(), 2);
+        assert!(page.supplements.is_none());
+        assert_eq!(
+            serde_json::to_value(page.plan.unwrap()).unwrap(),
+            serde_json::to_value(agreed).unwrap()
+        );
+        assert!(!store.chat_context(root).unwrap().contains(&a.text));
+        assert!(!store.chat_context(root).unwrap().contains(&b.text));
+        assert!(!store.has_member_feedback(&peer, 0).unwrap());
+        assert!(store.next_queued(root, root, None).unwrap().is_none());
+        let insert = |s: &mut Store| {
+            s.accept_feedback(
+                root,
+                root,
+                &b.request_id,
+                &b.text,
+                None,
+                FeedbackMode::Queued(None),
+            )
+        };
+        let receipt = insert(&mut store).unwrap().unwrap();
+        assert_eq!(receipt.active.contains(&peer.id), !hosted);
+        assert!(receipt.active.contains(root));
+        assert!(insert(&mut store).unwrap().is_none());
+        let page = store.chat_page(root, None).unwrap();
+        assert_eq!(page.queued.unwrap()[0].text, a.text);
+        assert_eq!(page.supplements.unwrap()[root].len(), 1);
+        assert!(!store.edit_queue(&b, None).unwrap());
+    }
+}
+
+#[test]
+fn queued_turns_follow_all_members_in_order_without_navigating_or_overtaking() {
+    let (dir, mut store) = db();
+    let (start, peer) = team_pair(&mut store, dir.path(), TaskMode::Create, false);
+    let root = &start.request_id;
+    let first = queued(root, "第一条");
+    let last = queued(root, "第二条");
+    let mut removed = queued(root, "撤回的消息");
+    for edit in [&removed, &first, &last] {
+        assert!(store.edit_queue(edit, None).unwrap());
+    }
+    removed.action = QueueAction::Remove;
+    removed.text.clear();
+    assert!(store.edit_queue(&removed, None).unwrap());
+    assert!(!store.edit_queue(&removed, None).unwrap());
+    removed.action = QueueAction::Enqueue;
+    removed.text = "撤回的消息".into();
+    assert!(!store.edit_queue(&removed, None).unwrap());
+    store
+        .finish_chat(root, ChatStatus::Completed, "完成")
+        .unwrap();
+    assert!(store.next_queued(root, root, None).unwrap().is_none());
+    store
+        .finish_chat(&peer.id, ChatStatus::Completed, "完成")
+        .unwrap();
+    change(&mut store, Command::NewChat { project_id: None }).unwrap();
+    let before = store.snapshot().unwrap();
+    let origin = RunOrigin::Queued {
+        root,
+        epoch: None,
+        manual: false,
+    };
+    let message = |edit: &QueueEdit| ChatStart {
+        request_id: edit.request_id.clone(),
+        text: edit.text.clone(),
+        expected_revision: before.revision,
+        ..start.clone()
+    };
+    assert_eq!(
+        store
+            .start_run(message(&last), "test".into(), None, origin)
+            .unwrap_err()
+            .code,
+        "queue_changed"
+    );
+    assert!(
+        store
+            .start_run(message(&first), "test".into(), None, origin)
+            .unwrap()
+            .created
+    );
+    assert!(
+        !store
+            .start_run(message(&first), "test".into(), None, origin)
+            .unwrap()
+            .created
+    );
+    let now = store.snapshot().unwrap();
+    assert_eq!(now.active_session_id, before.active_session_id);
+    assert_eq!(now.chat_draft, before.chat_draft);
+    let page = store.chat_page(root, None).unwrap();
+    assert_eq!(page.runs.len(), 2);
+    assert_eq!(page.queued.as_ref().unwrap().len(), 1);
+    assert_eq!(page.queued.unwrap()[0].root, first.request_id);
+    assert!(
+        store
+            .next_queued(root, &first.request_id, None)
+            .unwrap()
+            .is_none()
+    );
+    store
+        .finish_chat(&first.request_id, ChatStatus::Completed, "完成")
+        .unwrap();
+    assert_eq!(
+        store
+            .next_queued(root, &first.request_id, None)
+            .unwrap()
+            .unwrap()
+            .request_id,
+        last.request_id
+    );
+}
+
+#[test]
+fn queued_input_survives_reopen_and_abnormal_exit_and_cannot_cross_sessions_or_grants() {
+    for status in [
+        ChatStatus::Cancelled,
+        ChatStatus::Paused,
+        ChatStatus::Interrupted,
+        ChatStatus::Failed,
+    ] {
+        let (dir, mut store) = db();
+        let (start, peer) = team_pair(&mut store, dir.path(), TaskMode::Create, true);
+        let root = &start.request_id;
+        let mut edit = queued(root, "保留，不自动启动");
+        assert!(store.edit_queue(&edit, None).unwrap());
+        store.finish_chat(&peer.id, status, "中止").unwrap();
+        store
+            .finish_chat(root, ChatStatus::Completed, "完成")
+            .unwrap();
+        drop(store);
+        let mut store = Store::open(&dir.path().join("chat.db")).unwrap();
+        assert!(store.next_queued(root, root, None).unwrap().is_none());
+        assert_eq!(
+            store.chat_page(root, None).unwrap().queued.unwrap()[0].text,
+            edit.text
+        );
+        let mut turn = next(&store, &start, &edit.text);
+        turn.request_id = edit.request_id.clone();
+        assert!(
+            store
+                .start_run(
+                    turn.clone(),
+                    "test".into(),
+                    None,
+                    RunOrigin::Queued {
+                        root,
+                        epoch: None,
+                        manual: false
+                    }
+                )
+                .is_err()
+        );
+        edit.action = QueueAction::Remove;
+        edit.text.clear();
+        edit.session_id = id();
+        assert!(store.edit_queue(&edit, None).is_err());
+        edit.session_id = root.clone();
+        store
+            .set_external_mcp_access(ExternalMcpAccess::Collaborate)
+            .unwrap();
+        let epoch = store.external_collaboration_epoch(None).unwrap();
+        assert!(
+            store
+                .edit_queue(&edit, Some((epoch, store.snapshot().unwrap().revision)))
+                .is_err()
+        );
+        let started = store
+            .start_run(
+                current(&store, turn),
+                "test".into(),
+                None,
+                RunOrigin::Queued {
+                    root,
+                    epoch: None,
+                    manual: true,
+                },
+            )
+            .unwrap();
+        assert!(started.created && store.chat_page(root, None).unwrap().queued.is_none());
+    }
+}
+
 fn discussion_pair(store: &mut Store, folder: &std::path::Path) -> (ChatStart, ChatRun) {
     readonly_pair(store, folder, TaskMode::DiscussThenBuild)
 }
@@ -86,14 +297,14 @@ fn hosted_updates_stay_private_in_chat_plan_revisions_and_later_invites() {
             );
         }
         let receipt = store
-            .accept_feedback(root, root, &key, text, None, true)
+            .accept_feedback(root, root, &key, text, None, FeedbackMode::Live)
             .unwrap()
             .unwrap();
         assert_eq!(receipt.active, [root.as_str()]);
         assert!(receipt.resumed.is_empty());
         assert!(
             store
-                .accept_feedback(root, root, &key, text, None, true)
+                .accept_feedback(root, root, &key, text, None, FeedbackMode::Live)
                 .unwrap()
                 .is_none()
         );
@@ -175,6 +386,35 @@ fn hosted_updates_stay_private_in_chat_plan_revisions_and_later_invites() {
         let resumed = store.begin_chat(more.clone(), "test".into()).unwrap().run;
         assert!(store.team_member(&resumed).unwrap());
         assert!(selected_peer(&mut store, &more, vec![worker.member.clone()]).is_err());
+        let solo = store.agent_runs(&resumed.id).unwrap();
+        assert_eq!(solo.len(), 1);
+        assert_eq!(
+            store.invitable_members(&resumed, &solo).unwrap(),
+            std::slice::from_ref(&worker.member)
+        );
+        let err = store
+            .agent_send(&resumed.id, &worker.member.name, "未送达")
+            .unwrap_err();
+        assert_eq!(err.code, "agent_not_joined");
+        assert!(err.message.contains("agent_start") && err.message.contains(&worker.member.id));
+        let roles = [(worker.member.name.clone(), "核对变更".into())].into();
+        let err = store
+            .team_post_with_roles(&resumed.id, "", None, None, &roles)
+            .unwrap_err();
+        assert_eq!(err.code, "agent_not_joined");
+        assert!(err.message.contains(&worker.member.id));
+        assert_eq!(
+            store
+                .agent_target(&resumed.id, &worker.member.id)
+                .unwrap_err()
+                .code,
+            "agent_not_joined"
+        );
+        assert_eq!(
+            store.agent_target(&resumed.id, "陌生人").unwrap_err().code,
+            "agent_unavailable"
+        );
+        assert_eq!(store.agent_runs(&resumed.id).unwrap().len(), 1);
         let mut invite = current(&store, input());
         invite.session.project_id = start.session.project_id.clone();
         invite.session.members = vec![worker.member.clone()];
@@ -183,6 +423,21 @@ fn hosted_updates_stay_private_in_chat_plan_revisions_and_later_invites() {
             .start_run(invite, "test".into(), None, RunOrigin::Peer(&resumed.id))
             .unwrap()
             .run;
+        let joined = store.agent_runs(&resumed.id).unwrap();
+        assert!(
+            store
+                .invitable_members(&resumed, &joined)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            store
+                .agent_target(&resumed.id, &worker.member.name)
+                .unwrap()
+                .id,
+            invited.id
+        );
+        assert!(store.agent_inbox(&invited.id, 0).unwrap().is_empty());
         let context = store.member_context(&more, &worker.member.id).unwrap();
         assert!(!context.contains(text) && !context.contains(&more.text));
         assert!(context.contains(&start.text));
@@ -220,7 +475,7 @@ fn independent_and_creative_teams_resume_each_person_with_their_own_work() {
             .unwrap();
         let key = id();
         let receipt = store
-            .accept_feedback(root, root, &key, "新原话", None, true)
+            .accept_feedback(root, root, &key, "新原话", None, FeedbackMode::Live)
             .unwrap()
             .unwrap();
         assert_eq!(receipt.active, [root.as_str()]);
@@ -229,7 +484,7 @@ fn independent_and_creative_teams_resume_each_person_with_their_own_work() {
         assert_eq!(receipt.resumed[0].run.wake_count, None);
         assert!(
             store
-                .accept_feedback(root, root, &key, "新原话", None, true)
+                .accept_feedback(root, root, &key, "新原话", None, FeedbackMode::Live)
                 .unwrap()
                 .is_none()
         );
@@ -274,7 +529,7 @@ fn an_exited_host_can_receive_input_but_user_stop_never_falls_back_to_broadcast(
     let root = &start.request_id;
     store.finish_chat(root, ChatStatus::Completed, "").unwrap();
     let receipt = store
-        .accept_feedback(root, root, &id(), "接回主持人", None, true)
+        .accept_feedback(root, root, &id(), "接回主持人", None, FeedbackMode::Live)
         .unwrap()
         .unwrap();
     assert!(receipt.active.is_empty());
@@ -293,7 +548,7 @@ fn an_exited_host_can_receive_input_but_user_stop_never_falls_back_to_broadcast(
     store.finish_chat(root, ChatStatus::Cancelled, "").unwrap();
     assert!(
         store
-            .accept_feedback(root, root, &id(), "未送达", None, true)
+            .accept_feedback(root, root, &id(), "未送达", None, FeedbackMode::Live)
             .is_err()
     );
     assert!(store.member_posts(&worker, 0).unwrap().is_empty());

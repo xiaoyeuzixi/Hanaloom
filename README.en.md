@@ -27,7 +27,9 @@ Suppose you're adding data exports to an app in Claude Code. Once you've connect
 
 > Use Hanaloom to create a **Plan then Build** task in this project. Have the team compare CSV and JSON, accounting for Chinese column names, privacy, and recovery from failed exports. Show me the plan everyone agrees on and wait for my approval before building it.
 
-Use the same conversation to add a requirement while the team works or request changes after delivery. If the team has a moderator, only the moderator receives your message and decides whom to involve. Otherwise, each original member receives it and decides how to respond.
+While the team works, Enter or the send button queues your message. Messages go out in order as the team finishes each request. Choose **Insert now** on a queued message or press Ctrl+Enter to send your draft immediately. If the team stops, pauses, or encounters an error, pending messages stay on hold.
+
+After delivery, request changes in the same conversation. If the team has a moderator, only the moderator receives your message and decides whom to involve. Otherwise, each original member receives it and decides how to respond.
 
 Open Hanaloom to see messages and tool calls. Once everyone agrees on the same revision, select **Approve plan and build** in Hanaloom. When the task finishes, your original agent can retrieve the result, Git diff, elapsed time, and model usage, then review the code or write release notes.
 

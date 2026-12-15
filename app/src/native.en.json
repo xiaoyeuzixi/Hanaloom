@@ -1,4 +1,11 @@
 {
+  "已请求模型，等待上游响应…": "Waiting for the model to respond…",
+  "正在等待消息": "Waiting for messages",
+  "原会话不存在。": "The original chat no longer exists.",
+  "待发消息或团队状态已变化，请刷新后查看。": "The queue or team status changed. Refresh to check the current state.",
+  "排队时请填写不超过 20,000 字的正文。操作已有消息时只需指定消息编号。": "Queue a message of up to 20,000 characters. For queued messages, use the message ID without text.",
+  "未能更新待发消息，请刷新后查看。": "Could not update the queue. Refresh to check the message.",
+  "此待发消息不属于当前授权。": "This queued message belongs to another access grant.",
   "正在接收用户补充…": "Receiving your follow-up…",
   "主持人已停止或运行失败，未向其他成员转发。": "The moderator stopped or failed. No other member received your message.",
   "可用运行名额不足，未发送补充。请稍后再试。": "Not enough free slots. Your follow-up was not sent. Please try again later.",

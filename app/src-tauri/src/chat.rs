@@ -3,6 +3,30 @@ use hanaloom_integrations::chat_service::ChatService;
 use tauri::{Emitter, State};
 
 #[tauri::command]
+pub async fn edit_message_queue(
+    app: tauri::AppHandle,
+    service: State<'_, ChatService>,
+    edit: hanaloom_core::QueueEdit,
+) -> Result<bool, AppError> {
+    change_queue(app, service.inner().clone(), edit, None).await
+}
+
+pub(crate) async fn change_queue(
+    app: tauri::AppHandle,
+    service: ChatService,
+    edit: hanaloom_core::QueueEdit,
+    external: Option<(u64, u32)>,
+) -> Result<bool, AppError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        service.edit_queue(edit, external, move |id| {
+            let _ = app.emit("chat-changed", id);
+        })
+    })
+    .await
+    .map_err(|_| AppError::new("worker", "未能更新待发消息，请刷新后查看。"))?
+}
+
+#[tauri::command]
 pub async fn discussion_feedback(
     app: tauri::AppHandle,
     service: State<'_, ChatService>,

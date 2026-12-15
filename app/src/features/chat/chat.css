@@ -314,6 +314,97 @@
 .chat-composer textarea:focus-visible {
   outline: none;
 }
+.chat-queue {
+  background: var(--surface);
+  margin: -5px -5px 8px;
+  padding: 9px 8px 5px 11px;
+  border-radius: 15px;
+}
+.chat-queue-heading,
+.chat-queue-keys {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--warning);
+  font-size: 0.78rem;
+}
+.chat-queue-keys {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 0 6px 8px;
+  color: var(--muted);
+}
+.chat-queue ol {
+  margin: 4px 0 0;
+  padding: 0;
+  max-height: min(9rem, 20dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.chat-queue li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 3px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.queue-preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chat-queue small {
+  color: var(--muted);
+  margin-right: 6px;
+}
+.chat-queue details[open] .queue-preview {
+  color: var(--muted);
+  font-size: 0;
+}
+.chat-queue details[open] .queue-preview::before {
+  content: attr(data-collapse);
+  font-size: 0.8rem;
+}
+.chat-queue details div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.queue-error {
+  grid-column: 1 / -1;
+  color: var(--warning);
+  margin: 0 0 4px;
+}
+.queue-action,
+.chat-queue-stop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 7px;
+  min-height: 28px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: transparent;
+}
+.queue-remove,
+.chat-queue-stop {
+  color: var(--muted);
+}
+.chat-queue-stop {
+  margin-left: auto;
+  height: 34px;
+  flex: none;
+}
+.queue-action:hover:not(:disabled),
+.chat-queue-stop:hover {
+  background: var(--accent-soft);
+}
 .chat-composer-actions,
 .chat-options,
 .chat-context-controls,

@@ -51,13 +51,13 @@ impl ChatService {
         notify: Notify,
     ) -> Result<ChatStarted, AppError> {
         let epoch = match origin {
-            RunOrigin::Task { epoch } => epoch,
+            RunOrigin::Task { epoch } | RunOrigin::Queued { epoch, .. } => epoch,
             RunOrigin::External { epoch, .. } => Some(epoch),
             _ => None,
         };
         let task = input.session.id.clone();
         let round = input.request_id.clone();
-        let continuing = matches!(origin, RunOrigin::User | RunOrigin::External { .. });
+        let continuing = origin.is_message();
         let context = continuing
             .then(|| self.with_store(|s| s.discussion_context(&input)))
             .transpose()?;

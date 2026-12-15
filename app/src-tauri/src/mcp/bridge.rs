@@ -265,9 +265,9 @@ fn tools(write: bool) -> Vec<Tool> {
             tool("hanaloom_mutate","使用 hanaloom_state 的 revision。addProject 接入已有目录，createProject 按 title 在用户 Hanaloom/Projects 下新建独立目录，回执的 activeProjectId 可用于后续任务。saveTeam 保存团队，saveTask 传 session 和 task，另用 hanaloom_start_task 启动。讨论类全员只读。deleteSession 先用 deleteScope 核对 confirmedSessions。未关联会话的 session.projectId 填空字符串。",object(json!({
                 "expectedRevision":offset,"command":command_schema(&fields)
             }),&["expectedRevision","command"])),
-            tool("hanaloom_send_message","向已有会话发送原文和图片，或用 retryOf 和新请求号重试。团队运行中用 feedbackRunId 指定根运行，仅可补充文字。结束后省略该字段，在原会话继续修改。两种情况下，有主持人时只发给主持人，否则分别发给原成员。重传同一请求须沿用 requestId。",object(json!({
+            tool("hanaloom_send_message","发送原文和图片，或用 retryOf 和新请求号重试。团队运行中，feedbackRunId 指定根运行，仅支持文字。加 queueAction=enqueue 可排队，正常完成后依次发送。操作已有待发消息用原 requestId 和当前根运行，不带正文，insert 立即插入，remove 移除，send 在空闲时手动发送。仅传 feedbackRunId 和正文会立即插入。结束后省略这两个控制字段可在原会话续改。有主持人时只发给主持人，否则分别发给原成员。重传沿用 requestId。",object(json!({
                 "sessionId":id,"requestId":{"type":"string","format":"uuid"},"expectedRevision":offset,"text":{"type":"string"},
-                "retryOf":id,"feedbackRunId":id,"images":{"type":"array","items":object(json!({"name":id,"data":id}),&["name","data"])}
+                "retryOf":id,"feedbackRunId":id,"queueAction":{"enum":["enqueue","insert","remove","send"]},"images":{"type":"array","items":object(json!({"name":id,"data":id}),&["name","data"])}
             }),&["sessionId","requestId","expectedRevision"])),
             tool("hanaloom_stop_conversation","默认只停止指定成员。group 为 true 时停止本轮全部成员",object(json!({"sessionId":id,"runId":id,"group":{"type":"boolean"}}),&["sessionId","runId"])),
             tool("hanaloom_workspace_action","openProjectFolder 打开指定项目目录。其他操作需 sessionId。initialize 和 createBranch 传 branch，reveal 用 path，undoFile 和 undoTurn 需 runId。",object(json!({"sessionId":id,"projectId":id,

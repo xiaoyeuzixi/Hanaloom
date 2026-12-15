@@ -6,8 +6,10 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use ts_rs::TS;
 pub(crate) mod images;
+pub(crate) mod queue;
 mod retry;
 pub use images::*;
+pub use queue::{QueueAction, QueueEdit, QueuedMessage};
 
 #[derive(Serialize, TS)]
 pub struct DroppedAttachment {
@@ -178,6 +180,9 @@ pub struct ChatSupplement {
 pub struct ChatPage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
+    pub queued: Option<Vec<QueuedMessage>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub plan: Option<crate::TeamPlan>,
     /// 仅供会话所有者回看。按根运行归组，不把插话当成新的任务或覆盖原始输入。
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -218,6 +223,11 @@ pub struct ChatStarted {
 #[derive(Clone, Copy)]
 pub enum RunOrigin<'a> {
     User,
+    Queued {
+        root: &'a str,
+        epoch: Option<u64>,
+        manual: bool,
+    },
     Task {
         epoch: Option<u64>,
     },
@@ -234,10 +244,19 @@ pub enum RunOrigin<'a> {
     },
 }
 impl<'a> RunOrigin<'a> {
+    pub fn is_message(self) -> bool {
+        matches!(
+            self,
+            Self::User | Self::External { .. } | Self::Queued { .. }
+        )
+    }
+
     pub fn author(self) -> Option<&'a str> {
         match self {
             Self::External { author, .. } => Some(author),
-            Self::Task { epoch: Some(_) } => Some("local-mcp"),
+            Self::Task { epoch: Some(_) } | Self::Queued { epoch: Some(_), .. } => {
+                Some("local-mcp")
+            }
             _ => None,
         }
     }
@@ -294,7 +313,7 @@ fn check_replay(
         (Some(link), RunOrigin::Selected { task, round, .. }) => {
             link.parent_run.is_none() && link.root_session == task && link.root_run == round
         }
-        (None, RunOrigin::User | RunOrigin::Task { .. } | RunOrigin::External { .. }) => true,
+        (None, origin) => origin.is_message() || matches!(origin, RunOrigin::Task { .. }),
         _ => false,
     };
     if !same_source
@@ -509,7 +528,7 @@ impl Store {
         }
         check_capacity(&tx, state.max_concurrent_runs)?;
         ensure_idle(&tx, &input.session.id)?;
-        if matches!(origin, RunOrigin::User | RunOrigin::External { .. })
+        if origin.is_message()
             && state
                 .tasks
                 .iter()
@@ -569,9 +588,19 @@ impl Store {
             crate::mcp::authorize_send(&tx, &state, &input, epoch, images)?;
             IncomingImage::insert(&tx, images)?;
         }
+        if let RunOrigin::Queued {
+            root,
+            epoch,
+            manual,
+        } = origin
+        {
+            queue::claim_turn(&tx, &state, &input, root, epoch, manual)?;
+        } else if origin.is_message() {
+            queue::ensure_unqueued(&tx, &input.request_id)?;
+        }
         let requested = &input.session.members[0];
         let run = ChatRun {
-            team_continuation: (matches!(origin, RunOrigin::User | RunOrigin::External { .. })
+            team_continuation: (origin.is_message()
                 && state
                     .task(&input.session.id)
                     .is_some_and(|t| t.mode != crate::TaskMode::Single))
@@ -649,7 +678,7 @@ impl Store {
                                     && t.mode == crate::TaskMode::DiscussThenBuild
                             })
                     });
-            if author.is_none() && !from_chat {
+            if author.is_none() && !from_chat && !matches!(origin, RunOrigin::Queued { .. }) {
                 state.open_session(run.session_id.clone());
             }
             commit_snapshot(&tx, state, "chat.started")?;
@@ -972,6 +1001,11 @@ impl Store {
             None
         };
         Ok(ChatPage {
+            queued: if before.is_none() {
+                self.queued_messages(session_id)?
+            } else {
+                None
+            },
             supplements,
             plan,
             entries,

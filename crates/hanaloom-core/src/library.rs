@@ -229,7 +229,7 @@ pub(crate) fn delete_session(
         db.execute(&format!("DELETE FROM {table} WHERE run_id IN (SELECT id FROM chat_runs WHERE session_id IN (SELECT value FROM json_each(?1)))"),
             [&sessions])?;
     }
-    for table in ["chat_entries", "chat_runs", "control_history"] {
+    for table in ["chat_entries", "chat_runs", "chat_queue", "control_history"] {
         db.execute(
             &format!("DELETE FROM {table} WHERE session_id IN (SELECT value FROM json_each(?1))"),
             [&sessions],

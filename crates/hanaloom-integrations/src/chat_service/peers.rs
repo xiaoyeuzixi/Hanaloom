@@ -15,6 +15,22 @@ use std::{
 };
 use uuid::Uuid;
 
+/// 续改只有发起人在场时，群聊仍可记事，但没有队友会收到消息或回复。
+pub(super) fn solo_roster(
+    store: &hanaloom_core::Store,
+    run: &ChatRun,
+) -> Result<Option<Value>, AppError> {
+    if run.team_continuation != Some(true) || store.team_presence(&run.id)?.len() != 1 {
+        return Ok(None);
+    }
+    let roster = store.invitable_members(run, std::slice::from_ref(run))?;
+    Ok((!roster.is_empty()).then(|| {
+        let members = roster.iter().map(|m| json!({"memberId":m.id,"name":m.name})).collect::<Vec<_>>();
+        json!({"recipients":0,"notJoined":members,"tool":"agent_start","only":["memberId","message"],
+            "notice":"当前只有你在场。发言不会自动邀请原成员，暂无队友能收到或回复。"})
+    }))
+}
+
 /// 群聊与私信各用自己的游标。制作时只有用户补充会让交付等待因群聊提前返回。
 #[derive(Clone, Copy)]
 pub(super) struct Updates<'a> {
@@ -306,6 +322,27 @@ fn choices(snapshot: &Snapshot, run: &ChatRun) -> Vec<Value> {
             )
         })
         .collect()
+}
+
+/// 部分客户端会回填名单信息。相同值和空占位不改变原成员，冲突时必须由调用方更正。
+fn check_invitation(args: &Map<String, Value>, member: &Member) -> Result<(), AppError> {
+    for (key, value) in args {
+        let matches = match key.as_str() {
+            "memberId" | "message" => true,
+            "name" | "runtime" | "permission" | "prompt" if value.is_null() || value == "" => true,
+            "name" => value == &member.name,
+            "runtime" => value == &member.runtime.0,
+            "permission" => *value == json!(member.permission),
+            _ => false,
+        };
+        if !matches {
+            return Err(AppError::new(
+                "agent_arguments",
+                "邀请原成员只需 memberId 和 message，不能同时修改成员配置。",
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn member(
@@ -743,18 +780,15 @@ impl ChatService {
     ) -> Result<Value, AppError> {
         let snapshot = self.with_store(|s| s.dispatch_snapshot())?;
         let worker = if let Some(key) = args.get("memberId") {
-            if args
-                .keys()
-                .any(|key| !matches!(key.as_str(), "memberId" | "message"))
-            {
-                return Err(invalid());
-            }
             let member_id = key.as_str().ok_or_else(invalid)?;
-            self.with_store(|s| s.team_roster(run))?
+            let worker = self
+                .with_store(|s| s.team_roster(run))?
                 .into_iter()
                 .find(|m| m.id == member_id)
                 .filter(|m| permits_child(&run.member.permission, &m.permission))
-                .ok_or_else(invalid)?
+                .ok_or_else(invalid)?;
+            check_invitation(args, &worker)?;
+            worker
         } else {
             member(&snapshot, run, args)?
         };
@@ -801,6 +835,9 @@ impl ChatService {
                 .map(|m| m.agent)
                 .collect::<Vec<_>>();
             if peers.is_empty() {
+                if let Some(info) = self.with_store(|s| solo_roster(s, run))? {
+                    return Ok(info);
+                }
                 return Ok(
                     json!({"results":[],"pending":[],"inbox":[],"allCompleted":true,"timedOut":false}),
                 );
@@ -827,9 +864,7 @@ impl ChatService {
                 let runs=s.agent_runs(&run.id)?;
                 let roles=s.team_roles(run.root_run())?;
                 let snapshot=s.dispatch_snapshot()?;
-                let started = runs.iter().map(|r| &r.member.id).collect::<std::collections::HashSet<_>>();
-                let roster = s.team_roster(run)?.iter()
-                    .filter(|m| permits_child(&run.member.permission, &m.permission) && !started.contains(&m.id))
+                let roster = s.invitable_members(run, &runs)?.iter()
                     .map(|m| json!({"memberId":m.id,"name":m.name,"runtime":m.runtime,"permission":m.permission,"model":selected_id(m)})).collect::<Vec<_>>();
                 let review=if runs.iter().any(|r|r.status==ChatStatus::Completed) {
                     s.member_plan(run)?
@@ -842,7 +877,11 @@ impl ChatService {
                     }
                     info
                 }).collect::<Vec<_>>();
-                Ok(json!({"roster":roster,"self":run.session_id,"root":run.root_session(),"agents":agents,"available":choices(&snapshot,run)}))
+                let mut result=json!({"roster":roster,"self":run.session_id,"root":run.root_session(),"agents":agents,"available":choices(&snapshot,run)});
+                if !roster.is_empty() {
+                    result["rosterAction"]=json!({"status":"notJoined","tool":"agent_start","only":["memberId","message"],"createsMember":false});
+                }
+                Ok(result)
             }),
             "agent_send"=>{
                 let id=agent.ok_or_else(invalid)?;
@@ -924,6 +963,9 @@ impl ChatService {
                         if let Some(update) = self.with_store(|s| take_discussion(s,run,updates))? {
                             notify(run.root_session());
                             return Ok(update);
+                        }
+                        if let Some(info) = self.with_store(|s| solo_roster(s,run))? {
+                            return Ok(info);
                         }
                         if edge.is_none(){edge=Some(self.wait_edge(run,&[],&notify)?);}
                     }
@@ -1241,6 +1283,29 @@ pub(super) mod tests {
             "status":status,"message":"输出被截断"
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn invitation_accepts_unchanged_roster_fields_but_never_overrides_a_member() {
+        let worker = peer(ChatStatus::Completed).member;
+        let mut request = json!({"memberId":"worker","message":"复核","name":"美术",
+            "runtime":"codex","permission":"readOnly","prompt":null});
+        assert!(check_invitation(request.as_object().unwrap(), &worker).is_ok());
+        request["prompt"] = json!("");
+        assert!(check_invitation(request.as_object().unwrap(), &worker).is_ok());
+        for (key, value) in [
+            ("name", "其他成员"),
+            ("permission", "full"),
+            ("runtime", "other"),
+            ("prompt", "新的分工"),
+            ("extra", ""),
+        ] {
+            let mut changed = request.clone();
+            changed[key] = json!(value);
+            let err = check_invitation(changed.as_object().unwrap(), &worker).unwrap_err();
+            assert_eq!(err.code, "agent_arguments");
+            assert!(err.message.contains("memberId") && err.message.contains("message"));
+        }
     }
 
     #[test]

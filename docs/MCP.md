@@ -76,7 +76,11 @@ claude mcp add --transport stdio --scope local hanaloom -- $hanaloom.command --m
 
 **在原会话插话或继续修改**
 
-团队还在工作时，调用 `hanaloom_send_message`，带上 `sessionId`、当前根运行的 `feedbackRunId`、`expectedRevision`、唯一的 `requestId` 和补充原文 `text`。运行中只接受文字。重发同一条消息时复用原请求号。团队结束后，在同一个 `sessionId` 下省略 `feedbackRunId`，用新的 `requestId` 直接说明要改哪里。
+桌面聊天框在团队工作时默认排队。按 Enter 或点发送后，正文留在待发区，全组正常完成后依次发送。点某一条的「立即插入」可提前投递。Ctrl+Enter 插入当前输入，输入框为空时插入第一条。团队停止、暂停或出错时，剩余消息保留，等待手动处理。
+
+外部客户端调用 `hanaloom_send_message` 时带上 `sessionId`、当前根运行的 `feedbackRunId`、`expectedRevision`、唯一的 `requestId` 和文字 `text`。指定 `queueAction` 为 `enqueue` 可排队。省略 `queueAction` 并指定 `feedbackRunId` 会立即插入。运行中只接受文字。重发同一条消息时复用原请求号。
+
+`hanaloom_conversation` 的最新一页通过 `queued` 返回当前协作授权下的外部待发消息。对已有消息沿用 `requestId`，将它当前的 `root` 作为 `feedbackRunId`，省略 `text`。`queueAction` 可选 `insert` 立即插入、`remove` 移除，或在空闲时用 `send` 单独发送。桌面用户的未发内容不向 MCP 公开。交付后，在原会话省略 `feedbackRunId` 和 `queueAction`，用新的 `requestId` 直接说明要改哪里。
 
 有主持人时，只有主持人收到这些原话，由它决定请谁参与。没有主持人时，原成员分别收到，按各自职责判断。头脑风暴成员之间仍看不到对方的消息。`hanaloom_conversation` 的会话记录在 `supplements` 中按根运行返回用户补充，`hostOnly` 表示仅主持人收件。发送回执表示应用已收下消息。
 

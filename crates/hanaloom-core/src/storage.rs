@@ -195,6 +195,7 @@ impl Store {
         // 派生索引可由旧版直接使用。整批安装或回滚，已齐全时不申请写锁。
         let tx = connection.transaction()?;
         tx.execute_batch(crate::peers::LOOKUPS)?;
+        tx.execute_batch(crate::chat::queue::SCHEMA)?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS previous_preset_catalog (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)")?;
         tx.commit()?;
         Ok(Self {

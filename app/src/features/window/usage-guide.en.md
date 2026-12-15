@@ -8,6 +8,8 @@ Select a project in the sidebar and click the plus sign next to it to start a ch
 
 Choose an agent, model, and reasoning effort below the message box. Use the sliders icon to edit or preview the chat instructions and select skills and MCP servers. Press Enter to send or Shift + Enter for a new line. You can paste images and drag in files or folders.
 
+While a team is working, Enter or the send button queues your message. Choose **Insert now** on a queued message to deliver it immediately. Ctrl+Enter inserts your draft, or the first queued message if the input is empty. Remaining messages go out in order as the team finishes each request. If work stops, pauses, or fails, the queue stays on hold until you send or remove the messages.
+
 In **Settings → Appearance & updates**, choose **English** or **简体中文**. Language and theme each have their own **Follow system** setting. Switching the interface language leaves your conversations and prompts intact.
 
 ## Choose permissions

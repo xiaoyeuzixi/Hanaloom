@@ -532,7 +532,7 @@ pub(crate) fn ensure_discussion_idle(db: &Connection, session: &str) -> Result<(
 }
 
 /// 启动记录和用户原文在同一事务写入。按会话消息索引取最后一次发起，忽略迟到的回复。
-fn latest_request(db: &Connection, session: &str) -> Result<Option<String>, AppError> {
+pub(crate) fn latest_request(db: &Connection, session: &str) -> Result<Option<String>, AppError> {
     db.prepare_cached("SELECT run_id FROM chat_entries WHERE session_id=?1 AND role='user' ORDER BY sequence DESC LIMIT 1")
         .and_then(|mut stmt| stmt.query_row([session], |row| row.get(0)))
         .optional()

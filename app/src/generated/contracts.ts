@@ -314,7 +314,13 @@ export type SessionUsage = { counts: UsageTotals, active: boolean, elapsedMs: nu
 
 export type ChatSupplement = { sequence: number, hostOnly: boolean, text: string, };
 
-export type ChatPage = { plan?: TeamPlan,
+export type QueueAction = "enqueue" | "insert" | "send" | "remove";
+
+export type QueuedMessage = { requestId: string, root: string, text: string, external: boolean, error: string | null, };
+
+export type QueueEdit = { action: QueueAction, sessionId: string, root: string, requestId: string, text: string, };
+
+export type ChatPage = { queued?: Array<QueuedMessage>, plan?: TeamPlan,
 /**
  * 仅供会话所有者回看。按根运行归组，不把插话当成新的任务或覆盖原始输入。
  */

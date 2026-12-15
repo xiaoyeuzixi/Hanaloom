@@ -387,6 +387,7 @@ fn main() {
             chat::task_results,
             chat::team_posts,
             chat::discussion_feedback,
+            chat::edit_message_queue,
             chat::run_activity,
             chat::start_task,
             chat::chat_preview,

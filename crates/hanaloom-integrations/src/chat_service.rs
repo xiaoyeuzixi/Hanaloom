@@ -419,7 +419,7 @@ impl ChatService {
         if let Some(replay) = self.with_store(|s| s.replay_chat(&input, origin))? {
             return Ok(replay);
         }
-        if matches!(origin, RunOrigin::User | RunOrigin::External { .. })
+        if origin.is_message()
             && let Some(members) = self.with_store(|s| s.discussion_members(&input))?
         {
             return self.start_group(input, members, origin, None, notify);
@@ -474,7 +474,9 @@ impl ChatService {
             return Err(available_tools::stopped());
         }
         let external_epoch = match origin {
-            RunOrigin::Task { epoch } | RunOrigin::Selected { epoch, .. } => epoch,
+            RunOrigin::Task { epoch }
+            | RunOrigin::Queued { epoch, .. }
+            | RunOrigin::Selected { epoch, .. } => epoch,
             RunOrigin::External { epoch, .. } => Some(epoch),
             RunOrigin::Peer(parent) => jobs.get(parent).and_then(|j| j.external_epoch),
             RunOrigin::User => None,
@@ -706,7 +708,7 @@ impl ChatService {
 
     fn finish(&self, run: &ChatRun, mut result: Result<(), AppError>) {
         // 结算、用户插话和停止共用登记锁，防止最后一次读取与退出之间漏掉用户消息。
-        let finished = loop {
+        let (finished, notify) = loop {
             let Ok(mut jobs) = self.jobs.lock() else {
                 return;
             };
@@ -736,11 +738,19 @@ impl ChatService {
                 std::thread::sleep(Duration::from_millis(200));
                 continue;
             }
+            let mut notify = None;
             if let Some(job) = jobs.remove(&run.id) {
                 job.cancel.store(true, Ordering::Release);
                 job.changes.send_replace(());
+                if saved
+                    .as_ref()
+                    .is_ok_and(|r| r.status == ChatStatus::Completed)
+                    && !jobs.values().any(|j| j.root == job.root)
+                {
+                    notify = job.notify;
+                }
             }
-            break saved;
+            break (saved, notify);
         };
         if let Some(log) = &self.diagnostics {
             log.agent_finished(
@@ -755,6 +765,9 @@ impl ChatService {
             eprintln!("运行结果保存失败（{}）。", error.code);
         }
         self.team_changed(run.root_run());
+        if let Some(notify) = notify {
+            self.flush_queue(run.root_session(), run.root_run(), notify);
+        }
     }
 
     pub fn cancel(&self, id: &str) -> Result<ChatRun, AppError> {

@@ -810,6 +810,9 @@ impl Runtime {
                 }
                 let mut result = json!({"posted":sent,"messages":messages,"cursor":cursor,"inbox":inbox,"more":more,
                     "timedOut":seconds>0 && expired && !received && awaiting.is_empty()});
+                if members.len()==1 && let Some(info)=super::peers::solo_roster(s,&self.run)? {
+                    result["delivery"]=info;
+                }
                 if !awaiting.is_empty() {
                     let names: Vec<_> = members.iter().filter(|m| awaiting.contains(&m.run_id)).map(|m| &m.name).collect();
                     if !names.is_empty() {

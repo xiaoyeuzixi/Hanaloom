@@ -5,6 +5,12 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+pub enum FeedbackMode {
+    Record,
+    Live,
+    Queued(Option<u64>),
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlanMember {
@@ -381,7 +387,7 @@ impl Store {
         text: &str,
         external: Option<(u64, u32)>,
     ) -> Result<bool, AppError> {
-        self.accept_feedback(session, root, request, text, external, false)
+        self.accept_feedback(session, root, request, text, external, FeedbackMode::Record)
             .map(|receipt| receipt.is_some())
     }
 
@@ -393,7 +399,7 @@ impl Store {
         request: &str,
         text: &str,
         external: Option<(u64, u32)>,
-        resume: bool,
+        mode: FeedbackMode,
     ) -> Result<Option<super::FeedbackDelivery>, AppError> {
         let text = text.trim();
         if uuid::Uuid::parse_str(request).is_err()
@@ -468,13 +474,27 @@ impl Store {
                 "团队已经结束或正在整理结论，未发送这条补充。请在原会话继续。",
             ));
         }
+        if let FeedbackMode::Queued(epoch) = mode {
+            if let Some(epoch) = epoch {
+                crate::mcp::check_epoch(&tx, epoch)?;
+            }
+            crate::chat::queue::consume(&tx, session, root, request, text, epoch)?;
+        } else {
+            crate::chat::queue::ensure_unqueued(&tx, request)?;
+        }
         tx.execute(
             "INSERT INTO agent_messages(root_run,sender,recipient,body)
              VALUES(?1,'@user',?4,json_object('plan','feedback','text',?2,'request',?3,
              'at',strftime('%Y-%m-%dT%H:%M:%fZ','now')))",
             params![root, text, request, if hosted { "@host" } else { "@team" }],
         )?;
-        let receipt = super::feedback::delivery(&tx, &state, source, hosted, resume)?;
+        let receipt = super::feedback::delivery(
+            &tx,
+            &state,
+            source,
+            hosted,
+            !matches!(mode, FeedbackMode::Record),
+        )?;
         tx.commit()?;
         Ok(Some(receipt))
     }

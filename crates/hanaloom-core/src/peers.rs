@@ -13,7 +13,7 @@ mod review_guard;
 mod wake;
 pub use feedback::FeedbackDelivery;
 pub(crate) use plan::review as review_plan;
-pub use plan::{PlanMember, TeamPlan};
+pub use plan::{FeedbackMode, PlanMember, TeamPlan};
 pub use review_guard::ReviewGuard;
 pub use wake::MAX_AGENT_WAKES;
 
@@ -600,6 +600,23 @@ impl Store {
         Ok(runs)
     }
 
+    /// 已经加入过本次请求的人沿用运行状态，不能再当成可邀请的名单成员。
+    pub fn invitable_members(
+        &self,
+        caller: &ChatRun,
+        runs: &[ChatRun],
+    ) -> Result<Vec<crate::Member>, AppError> {
+        let joined = runs
+            .iter()
+            .map(|r| &r.member.id)
+            .collect::<std::collections::HashSet<_>>();
+        let mut roster = self.team_roster(caller)?;
+        roster.retain(|m| {
+            permits_child(&caller.member.permission, &m.permission) && !joined.contains(&m.id)
+        });
+        Ok(roster)
+    }
+
     pub fn agent_target(&self, caller: &str, agent: &str) -> Result<ChatRun, AppError> {
         let sender = running(&self.connection, caller)?;
         if agent == sender.session_id {
@@ -625,7 +642,31 @@ impl Store {
              AND payload->>'$.member.name'=?2 LIMIT 2",
         )?;
         let mut matches = stmt.query([root, agent])?;
-        let target = crate::chat::run_from_row(matches.next()?.ok_or_else(unavailable)?)?;
+        let Some(row) = matches.next()? else {
+            // 只有续聊中尚未加入的原成员需要邀请。查收、发信和等待都不能自行启动成员。
+            if sender.team_continuation == Some(true) {
+                let runs = self.agent_runs(&sender.id)?;
+                let roster = self.invitable_members(sender, &runs)?;
+                let mut candidates = roster.iter().filter(|m| m.id == agent || m.name == agent);
+                if let Some(member) = candidates.next() {
+                    if candidates.next().is_some() {
+                        return Err(AppError::new(
+                            "agent_ambiguous",
+                            "有重名的待邀请成员，请在 agent_list 的 roster 中核对 memberId。",
+                        ));
+                    }
+                    return Err(AppError::new(
+                        "agent_not_joined",
+                        &format!(
+                            "该原成员尚未加入本次协作。可用 agent_start 传 memberId=\"{}\" 和 message 邀请本人，无需新建成员。",
+                            member.id
+                        ),
+                    ));
+                }
+            }
+            return Err(unavailable());
+        };
+        let target = crate::chat::run_from_row(row)?;
         if matches.next()?.is_some() {
             return Err(AppError::new(
                 "agent_ambiguous",
@@ -812,6 +853,10 @@ impl Store {
                         "team_role",
                         "每人的分工请写在一行内，填写 1 至 160 字的职责和具体交付。",
                     ));
+                }
+                if !identities.contains_key(key) && sender.team_continuation == Some(true) {
+                    // 公布分工不能顺带邀请。未加入的原成员沿用私信和等待的可操作回执。
+                    self.resolve_target(&sender, key)?;
                 }
                 let target = identities
                     .get(key)
