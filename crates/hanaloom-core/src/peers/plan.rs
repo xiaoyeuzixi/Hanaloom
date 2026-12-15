@@ -38,10 +38,22 @@ pub struct TeamPlan {
 struct PlanReference {
     original_request: Option<String>,
     user_updates: Vec<String>,
+    #[serde(skip)]
+    update_sequences: Vec<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     omitted_updates: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     superseded_plan: Option<SupersededPlan>,
+}
+
+impl TeamPlan {
+    /// 只确认本次读方案实际返回的用户消息。省略的长历史和对其他成员隐藏的补充不在内。
+    pub fn feedback_sequences(&self) -> impl Iterator<Item = u32> + '_ {
+        self.reference
+            .iter()
+            .flat_map(|r| r.update_sequences.iter().copied())
+            .chain(self.id.filter(|_| self.feedback.is_some()))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -200,10 +212,15 @@ fn reference(
             _ => {
                 remaining -= text.len();
                 data.user_updates.push(text);
+                let sequence: u32 = row.get(1)?;
+                if sequence != 0 {
+                    data.update_sequences.push(sequence);
+                }
             }
         }
     }
     data.user_updates.reverse();
+    data.update_sequences.reverse();
     Ok(data)
 }
 

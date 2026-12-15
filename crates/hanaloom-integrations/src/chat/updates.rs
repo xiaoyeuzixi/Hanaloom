@@ -13,6 +13,13 @@ struct Inbox {
     history: BTreeMap<u32, (String, Arc<str>)>,
 }
 
+impl Inbox {
+    fn received(&mut self, id: u32) {
+        self.pending.remove(&id);
+        self.history.remove(&id);
+    }
+}
+
 #[derive(Clone, Default)]
 pub(crate) struct UserUpdates(Arc<Mutex<Inbox>>);
 
@@ -49,19 +56,29 @@ impl UserUpdates {
                         .as_u64()
                         .and_then(|v| u32::try_from(v).ok())
                     {
-                        inbox.pending.remove(&id);
-                        inbox.history.remove(&id);
+                        inbox.received(id);
                     }
                 }
             }
         }
-        let plan = result.get("plan").unwrap_or(result);
+        let plan = &result["plan"];
         if let (Some(id), Some(text)) = (
             plan["id"].as_u64().and_then(|v| u32::try_from(v).ok()),
             plan["feedback"].as_str(),
-        ) && inbox.pending.get(&id).is_some_and(|v| v.as_ref() == text)
+        ) && inbox
+            .pending
+            .get(&id)
+            .or_else(|| inbox.history.get(&id).map(|(_, value)| value))
+            .is_some_and(|value| value.as_ref() == text)
         {
-            inbox.pending.remove(&id);
+            inbox.received(id);
+        }
+    }
+
+    pub fn acknowledge_plan(&self, plan: &hanaloom_core::TeamPlan) {
+        let mut inbox = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        for sequence in plan.feedback_sequences() {
+            inbox.received(sequence);
         }
     }
 
@@ -206,5 +223,20 @@ mod tests {
             &json!({"discussion":[{"sequence":9,"runId":"","plan":"feedback","text":"原文"}]}),
         );
         assert!(feedback.latest().is_none());
+    }
+
+    #[test]
+    fn a_plan_receipt_replaces_only_the_matching_injected_update() {
+        let feedback = UserUpdates::default();
+        let raw = json!({"messages":[{"role":"tool","tool_call_id":"x","content":"ok"}]});
+        feedback.push(7, "第一条".into());
+        feedback.push(8, "第二条".into());
+        feedback.attach(&ApiProtocol::OpenAiChat, &mut raw.clone());
+        feedback.acknowledge(&json!({"plan":{"id":7,"feedback":"第二条"}}));
+        feedback.acknowledge(&json!({"plan":{"id":8,"feedback":"第二条"}}));
+        let mut rebuilt = raw;
+        feedback.attach(&ApiProtocol::OpenAiChat, &mut rebuilt);
+        assert_eq!(rebuilt["messages"].as_array().unwrap().len(), 2);
+        assert_eq!(rebuilt["messages"][1]["content"], "第一条");
     }
 }

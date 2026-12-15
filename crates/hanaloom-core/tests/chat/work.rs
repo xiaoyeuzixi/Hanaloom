@@ -136,6 +136,7 @@ fn hosted_updates_stay_private_in_chat_plan_revisions_and_later_invites() {
         assert!(notes[0].host_only && notes[0].text == text);
         if mode.reviews_plan() {
             let read = store.plan_action(&worker.id, "read", None, "").unwrap();
+            assert!(read.feedback_sequences().next().is_none());
             assert!(!read.unanimous && read.text.is_none() && read.feedback.is_none());
             assert!(!serde_json::to_string(&read).unwrap().contains(text));
             assert!(
@@ -513,13 +514,19 @@ fn long_plan_history_keeps_whole_recent_updates_and_marks_omissions() {
     for note in &notes {
         store.discussion_feedback(root, root, &id(), note).unwrap();
     }
-    let read =
-        serde_json::to_value(store.plan_action(&peer.id, "read", None, "").unwrap()).unwrap();
+    let plan = store.plan_action(&peer.id, "read", None, "").unwrap();
+    let read = serde_json::to_value(&plan).unwrap();
     let reference = &read["reference"];
     assert_eq!(reference["originalRequest"], start.text);
     assert_eq!(read["feedback"], notes[5]);
     let omitted = reference["omittedUpdates"].as_u64().unwrap() as usize;
     assert!((1..5).contains(&omitted));
+    assert!(reference.get("updateSequences").is_none());
+    let notes_sent = store.user_feedback(root, 0).unwrap();
+    assert!(
+        plan.feedback_sequences()
+            .eq(notes_sent[omitted..].iter().map(|n| n.sequence))
+    );
     assert_eq!(
         reference["userUpdates"],
         serde_json::json!(notes[omitted..5])

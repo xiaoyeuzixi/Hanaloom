@@ -1145,12 +1145,12 @@ impl Runtime {
             (self.notify)(self.run.root_session());
             // 只有阅读操作需要整份正文。表态回执只返回当前版本和各人意见，避免重复传入长方案。
             let mut receipt = if action == "read" {
+                self.feedback.acknowledge_plan(&result);
                 json!(result)
             } else {
                 json!({"id":result.id,"members":result.members,"unanimous":result.unanimous})
             };
             receipt["hint"] = json!(plan_hint(&result, &self.run.id));
-            self.feedback.acknowledge(&receipt);
             ToolReply {
                 text: receipt.to_string(),
                 frame: None,
