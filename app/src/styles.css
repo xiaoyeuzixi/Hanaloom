@@ -1495,18 +1495,6 @@ summary::marker {
   align-items: center;
   gap: 6px;
 }
-.app-update-notes {
-  margin-block: 12px;
-  font-size: 12px;
-}
-.app-update-notes summary {
-  cursor: pointer;
-}
-.app-update-notes p {
-  margin: 7px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 .app-update .app-update-error {
   color: var(--danger);
 }
@@ -1535,6 +1523,47 @@ summary::marker {
 }
 .guide > .primary {
   margin-top: 20px;
+}
+.app-update-notes {
+  margin-block: 10px 14px;
+  padding: 12px 15px 14px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--page));
+  font-size: 13px;
+}
+.app-update-notes-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+}
+.app-update-notes-heading > :where(svg),
+.app-update-notes-heading button {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.app-update-notes-heading strong {
+  font-weight: 600;
+  margin: 0;
+}
+.app-update-notes-heading button {
+  margin-inline-start: auto;
+  padding-block: 3px;
+}
+.app-update-notes p {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.app-update-notes .notes-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }
 .sr-only {
   position: absolute;

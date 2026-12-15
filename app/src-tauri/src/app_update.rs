@@ -220,10 +220,11 @@ impl AppUpdates {
             match result {
                 Ok(Some(update)) => {
                     state.view.update_version = Some(update.version.clone());
+                    // 与签名构建的 24 KiB 上限一致，避免把后一种语言的说明截断。
                     state.view.notes = update
                         .body
                         .as_deref()
-                        .map(|body| body.chars().take(6000).collect());
+                        .map(|body| body[..body.floor_char_boundary(24 * 1024)].to_owned());
                     state.candidate = Some(update);
                     state.view.status = AppUpdateStatus::Available;
                     state.view.notify = state

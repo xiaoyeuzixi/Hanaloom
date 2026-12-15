@@ -13,6 +13,7 @@ export default defineConfig({
   define: {
     __APP_NAME__: JSON.stringify(product.productName),
     __APP_VERSION__: JSON.stringify(product.version),
+    __APP_RELEASE_NOTES__: JSON.stringify(process.env.HANALOOM_BUNDLED_NOTES ?? ""),
   },
   clearScreen: false,
   server: { host: "127.0.0.1", port: 1420, strictPort: true },

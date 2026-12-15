@@ -101,6 +101,8 @@ if (signed) {
     if (Buffer.byteLength(notes) > 24 * 1024) throw new Error("更新说明超过 24 KiB。");
   }
 }
+// 更新清单和安装后的离线说明使用同一份已审核的文字。
+process.env.HANALOOM_BUNDLED_NOTES = notes ?? "";
 const bundle = installer
   ? [
       "--config",

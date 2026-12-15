@@ -274,6 +274,12 @@ export function Settings({
             />
           </label>
         </section>
+        {tab === "appearance" && (
+          <AppUpdateSection
+            update={update}
+            unsaved={unsaved || (limitInput !== null && Number(limitInput) !== runLimit)}
+          />
+        )}
         {tab === "appearance" && <VoicePackSection />}
         <section className="settings-section">
           <h3>{tr("关闭窗口")}</h3>
@@ -292,12 +298,6 @@ export function Settings({
             </select>
           </label>
         </section>
-        {tab === "appearance" && (
-          <AppUpdateSection
-            update={update}
-            unsaved={unsaved || (limitInput !== null && Number(limitInput) !== runLimit)}
-          />
-        )}
         {tab === "appearance" && <RunCacheSection />}
       </div>
     </Modal>

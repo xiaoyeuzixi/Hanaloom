@@ -27,6 +27,7 @@ import {
   historyNameMatches,
   sessionGroups,
 } from "../app/src/features/library/sessionHistory.ts";
+import { releaseNotes } from "../app/src/features/settings/releaseNotes.ts";
 import {
   addCopies,
   approvedPlan,
@@ -43,6 +44,18 @@ import { localLinkPath } from "../app/src/features/workspace/localPath.ts";
 import { dateFormat, setLocale, subscribeLocale, systemLocale, tr } from "../app/src/i18n.ts";
 import { nativeText } from "../app/src/nativeText.ts";
 import { migratePreferences } from "../app/src/state/localDraft.ts";
+
+test("更新内容按标明的语言显示，未分段、空白或单语说明不会误判", () => {
+  const notes = "## 简体中文\r\n支持 Git 和 MCP。\r\n\r\n## English\r\nGit and MCP are supported.";
+  assert.equal(releaseNotes(notes, "zh-CN"), "支持 Git 和 MCP。");
+  assert.equal(releaseNotes(notes, "en"), "Git and MCP are supported.");
+  assert.equal(releaseNotes("## English\nNew\n## 简体中文\n新版", "en"), "New");
+  assert.equal(releaseNotes("## 简体中文\n内容\n## English\n", "en"), "内容");
+  const mixed = "改进 Git 体验\n\nUse Ctrl+Enter.\n<em>原文</em>";
+  assert.equal(releaseNotes(mixed, "en"), mixed);
+  assert.equal(releaseNotes(" \n ", "en"), "");
+  assert.equal(releaseNotes(null, "zh-CN"), "");
+});
 
 test("升级保留旧草稿和附件，跳过未知键，不覆盖已有内容", () => {
   const data = {

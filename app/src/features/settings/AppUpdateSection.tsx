@@ -1,11 +1,12 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { ExternalLink, Sparkles } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { AppUpdateStatus } from "../../generated/contracts";
 import { currentLocale, tr } from "../../i18n.ts";
 import { nativeText } from "../../nativeText";
 import { errorMessage, native } from "../../state/useApplication";
+import { releaseNotes } from "./releaseNotes";
 import type { AppUpdateControl } from "./useAppUpdate";
 
 const statusLabels: Record<AppUpdateStatus, string> = {
@@ -38,6 +39,44 @@ const statusLabels: Record<AppUpdateStatus, string> = {
   },
 };
 
+function ReleaseNotes({ text, current = false }: { text: string; current?: boolean }) {
+  const body = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+  const [expanded, setExpanded] = useState(false);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    const element = body.current;
+    if (!element || expanded) return;
+    const measure = () => setOverflow(element.scrollHeight > element.clientHeight + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [expanded]);
+  return (
+    <div className="app-update-notes">
+      <div className="app-update-notes-heading">
+        <Sparkles size={15} aria-hidden />
+        <strong>{current ? tr("当前版本更新内容") : tr("本次更新")}</strong>
+        {overflow && (
+          <button
+            type="button"
+            className="text-button"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? tr("收起全文") : tr("展开全文")}
+          </button>
+        )}
+      </div>
+      <p ref={body} id={id} className={expanded ? undefined : "notes-preview"}>
+        {text}
+      </p>
+    </div>
+  );
+}
+
 export function AppUpdateSection({
   update: { state, run, error, setError, busy },
   unsaved,
@@ -46,6 +85,12 @@ export function AppUpdateSection({
   unsaved: boolean;
 }) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const candidate = state?.updateVersion;
+  const notes = releaseNotes(candidate ? state.notes : __APP_RELEASE_NOTES__, currentLocale());
+  useEffect(() => {
+    if (candidate) section.current?.scrollIntoView({ block: "nearest" });
+  }, [candidate]);
   const status = state?.status ?? "closed";
   const operationId = state?.operationId;
   const checking = status === "checking";
@@ -66,7 +111,7 @@ export function AppUpdateSection({
   const showConfirm = confirming !== null && confirming === operationId && ready;
   const feedback = error || (state?.error && nativeText(state.error.message));
   return (
-    <section className="settings-section app-update">
+    <section ref={section} className="settings-section app-update">
       <div className="app-update-heading">
         <h3>{tr("版本与更新")}</h3>
         <span className="version">v{state?.version ?? __APP_VERSION__}</span>
@@ -75,7 +120,9 @@ export function AppUpdateSection({
         <span>{label}</span>
         {state?.updateVersion && <span className="app-update-version">v{state.updateVersion}</span>}
       </div>
-      {state?.installedVersion && <p>{tr("已更新到 v{0}。", state.installedVersion)}</p>}
+      {!candidate && state?.installedVersion && (
+        <p>{tr("已更新到 v{0}。", state.installedVersion)}</p>
+      )}
       {state?.installRequested && ready && (
         <p>{tr("外部 Agent 请求安装。请检查当前工作，再决定是否重启。")}</p>
       )}
@@ -89,12 +136,7 @@ export function AppUpdateSection({
           <span>{(received / (1024 * 1024)).toFixed(1)} MiB</span>
         </div>
       )}
-      {state?.notes && (
-        <details className="app-update-notes">
-          <summary>{tr("更新说明")}</summary>
-          <p>{state.notes}</p>
-        </details>
-      )}
+      {notes && <ReleaseNotes key={notes} text={notes} current={!candidate} />}
       {feedback && (
         <p className="app-update-error" role="alert">
           {feedback}
@@ -189,6 +231,7 @@ export function AppUpdateSection({
           onClose={() => setConfirming(null)}
         >
           <div className="guide">
+            {notes && <ReleaseNotes key={notes} text={notes} />}
             <p>
               {tr("安装需要重启")} {__APP_NAME__}
               {tr("。重新打开后可以继续当前会话。")}
