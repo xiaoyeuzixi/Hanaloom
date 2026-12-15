@@ -85,6 +85,18 @@ const statusNames: Record<ChatRun["status"], string> = {
   },
 };
 
+function UserText({ text }: { text: string }) {
+  if (text.length <= 480) return <div className="chat-message-text">{text}</div>;
+  return (
+    <details className="chat-message-text long-request">
+      <summary data-more={tr("展开全文")} data-less={tr("收起全文")}>
+        <span>{text}</span>
+      </summary>
+      {text}
+    </details>
+  );
+}
+
 export function Chat({
   openSession,
   location,
@@ -232,12 +244,9 @@ export function Chat({
     () => (task && discussion && latest ? discussionProgress(task, latest, latestPeers) : null),
     [task, discussion, latest, latestPeers],
   );
-  const liveTeam =
-    !!task &&
-    task.mode !== "single" &&
-    latestPeers.length > 0 &&
-    (latest?.status === "running" || latestPeers.some((run) => run.status === "running"));
-  const running = page.activeRun !== null || !!progress?.active.length || liveTeam;
+  const team = !!task && task.mode !== "single" && !!latest;
+  const hosted = team && !!task.hostId;
+  const running = page.activeRun !== null || (team && latestPeers.some(isActive));
   useEffect(() => onRunning(running), [onRunning, running]);
   const settingsLocked =
     running ||
@@ -247,9 +256,19 @@ export function Chat({
     session.archived ||
     !!pendingTask ||
     voice.active;
-  const feedbackOpen = page.plan
-    ? !page.plan.unanimous && !!progress?.online
-    : liveTeam && snapshot.desktopTools.hanaloomTools;
+  const feedbackOpen =
+    team && (latest.status === "running" || latestPeers.some((r) => r.status === "running"));
+  const sendLabel = !team
+    ? tr("发送消息")
+    : hosted
+      ? tr("只发给主持人")
+      : feedbackOpen
+        ? tr("发给全体成员")
+        : task.mode === "brainstorm"
+          ? tr("继续构思")
+          : discussion
+            ? tr("继续讨论")
+            : tr("交给原团队继续修改");
   const linkedTasks = useMemo(() => {
     const linked = new Map<string, WorkTask[]>();
     for (const item of snapshot.tasks) {
@@ -524,23 +543,40 @@ export function Chat({
     pending.current = true;
     setSending(true);
     onError("");
+    const requestId = request.current.id;
+    const sendTurn = () =>
+      startChat({
+        requestId,
+        expectedRevision: snapshot.revision,
+        session: next,
+        text: body,
+        imageIds,
+        retryOf: retry?.id,
+      });
     try {
       if (feedbackOpen && latest) {
-        await invoke("discussion_feedback", {
-          requestId: request.current.id,
-          sessionId: session.id,
-          root: latest.id,
-          text: body,
-        });
+        try {
+          await invoke("discussion_feedback", {
+            requestId,
+            sessionId: session.id,
+            root: latest.id,
+            text: body,
+          });
+        } catch (error) {
+          // 最后一位成员可能恰好在按下发送后交付。只接续同一次正常结束的任务。
+          if ((error as { code?: string } | null)?.code !== "discussion_closing") throw error;
+          const fresh = await invoke<ChatPage>("chat_page", { sessionId: session.id });
+          const last = fresh.runs.at(-1);
+          if (
+            last?.id !== latest.id ||
+            last.status !== "completed" ||
+            fresh.peers.some((r) => r.peer?.rootRun === last.id && r.status !== "completed")
+          )
+            throw error;
+          await sendTurn();
+        }
       } else {
-        await startChat({
-          requestId: request.current.id,
-          expectedRevision: snapshot.revision,
-          session: next,
-          text: body,
-          imageIds,
-          retryOf: retry?.id,
-        });
+        await sendTurn();
       }
       if (!retry) {
         setText("");
@@ -579,6 +615,7 @@ export function Chat({
       nearBottom.current = false;
       setEarlier((old) => ({
         ...result,
+        supplements: { ...result.supplements, ...old?.supplements },
         entries: [...result.entries, ...(old?.entries ?? [])],
         runs: [...result.runs, ...(old?.runs ?? [])],
         peers: [...result.peers, ...(old?.peers ?? [])],
@@ -616,7 +653,12 @@ export function Chat({
         const taskTurn =
           task &&
           run &&
-          (runId === task.sessionId || task.mode === "single" || discussion || results.length > 0);
+          (run.teamContinuation ||
+            runId === task.sessionId ||
+            task.mode === "single" ||
+            discussion ||
+            results.length > 0);
+        const supplements = page.supplements?.[runId] ?? earlier?.supplements?.[runId];
         const showHistoryHit = replies.some((r) => r.sequence === focus?.sequence);
         return (
           <Fragment key={runId}>
@@ -627,9 +669,15 @@ export function Chat({
                     {taskModes[task.mode].label} · {teamLabel(task)}
                   </span>
                 )}
-                {discussion && runId !== task?.sessionId && (
+                {team && runId !== task.sessionId && (run?.teamContinuation || discussion) && (
                   <span className="message-origin">
-                    {task?.mode === "brainstorm" ? tr("继续独立构思") : tr("继续讨论 · 原团队")}
+                    {hosted && run?.teamContinuation
+                      ? tr("仅主持人")
+                      : task.mode === "brainstorm"
+                        ? tr("继续独立构思")
+                        : discussion
+                          ? tr("继续讨论 · 原团队")
+                          : tr("继续修改 · 原团队")}
                   </span>
                 )}
                 {run?.retryOf && <span className="message-origin">{tr("重试")}</span>}
@@ -639,19 +687,17 @@ export function Chat({
                   <span className="sr-only">{tr("你")}</span>
                 )}
                 {run && <SentImages runId={runId} images={run.images} />}
-                {input.text &&
-                  (input.text.length > 480 ? (
-                    <details className="chat-message-text long-request">
-                      <summary data-more={tr("展开全文")} data-less={tr("收起全文")}>
-                        <span>{input.text}</span>
-                      </summary>
-                      {input.text}
-                    </details>
-                  ) : (
-                    <div className="chat-message-text">{input.text}</div>
-                  ))}
+                {input.text && <UserText text={input.text} />}
               </article>
             )}
+            {supplements?.map((note) => (
+              <article className="chat-message user" key={note.sequence}>
+                <span className="message-origin">
+                  {tr("补充 · {0}", note.hostOnly ? tr("仅主持人") : tr("全体成员"))}
+                </span>
+                <UserText text={note.text} />
+              </article>
+            ))}
             {task &&
               task.mode !== "brainstorm" &&
               run &&
@@ -710,8 +756,12 @@ export function Chat({
       boundary,
       page.activeRun?.id,
       page.plan,
+      page.supplements,
+      earlier?.supplements,
       peers,
       task,
+      team,
+      hosted,
       discussion,
       focus?.sequence,
       shownRun,
@@ -1047,29 +1097,31 @@ export function Chat({
               )}
               {hasImages && feedbackOpen && !imageIssue && (
                 <p className="attachment-issue" role="status">
-                  {tr("可以给团队补充文字。附图已保留，等成员结束后可一起发送。")}
+                  {tr("运行中可补充文字。附图已保留，任务结束后可一起发送。")}
                 </p>
               )}
               <textarea
                 ref={composer}
                 data-guide="message"
-                aria-label={discussion || feedbackOpen ? tr("向原团队补充意见") : tr("发送消息")}
+                aria-label={sendLabel}
                 placeholder={
-                  discussion
-                    ? feedbackOpen
-                      ? task?.mode === "brainstorm"
-                        ? tr("补充要求，分别发给仍在构思的成员…")
-                        : tr("补充意见，直接发给正在讨论的成员…")
+                  !team
+                    ? tr("说说你想完成的事…")
+                    : feedbackOpen
+                      ? hosted
+                        ? tr("随时补充，只发给主持人…")
+                        : tr("随时补充，分别发给全体成员…")
                       : running
                         ? tr("可以先写下意见，等成员结束发言后发送…")
-                        : task?.mode === "brainstorm"
-                          ? tr("补充灵感或要求，让每个人继续独立构思…")
-                          : task?.mode === "discussPlan"
-                            ? tr("补充限制或偏好，让原团队重新权衡…")
-                            : tr("还想改哪里？发送意见，让原团队继续讨论…")
-                    : feedbackOpen
-                      ? tr("补充要求，发到当前团队的群聊…")
-                      : tr("说说你想完成的事…")
+                        : hosted
+                          ? tr("还想改哪里？只发给原主持人…")
+                          : task.mode === "brainstorm"
+                            ? tr("补充灵感或要求，让每个人继续独立构思…")
+                            : task.mode === "discussPlan"
+                              ? tr("补充限制或偏好，让原团队重新权衡…")
+                              : discussion
+                                ? tr("还想改哪里？发送意见，让原团队继续讨论…")
+                                : tr("还想改哪里？原团队会在这个项目里继续…")
                 }
                 value={voice.preview ?? text}
                 readOnly={voice.active}
@@ -1170,23 +1222,11 @@ export function Chat({
                   <button
                     type="submit"
                     className="primary chat-send"
-                    aria-label={
-                      feedbackOpen
-                        ? tr("补充意见")
-                        : task?.mode === "brainstorm"
-                          ? tr("继续构思")
-                          : discussion
-                            ? tr("继续讨论")
-                            : tr("发送消息")
-                    }
+                    aria-label={sendLabel}
                     title={
-                      feedbackOpen
-                        ? tr("发到当前团队的群聊（Enter）")
-                        : task?.mode === "brainstorm"
-                          ? tr("分别发给原成员继续构思（Enter）")
-                          : discussion
-                            ? tr("发给原团队继续讨论（Enter）")
-                            : tr("发送消息（Enter），Shift + Enter 换行")
+                      team
+                        ? tr("{0}（Enter）", sendLabel)
+                        : tr("发送消息（Enter），Shift + Enter 换行")
                     }
                     disabled={!canSend}
                   >

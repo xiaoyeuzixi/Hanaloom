@@ -7,9 +7,11 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use ts_rs::TS;
+mod feedback;
 mod plan;
 mod review_guard;
 mod wake;
+pub use feedback::FeedbackDelivery;
 pub(crate) use plan::review as review_plan;
 pub use plan::{PlanMember, TeamPlan};
 pub use review_guard::ReviewGuard;
@@ -309,24 +311,23 @@ pub(crate) fn authorize(
                 crate::mcp::check_epoch(db, epoch)?;
             }
             let selected = state
-                .tasks
-                .iter()
-                .find(|t| {
-                    t.session_id == task
-                        && t.start_members.contains(&member.id)
-                        && t.collaborators.contains(member)
-                })
+                .task(task)
                 .ok_or_else(|| AppError::new("invalid_task", "请核对任务和选中的成员。"))?;
-            // 初次启动使用任务目标。续议必须指向同一讨论会话中本轮真实的用户发言。
+            let chosen = selected.start_members.contains(&member.id)
+                && selected.collaborators.contains(member);
+            // 只有自主协作能把续聊原文交给平级成员。主持人另行邀请时走 Peer。
             let valid = if round == task {
-                selected.goal == input.text
+                chosen && selected.goal == input.text
             } else {
-                selected.mode.read_only()
-                    && member.permission == PermissionMode::ReadOnly
+                selected.host_id.is_none()
+                    && (chosen || (!selected.mode.read_only() && crate::work::invited_members(
+                        db, task, &input.session.project_id, Some(&member.id),
+                    )?.contains(member)))
+                    && (!selected.mode.read_only() || member.permission == PermissionMode::ReadOnly)
                     && db.query_row(
                         "SELECT EXISTS(SELECT 1 FROM chat_runs r JOIN chat_entries e ON e.run_id=r.id
                          WHERE r.id=?1 AND r.session_id=?2 AND r.status='running'
-                         AND e.role='user' AND e.text=?3)",
+                         AND r.payload->>'$.teamContinuation'=1 AND e.role='user' AND e.text=?3)",
                         params![round,task,input.text.trim()], |row|row.get::<_,bool>(0)
                     )?
             };
@@ -444,7 +445,7 @@ pub(crate) fn on_page(db: &Connection, ids: &[&str]) -> Result<Vec<ChatRun>, App
     .map_err(storage_error)
 }
 
-/// 仅任务首轮及已登记平级成员的续议轮可共享主成员的回复，普通私聊保持隔离。
+/// 主持人的续聊可能尚未邀请任何成员。旧版主成员的私人会话继续隔离。
 fn team_round(
     db: &Connection,
     state: &Snapshot,
@@ -458,7 +459,8 @@ fn team_round(
         return Ok(true);
     }
     db.query_row(
-        "SELECT EXISTS(
+        "SELECT EXISTS(SELECT 1 FROM chat_runs WHERE session_id=?1 AND id=?2
+            AND payload->>'$.teamContinuation'=1) OR EXISTS(
            SELECT 1 FROM agent_links a JOIN chat_runs r ON r.id=a.run_id
            WHERE a.root_session=?1 AND a.root_run=?2 AND r.payload->>'$.peer.parentRun' IS NULL)",
         params![session, round],
@@ -918,7 +920,7 @@ impl Store {
                    coalesce((SELECT max(sequence) FROM agent_messages
                      WHERE root_run=?1 AND recipient=?2 AND sequence>?3),0),
                    coalesce((SELECT max(sequence) FROM agent_messages
-                     WHERE root_run=?1 AND recipient='@team' AND sequence>?4
+                     WHERE root_run=?1 AND (recipient='@team' OR (?1=?6 AND recipient='@host')) AND sequence>?4
                      AND sender='@user'),0),
                    coalesce((SELECT max(sequence) FROM agent_messages
                      WHERE root_run=?1 AND recipient='@team' AND sequence>?4
@@ -945,11 +947,19 @@ impl Store {
 
     /// 制作期间只有用户的补充需要打断交付等待。正文仍沿群聊游标读取，不复制成私信。
     pub fn has_team_feedback(&self, root: &str, after: u32) -> Result<bool, AppError> {
+        self.has_feedback(root, after, false)
+    }
+
+    pub fn has_member_feedback(&self, run: &ChatRun, after: u32) -> Result<bool, AppError> {
+        self.has_feedback(run.root_run(), after, run.peer.is_none())
+    }
+
+    fn has_feedback(&self, root: &str, after: u32, root_member: bool) -> Result<bool, AppError> {
         self.connection
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM agent_messages WHERE root_run=?1 AND sequence>?2
-             AND recipient='@team' AND sender='@user')",
-                params![root, after],
+             AND (recipient='@team' OR (?3 AND recipient='@host')) AND sender='@user')",
+                params![root, after, root_member],
                 |row| row.get(0),
             )
             .map_err(storage_error)
@@ -957,12 +967,22 @@ impl Store {
 
     /// 成员按游标接续。发起者首次查看只需最近一页，避免长讨论永远停留在开头。
     pub fn team_page(&self, root: &str, after: Option<u32>) -> Result<Vec<TeamPost>, AppError> {
-        self.public_posts(root, after, false)
+        self.public_posts(root, after, false, false)
+    }
+
+    /// @host 与 @team 分开保存。工具只能用当前运行的身份收件。
+    pub fn member_posts(&self, run: &ChatRun, after: u32) -> Result<Vec<TeamPost>, AppError> {
+        self.public_posts(
+            run.root_run(),
+            Some(after),
+            run.independent,
+            run.peer.is_none(),
+        )
     }
 
     /// 独立构思只能收到用户的原话，旧任务里曾经公开过的同伴发言也不转交。
     pub fn user_feedback(&self, root: &str, after: u32) -> Result<Vec<TeamPost>, AppError> {
-        self.public_posts(root, Some(after), true)
+        self.public_posts(root, Some(after), true, false)
     }
 
     fn public_posts(
@@ -970,6 +990,7 @@ impl Store {
         root: &str,
         after: Option<u32>,
         user_only: bool,
+        root_member: bool,
     ) -> Result<Vec<TeamPost>, AppError> {
         let order = if after.is_some() { "ASC" } else { "DESC" };
         let mut stmt = self.connection.prepare_cached(
@@ -979,30 +1000,34 @@ impl Store {
              FROM agent_messages m
              LEFT JOIN agent_links a ON a.root_run=m.root_run AND a.session_id=m.sender
              JOIN chat_runs r ON r.id=coalesce(a.run_id,m.root_run)
-             WHERE m.root_run=?1 AND m.recipient='@team' AND m.sequence>?2 AND (NOT ?3 OR m.sender='@user')
+             WHERE m.root_run=?1 AND (m.recipient='@team' OR (?4 AND m.recipient='@host'))
+               AND m.sequence>?2 AND (NOT ?3 OR m.sender='@user')
              ORDER BY m.sequence {order} LIMIT 32"),
         )?;
         let mut posts = stmt
-            .query_map(params![root, after.unwrap_or_default(), user_only], |row| {
-                Ok(TeamPost {
-                    plan: row.get(7)?,
-                    sequence: row.get(0)?,
-                    run_id: if row.get::<_, bool>(8)? {
-                        String::new()
-                    } else {
-                        row.get(1)?
-                    },
-                    name: if row.get::<_, bool>(8)? {
-                        "用户".into()
-                    } else {
-                        row.get(2)?
-                    },
-                    at: row.get(3)?,
-                    text: row.get(4)?,
-                    reply_to: row.get(5)?,
-                    to: row.get(6)?,
-                })
-            })?
+            .query_map(
+                params![root, after.unwrap_or_default(), user_only, root_member],
+                |row| {
+                    Ok(TeamPost {
+                        plan: row.get(7)?,
+                        sequence: row.get(0)?,
+                        run_id: if row.get::<_, bool>(8)? {
+                            String::new()
+                        } else {
+                            row.get(1)?
+                        },
+                        name: if row.get::<_, bool>(8)? {
+                            "用户".into()
+                        } else {
+                            row.get(2)?
+                        },
+                        at: row.get(3)?,
+                        text: row.get(4)?,
+                        reply_to: row.get(5)?,
+                        to: row.get(6)?,
+                    })
+                },
+            )?
             .collect::<Result<Vec<_>, _>>()?;
         if after.is_none() {
             posts.reverse();

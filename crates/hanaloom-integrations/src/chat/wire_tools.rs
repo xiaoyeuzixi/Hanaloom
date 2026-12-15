@@ -30,10 +30,25 @@ impl Tools {
         let mut names = HashSet::new();
         let mut identities = HashSet::new();
         // 优先为顶层原名留位，分组和替换字符产生的别名不能占用它。
-        let reserved: HashSet<_> = input["tools"]
+        // 新版 CLI 也会按输入项发送本次目录。两个来源共用重名、命名空间和返回值检查。
+        let mut definitions = input["tools"]
             .as_array()
             .into_iter()
             .flatten()
+            .collect::<Vec<_>>();
+        for item in input["input"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|v| v["type"] == "additional_tools")
+        {
+            let extra = item["tools"]
+                .as_array()
+                .ok_or_else(|| AppError::new("route_tool", "工具分组格式无效。"))?;
+            definitions.extend(extra);
+        }
+        let reserved: HashSet<_> = definitions
+            .iter()
             .filter(|d| d["type"] != "namespace")
             .filter_map(|d| d["name"].as_str())
             .filter(|name| wire_name(name) == *name)
@@ -110,22 +125,20 @@ impl Tools {
             tools.push(Tool{alias:alias.clone(),name:name.into(),namespace:namespace.map(str::to_owned),custom,definition:json!({"type":"function","function":{"name":alias,"description":description,"parameters":parameters}})});
             Ok(())
         };
-        if let Some(definitions) = input["tools"].as_array() {
-            for definition in definitions {
-                if definition["type"] == "namespace" {
-                    let namespace = definition["name"]
-                        .as_str()
-                        .filter(|v| !v.trim().is_empty())
-                        .ok_or_else(|| AppError::new("route_tool", "工具分组缺少名称。"))?;
-                    for tool in definition["tools"]
-                        .as_array()
-                        .ok_or_else(|| AppError::new("route_tool", "工具分组格式无效。"))?
-                    {
-                        add(tool, Some(namespace))?;
-                    }
-                } else {
-                    add(definition, None)?;
+        for definition in definitions {
+            if definition["type"] == "namespace" {
+                let namespace = definition["name"]
+                    .as_str()
+                    .filter(|v| !v.trim().is_empty())
+                    .ok_or_else(|| AppError::new("route_tool", "工具分组缺少名称。"))?;
+                for tool in definition["tools"]
+                    .as_array()
+                    .ok_or_else(|| AppError::new("route_tool", "工具分组格式无效。"))?
+                {
+                    add(tool, Some(namespace))?;
                 }
+            } else {
+                add(definition, None)?;
             }
         }
         Ok(Self(tools))

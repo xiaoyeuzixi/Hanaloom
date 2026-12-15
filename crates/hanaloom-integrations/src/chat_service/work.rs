@@ -58,17 +58,9 @@ impl ChatService {
         let task = input.session.id.clone();
         let round = input.request_id.clone();
         let continuing = matches!(origin, RunOrigin::User | RunOrigin::External { .. });
-        let (context, independent) = if continuing {
-            self.with_store(|s| {
-                let independent = s
-                    .dispatch_snapshot()?
-                    .task(&task)
-                    .is_some_and(|t| t.mode == hanaloom_core::TaskMode::Brainstorm);
-                Ok((Some(s.discussion_context(&input)?), independent))
-            })?
-        } else {
-            (None, false)
-        };
+        let context = continuing
+            .then(|| self.with_store(|s| s.discussion_context(&input)))
+            .transpose()?;
         let main = self.prepare(&input, origin, context.as_deref());
         let selected_origin = RunOrigin::Selected {
             task: &task,
@@ -77,7 +69,7 @@ impl ChatService {
         };
         let mut prepared = Vec::with_capacity(selected.len());
         for member in selected {
-            let personal = independent
+            let personal = continuing
                 .then(|| self.with_store(|s| s.member_context(&input, &member.id)))
                 .transpose()?;
             let child = ChatStart {
@@ -94,11 +86,7 @@ impl ChatService {
                 image_ids: input.image_ids.clone(),
                 retry_of: None,
             };
-            let launch = self.prepare(
-                &child,
-                selected_origin,
-                personal.as_deref().or(context.as_deref()),
-            );
+            let launch = self.prepare(&child, selected_origin, personal.as_deref());
             prepared.push((child, launch));
         }
         // 不为没有真正开始的单人任务消耗启动凭据，用户修正配置后可以原地重试。

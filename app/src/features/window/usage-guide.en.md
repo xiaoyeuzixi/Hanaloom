@@ -37,6 +37,8 @@ Use **Bulk add** to copy a member’s tools, model, permissions, skills, and pro
 
 Saving a team or task does not start any agents. For a new task, choose members directly or open an existing team and select participants. The start button shows how many will run. Results appear in the chat. Open **View details** for the discussion, then select a member to inspect runs and tool calls. Single-agent tasks open the run history directly.
 
+**Follow-ups and revisions** — Send a note in the same chat while the team is working. After the task ends, describe what you want changed to continue in the same chat and project. With a moderator, only the moderator receives your message and decides whom to involve. Otherwise each participant receives your exact words and decides how to respond. Brainstorming stays independent. A note during a task will never restart someone you stopped.
+
 You can assign responsibilities or let members agree on them. **With moderator** adds an agent for coordination and summaries. Members can communicate directly. Their order in the roster does not determine who assigns work, writes code, or reviews it.
 
 In **Plan then Build**, the team agrees on the design, steps, responsibilities, and acceptance criteria. Click the progress indicator above the message box to see the plan, who has read it, and any objections. When everyone agrees, click **Approve plan and build** once to start. To request changes, add your requirements in the same chat and let the team revise and review the plan.

@@ -120,6 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         UsageOverview::decl(&config),
         RequestUsage::decl(&config),
         SessionUsage::decl(&config),
+        ChatSupplement::decl(&config),
         ChatPage::decl(&config),
         HistoryCursor::decl(&config),
         HistoryQuery::decl(&config),

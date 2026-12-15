@@ -9,6 +9,15 @@ fn readonly_pair(
     folder: &std::path::Path,
     mode: TaskMode,
 ) -> (ChatStart, ChatRun) {
+    team_pair(store, folder, mode, false)
+}
+
+fn team_pair(
+    store: &mut Store,
+    folder: &std::path::Path,
+    mode: TaskMode,
+    hosted: bool,
+) -> (ChatStart, ChatRun) {
     let project = change(
         store,
         Command::AddProject {
@@ -24,7 +33,7 @@ fn readonly_pair(
     colleague.name = "审阅者".into();
     let key = session.id.clone();
     let task = WorkTask {
-        host_id: None,
+        host_id: hosted.then(|| session.members[0].id.clone()),
         session_id: key.clone(),
         mode,
         goal: "构思一份短片脚本".into(),
@@ -49,6 +58,248 @@ fn readonly_pair(
         .unwrap();
     let peer = selected_peer(store, &start, selected).unwrap();
     (start, peer)
+}
+
+#[test]
+fn hosted_updates_stay_private_in_chat_plan_revisions_and_later_invites() {
+    for mode in [
+        TaskMode::Create,
+        TaskMode::Swarm,
+        TaskMode::DiscussPlan,
+        TaskMode::DiscussThenBuild,
+    ] {
+        let (dir, mut store) = db();
+        let (start, worker) = team_pair(&mut store, dir.path(), mode, true);
+        let root = &start.request_id;
+        let host = store.chat_run(root).unwrap().unwrap();
+        let key = id();
+        let text = "仅主持人收到的原话 A";
+        if mode.reviews_plan() {
+            let first = store.plan_action(root, "propose", None, "原方案").unwrap();
+            store.plan_action(root, "agree", first.id, "").unwrap();
+            store.plan_action(&worker.id, "read", None, "").unwrap();
+            assert!(
+                store
+                    .plan_action(&worker.id, "agree", first.id, "")
+                    .unwrap()
+                    .unanimous
+            );
+        }
+        let receipt = store
+            .accept_feedback(root, root, &key, text, None, true)
+            .unwrap()
+            .unwrap();
+        assert_eq!(receipt.active, [root.as_str()]);
+        assert!(receipt.resumed.is_empty());
+        assert!(
+            store
+                .accept_feedback(root, root, &key, text, None, true)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            store.member_posts(&host, 0).unwrap().last().unwrap().text,
+            text
+        );
+        assert!(
+            store
+                .member_posts(&worker, 0)
+                .unwrap()
+                .iter()
+                .all(|p| p.text != text)
+        );
+        assert!(
+            store
+                .team_posts(root, 0)
+                .unwrap()
+                .iter()
+                .all(|p| p.text != text)
+        );
+        assert!(store.agent_inbox(&worker.id, 0).unwrap().is_empty());
+        assert!(!store.has_member_feedback(&worker, 0).unwrap());
+        assert!(store.has_member_feedback(&host, 0).unwrap());
+        assert_eq!(
+            store
+                .pending_team_notice(&worker, receipt.sequence - 1, 0)
+                .unwrap(),
+            0
+        );
+        assert_eq!(
+            store
+                .pending_team_notice(&host, receipt.sequence - 1, 0)
+                .unwrap(),
+            receipt.sequence
+        );
+        let page = store.chat_page(root, None).unwrap();
+        let notes = &page.supplements.as_ref().unwrap()[root];
+        assert_eq!(notes.len(), 1);
+        assert!(notes[0].host_only && notes[0].text == text);
+        if mode.reviews_plan() {
+            let read = store.plan_action(&worker.id, "read", None, "").unwrap();
+            assert!(!read.unanimous && read.text.is_none() && read.feedback.is_none());
+            assert!(!serde_json::to_string(&read).unwrap().contains(text));
+            assert!(
+                store
+                    .member_plan(&worker)
+                    .unwrap()
+                    .unwrap()
+                    .feedback
+                    .is_none()
+            );
+            assert_eq!(
+                store
+                    .member_plan(&host)
+                    .unwrap()
+                    .unwrap()
+                    .feedback
+                    .as_deref(),
+                Some(text)
+            );
+            store
+                .plan_action(root, "propose", read.id, "公开的修订方案")
+                .unwrap();
+            let read = store.plan_action(&worker.id, "read", None, "").unwrap();
+            assert!(!serde_json::to_string(&read).unwrap().contains(text));
+            let read = store.plan_action(root, "read", None, "").unwrap();
+            assert!(serde_json::to_string(&read).unwrap().contains(text));
+        }
+        store.append_chat(&worker.id, "我此前的交付").unwrap();
+        store
+            .finish_chat(&worker.id, ChatStatus::Completed, "")
+            .unwrap();
+        store.finish_chat(root, ChatStatus::Completed, "").unwrap();
+        let more = next(&store, &start, "仅主持人收到的原话 B");
+        assert!(store.discussion_members(&more).unwrap().unwrap().is_empty());
+        assert!(store.discussion_context(&more).unwrap().contains(text));
+        let resumed = store.begin_chat(more.clone(), "test".into()).unwrap().run;
+        assert!(store.team_member(&resumed).unwrap());
+        assert!(selected_peer(&mut store, &more, vec![worker.member.clone()]).is_err());
+        let mut invite = current(&store, input());
+        invite.session.project_id = start.session.project_id.clone();
+        invite.session.members = vec![worker.member.clone()];
+        invite.text = "主持人自己写的分工".into();
+        let invited = store
+            .start_run(invite, "test".into(), None, RunOrigin::Peer(&resumed.id))
+            .unwrap()
+            .run;
+        let context = store.member_context(&more, &worker.member.id).unwrap();
+        assert!(!context.contains(text) && !context.contains(&more.text));
+        assert!(context.contains(&start.text));
+        assert!(context.contains("[agent_start]\n主持人自己写的分工"));
+        assert!(!context.contains("[user]\n主持人自己写的分工"));
+        if mode.reviews_plan() {
+            let read = store.plan_action(&invited.id, "read", None, "").unwrap();
+            let reference = serde_json::to_string(&read).unwrap();
+            assert!(!reference.contains(text) && !reference.contains(&more.text));
+            let mut task = store.snapshot().unwrap().task(root).unwrap().clone();
+            task.source = Some(TaskSource {
+                session_id: root.clone(),
+                run_id: resumed.id.clone(),
+            });
+            let context = store
+                .production_context(&task, &resumed.project_id)
+                .unwrap();
+            assert!(!context.contains(text) && !context.contains(&more.text));
+        } else {
+            assert!(context.contains("我此前的交付"));
+        }
+    }
+}
+
+#[test]
+fn independent_and_creative_teams_resume_each_person_with_their_own_work() {
+    for mode in [TaskMode::Brainstorm, TaskMode::Create, TaskMode::Swarm] {
+        let (dir, mut store) = db();
+        let (start, peer) = readonly_pair(&mut store, dir.path(), mode);
+        let root = &start.request_id;
+        store.append_chat(root, "甲的交付").unwrap();
+        store.append_chat(&peer.id, "乙的交付").unwrap();
+        store
+            .finish_chat(&peer.id, ChatStatus::Completed, "")
+            .unwrap();
+        let key = id();
+        let receipt = store
+            .accept_feedback(root, root, &key, "新原话", None, true)
+            .unwrap()
+            .unwrap();
+        assert_eq!(receipt.active, [root.as_str()]);
+        assert_eq!(receipt.resumed.len(), 1);
+        assert_eq!(receipt.resumed[0].run.id, peer.id);
+        assert_eq!(receipt.resumed[0].run.wake_count, None);
+        assert!(
+            store
+                .accept_feedback(root, root, &key, "新原话", None, true)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(store.member_posts(&peer, 0).unwrap()[0].text, "新原话");
+        assert!(store.task_results(root, root).unwrap().replies.is_empty());
+        store.append_chat(&peer.id, "乙修订的交付").unwrap();
+        store
+            .finish_chat(&peer.id, ChatStatus::Completed, "")
+            .unwrap();
+        store.finish_chat(root, ChatStatus::Completed, "").unwrap();
+        let more = next(&store, &start, "调整标题");
+        let selected = store.discussion_members(&more).unwrap().unwrap();
+        assert_eq!(selected, std::slice::from_ref(&peer.member));
+        let own = store.discussion_context(&more).unwrap();
+        let other = store.member_context(&more, &peer.member.id).unwrap();
+        assert!(own.contains("甲的交付") && !own.contains("乙修订的交付"));
+        assert!(other.contains("乙修订的交付") && !other.contains("甲的交付"));
+        for context in [&own, &other] {
+            assert!(context.contains(&start.text));
+            assert_eq!(context.matches("新原话").count(), 1);
+        }
+        let again = store.begin_chat(more.clone(), "test".into()).unwrap().run;
+        let other = selected_peer(&mut store, &more, selected).unwrap();
+        assert_eq!(other.root_run(), again.id);
+        assert_eq!(other.project_id, peer.project_id);
+        assert_eq!(store.task_runs().unwrap()[0].run_id, again.id);
+        assert_eq!(store.task_activity(root).unwrap()[1].run_id, other.id);
+        if mode == TaskMode::Brainstorm {
+            assert!(
+                store
+                    .agent_send(&again.id, &other.session_id, "不可见")
+                    .is_err()
+            );
+        }
+    }
+}
+
+#[test]
+fn an_exited_host_can_receive_input_but_user_stop_never_falls_back_to_broadcast() {
+    let (dir, mut store) = db();
+    let (start, worker) = team_pair(&mut store, dir.path(), TaskMode::Create, true);
+    let root = &start.request_id;
+    store.finish_chat(root, ChatStatus::Completed, "").unwrap();
+    let receipt = store
+        .accept_feedback(root, root, &id(), "接回主持人", None, true)
+        .unwrap()
+        .unwrap();
+    assert!(receipt.active.is_empty());
+    assert_eq!(receipt.resumed[0].run.id, *root);
+    assert!(
+        store
+            .resume_pending_feedback(&worker.id, receipt.sequence)
+            .is_err()
+    );
+    assert!(
+        store
+            .resume_pending_feedback(root, receipt.sequence)
+            .is_err()
+    );
+    store.cancel_chat(root).unwrap();
+    store.finish_chat(root, ChatStatus::Cancelled, "").unwrap();
+    assert!(
+        store
+            .accept_feedback(root, root, &id(), "未送达", None, true)
+            .is_err()
+    );
+    assert!(store.member_posts(&worker, 0).unwrap().is_empty());
+    assert_eq!(
+        store.chat_page(root, None).unwrap().supplements.unwrap()[root].len(),
+        1
+    );
 }
 
 #[test]
@@ -867,6 +1118,61 @@ fn wake_team(store: &mut Store) -> (ChatRun, ChatRun, ChatRun) {
     let worker = super::peers::peer(store, &root, "制作", PermissionMode::Workspace).unwrap();
     let review = super::peers::peer(store, &root, "审核", PermissionMode::ReadOnly).unwrap();
     (root, worker, review)
+}
+
+#[test]
+fn continuation_includes_invited_members_and_only_real_public_assignments() {
+    let (_dir, mut store) = db();
+    let (root, worker, review) = wake_team(&mut store);
+    let note = "负责核对导出结果";
+    store
+        .team_post_with_roles(
+            &root.id,
+            "",
+            None,
+            None,
+            &std::collections::BTreeMap::from([(review.member.name.clone(), note.to_owned())]),
+        )
+        .unwrap();
+    store
+        .agent_send(&root.id, &worker.session_id, "仅制作成员可见")
+        .unwrap();
+    for run in [&root, &worker, &review] {
+        store
+            .finish_chat(&run.id, ChatStatus::Completed, "")
+            .unwrap();
+    }
+    let mut follow = current(&store, input());
+    follow.session = store.snapshot().unwrap().sessions[0].clone();
+    let members = store.discussion_members(&follow).unwrap().unwrap();
+    assert_eq!(members.len(), 2);
+    assert!(members.contains(&worker.member) && members.contains(&review.member));
+    let context = store.member_context(&follow, &review.member.id).unwrap();
+    assert!(context.contains(note) && !context.contains("仅制作成员可见"));
+    store.begin_chat(follow.clone(), "test".into()).unwrap();
+    let mut forged = worker.member.clone();
+    forged.permission = PermissionMode::Full;
+    assert!(selected_peer(&mut store, &follow, vec![forged]).is_err());
+    let mut continued = Vec::new();
+    for member in members {
+        continued.push(selected_peer(&mut store, &follow, vec![member]).unwrap());
+    }
+    assert_eq!(store.task_activity(&root.id).unwrap().len(), 3);
+    for run in continued {
+        let status = if run.member == review.member {
+            ChatStatus::Cancelled
+        } else {
+            ChatStatus::Completed
+        };
+        store.finish_chat(&run.id, status, "").unwrap();
+    }
+    store
+        .finish_chat(&follow.request_id, ChatStatus::Completed, "")
+        .unwrap();
+    assert_eq!(
+        store.discussion_members(&follow).unwrap().unwrap(),
+        vec![worker.member]
+    );
 }
 
 fn fail_network(store: &mut Store, id: &str) -> ChatRun {
@@ -1692,6 +1998,19 @@ fn stale_wake_is_rejected_after_caller_stops_or_user_starts_a_new_turn() {
     assert!(store.wake_agent(&worker.id, &failed, rev).is_err());
     let mut follow = current(&store, input());
     follow.session = store.snapshot().unwrap().sessions[0].clone();
+    assert_eq!(
+        store
+            .begin_chat(follow.clone(), "cli".into())
+            .unwrap_err()
+            .code,
+        "chat_busy"
+    );
+    store
+        .finish_chat(&worker.id, ChatStatus::Cancelled, "")
+        .unwrap();
+    store
+        .finish_chat(&review.id, ChatStatus::Completed, "")
+        .unwrap();
     let private = store.begin_chat(follow, "cli".into()).unwrap().run;
     store
         .finish_chat(&private.id, ChatStatus::Completed, "另一次对话")

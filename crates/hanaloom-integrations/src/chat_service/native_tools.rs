@@ -36,6 +36,7 @@ struct Runtime {
     discussion: bool,
     read_to: Arc<AtomicU32>,
     inbox_to: Arc<AtomicU32>,
+    feedback: crate::chat::UserUpdates,
     grants: Arc<std::sync::Mutex<team_tools::Grants>>,
     #[cfg(windows)]
     workspace: Option<Arc<crate::workspace_host::Workspace>>,
@@ -332,6 +333,14 @@ impl ChatService {
             discussion: mode.is_some_and(hanaloom_core::TaskMode::read_only),
             read_to: cursors.public,
             inbox_to: cursors.private,
+            feedback: self
+                .jobs
+                .lock()
+                .map_err(|_| super::jobs_error())?
+                .get(&run.id)
+                .ok_or_else(stopped)?
+                .feedback
+                .clone(),
             grants: Arc::default(),
             #[cfg(windows)]
             workspace: prepared.workspace(),
@@ -755,7 +764,7 @@ impl Runtime {
                     .take_delivery_waiters(&self.run, waiting_for.as_ref().map(|t| t.id.as_str()))
             };
             let result = self.service.with_store(|s| {
-                let messages = s.team_posts(root, after)?;
+                let messages = s.member_posts(&self.run, after)?;
                 let inbox = s.agent_inbox(&self.run.id, self.inbox_to.load(Ordering::Acquire))?;
                 let received = !inbox.is_empty() || messages.iter().any(|m| {
                     m.run_id != self.run.id && (m.run_id.is_empty() || m.plan.is_some() || waiting_for.as_ref().is_none_or(|t| t.id == m.run_id))
@@ -809,7 +818,7 @@ impl Runtime {
                     result["yourRole"]=json!(role);
                 }
                 let review = if self.catalog.iter().any(|t|t["name"]=="team_plan") {
-                    s.team_plan(root)?
+                    s.member_plan(&self.run)?
                 } else {None};
                 let mut recovery = Vec::new();
                 for member in &members {
@@ -1138,12 +1147,14 @@ impl Runtime {
                 json!({"id":result.id,"members":result.members,"unanimous":result.unanimous})
             };
             receipt["hint"] = json!(plan_hint(&result, &self.run.id));
+            self.feedback.acknowledge(&receipt);
             ToolReply {
                 text: receipt.to_string(),
                 frame: None,
             }
         } else if name == "team_chat" {
             let mut result = self.team_chat(&args).await?;
+            self.feedback.acknowledge(&result);
             #[cfg(windows)]
             if let Err(error) = self.sync_files(false).await {
                 result["fileSyncWarning"] = json!(error.message);
@@ -1195,6 +1206,7 @@ impl Runtime {
                     self.notify.clone(),
                 )
                 .await?;
+            self.feedback.acknowledge(&data);
             if receive
                 && let Some(last) = data
                     .get("inbox")
@@ -1257,6 +1269,7 @@ impl Runtime {
                 )
             })
         {
+            self.feedback.acknowledge(&update);
             blocks.push(json!({"type":"text","text":update.to_string()}));
         }
         if let Some((observation, image)) = reply.frame {
@@ -1292,6 +1305,7 @@ mod tests {
                 discussion: false,
                 read_to: cursors.public,
                 inbox_to: cursors.private,
+                feedback: Default::default(),
                 grants: Arc::default(),
                 #[cfg(windows)]
                 workspace: None,

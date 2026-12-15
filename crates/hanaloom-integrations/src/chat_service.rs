@@ -1,5 +1,6 @@
 //! 所有入口共用一个原生运行服务。服务管理进程和回执，具体工作由 CLI 自己决定。
 mod available_tools;
+mod feedback;
 mod native_tools;
 mod peers;
 mod research;
@@ -41,6 +42,8 @@ struct MessageCursors {
 
 struct ActiveChat {
     root: String,
+    notify: Option<Notify>,
+    feedback: chat::UserUpdates,
     external_epoch: Option<u64>,
     cancel: Arc<AtomicBool>,
     preview: Option<String>,
@@ -55,6 +58,8 @@ impl ActiveChat {
     fn new(run: &ChatRun, cancel: Arc<AtomicBool>) -> Self {
         Self {
             root: run.root_run().into(),
+            notify: None,
+            feedback: Default::default(),
             external_epoch: None,
             cancel,
             preview: None,
@@ -200,22 +205,6 @@ impl ChatService {
         self.with_store(|s| s.chat_page(session, before))
     }
 
-    pub fn discussion_feedback(
-        &self,
-        session: &str,
-        root: &str,
-        request: &str,
-        text: &str,
-        external: Option<(u64, u32)>,
-    ) -> Result<bool, AppError> {
-        let created =
-            self.with_store(|s| s.post_feedback(session, root, request, text, external))?;
-        if created {
-            self.team_changed(root);
-        }
-        Ok(created)
-    }
-
     /// 先订阅再查库，避免刚读完状态、还没开始等待时漏掉一条交付。事件不携带内容或启动权限。
     fn team_changes(&self, id: &str) -> Result<tokio::sync::watch::Receiver<()>, AppError> {
         self.jobs
@@ -293,7 +282,10 @@ impl ChatService {
         };
         let (snapshot, skills, selected, history, prompt) = self.with_store(|store| {
             let snapshot = store.dispatch_snapshot()?;
-            store.check_run_capacity(snapshot.max_concurrent_runs)?;
+            // 原成员接续时名额已在投递事务中登记。
+            if !matches!(origin, RunOrigin::Selected { .. }) || store.chat_run(&input.request_id)?.is_none() {
+                store.check_run_capacity(snapshot.max_concurrent_runs)?;
+            }
             let mut history = if let Some(history) = discussion {
                 history.to_owned()
             } else if input.retry_of.is_some() {
@@ -327,7 +319,7 @@ impl ChatService {
                     if task.host_id.as_ref() == Some(&agent.id) {
                         prompt.push_str("\n【主持人】默认只协调和汇总，具体职责以用户要求和本次设置为准。成员可直接沟通。你看不到队友的私人提示，协调前先核对公开分工和现有交付，避免反复改名、挪动或重复制作。");
                     }
-                    if discussion.is_some() {
+                    if discussion.is_some() && task.mode.read_only() {
                         prompt.push_str("\n原团队根据用户最新意见继续讨论。当前只读，不能制作或代用户确认。");
                     }
                 }
@@ -432,7 +424,30 @@ impl ChatService {
         {
             return self.start_group(input, members, origin, None, notify);
         }
-        let launch = self.prepare(&input, origin, None)?;
+        let history = if let RunOrigin::Peer(parent) = origin {
+            self.with_store(|s| {
+                let Some(run) = s.chat_run(parent)? else {
+                    return Err(available_tools::stopped());
+                };
+                let member = &input.session.members[0].id;
+                if run.root_run() == run.root_session()
+                    || !s.team_roster(&run)?.iter().any(|m| &m.id == member)
+                {
+                    return Ok(None);
+                }
+                s.team_context(
+                    run.root_session(),
+                    &run.project_id,
+                    Some(run.root_run()),
+                    member,
+                    None,
+                )
+                .map(Some)
+            })?
+        } else {
+            None
+        };
+        let launch = self.prepare(&input, origin, history.as_deref())?;
         let (started, cancel) = {
             let mut jobs = self.jobs.lock().map_err(|_| jobs_error())?;
             self.register(&mut jobs, input, origin, Some(&launch))?
@@ -494,11 +509,23 @@ impl ChatService {
         let service = self.clone();
         let usage_id = run.id.clone();
         let wake = run.wake_count;
+        let resumed = run.resumed_at;
+        if let Ok(mut jobs) = self.jobs.lock()
+            && let Some(job) = jobs.get_mut(&run.id)
+        {
+            job.notify = Some(notify.clone());
+            launch.prepared.bind_user_updates(job.feedback.clone());
+        }
         launch.prepared.bind_cancel(cancel.clone());
         launch.prepared.bind_usage(move |sample, report| {
-            service.with_store(|s| match wake {
-                Some(n) => s.record_usage(&usage_id, &format!("wake-{n}:{sample}"), report),
-                None => s.record_usage(&usage_id, sample, report),
+            service.with_store(|s| match (resumed, wake) {
+                (Some(id), n) => s.record_usage(
+                    &usage_id,
+                    &format!("input-{id}-{}:{sample}", n.unwrap_or_default()),
+                    report,
+                ),
+                (None, Some(n)) => s.record_usage(&usage_id, &format!("wake-{n}:{sample}"), report),
+                _ => s.record_usage(&usage_id, sample, report),
             })
         });
         notify(run.root_session());
@@ -677,33 +704,41 @@ impl ChatService {
         }
     }
 
-    fn finish(&self, run: &ChatRun, result: Result<(), AppError>) {
-        let (status, message) = match &result {
-            Ok(()) => (ChatStatus::Completed, "本轮已完成。"),
-            Err(e) if e.code == "cancelled" => (ChatStatus::Cancelled, e.message.as_str()),
-            Err(e) => (ChatStatus::Failed, e.message.as_str()),
-        };
-        let preview = self.preview(&run.id);
-        // 关闭这一位成员的工具入口。其他成员持有各自的取消令牌。
-        if let Ok(jobs) = self.jobs.lock()
-            && let Some(job) = jobs.get(&run.id)
-        {
-            job.cancel.store(true, Ordering::Release);
-            job.changes.send_replace(());
-        }
+    fn finish(&self, run: &ChatRun, mut result: Result<(), AppError>) {
+        // 结算、用户插话和停止共用登记锁，防止最后一次读取与退出之间漏掉用户消息。
         let finished = loop {
+            let Ok(mut jobs) = self.jobs.lock() else {
+                return;
+            };
+            if result.is_ok() {
+                match self.pending_input(&mut jobs, run) {
+                    Ok(Some(next)) => {
+                        drop(jobs);
+                        self.resume_input(next);
+                        return;
+                    }
+                    Ok(None) => (),
+                    Err(error) => result = Err(error),
+                }
+            }
+            let (status, message) = match &result {
+                Ok(()) => (ChatStatus::Completed, "本轮已完成。"),
+                Err(e) if e.code == "cancelled" => (ChatStatus::Cancelled, e.message.as_str()),
+                Err(e) => (ChatStatus::Failed, e.message.as_str()),
+            };
+            let preview = jobs.get(&run.id).and_then(|job| job.preview.as_deref());
             let saved = self.with_store(|s| {
-                s.finish_chat_with_preview(
-                    &run.id,
-                    status.clone(),
-                    message,
-                    preview.as_deref(),
-                    result.as_ref().err(),
-                )
+                s.finish_chat_with_preview(&run.id, status, message, preview, result.as_ref().err())
             });
             if matches!(&saved,Err(e) if e.code=="storage_busy") {
+                // 释放登记锁，让停止、其他团队以及重试前到达的用户补充都能正常处理。
+                drop(jobs);
                 std::thread::sleep(Duration::from_millis(200));
                 continue;
+            }
+            if let Some(job) = jobs.remove(&run.id) {
+                job.cancel.store(true, Ordering::Release);
+                job.changes.send_replace(());
             }
             break saved;
         };
@@ -718,9 +753,6 @@ impl ChatService {
         }
         if let Err(error) = finished {
             eprintln!("运行结果保存失败（{}）。", error.code);
-        }
-        if let Ok(mut jobs) = self.jobs.lock() {
-            jobs.remove(&run.id);
         }
         self.team_changed(run.root_run());
     }

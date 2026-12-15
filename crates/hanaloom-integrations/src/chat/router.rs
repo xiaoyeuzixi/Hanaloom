@@ -70,6 +70,7 @@ pub(super) struct Route {
 #[derive(Default)]
 struct NetworkState {
     cancel: Option<Arc<AtomicBool>>,
+    updates: Option<super::UserUpdates>,
     team_notice: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     pending: Option<&'static str>,
     reconnect: Option<String>,
@@ -80,6 +81,11 @@ struct NetworkState {
 #[derive(Clone, Default)]
 pub(super) struct Progress(Arc<Mutex<NetworkState>>);
 impl Progress {
+    pub(super) fn bind_user_updates(&self, updates: super::UserUpdates) {
+        if let Ok(mut state) = self.0.lock() {
+            state.updates = Some(updates);
+        }
+    }
     pub(super) fn bind_team_notice(&self, check: impl Fn() -> bool + Send + Sync + 'static) {
         if let Ok(mut state) = self.0.lock() {
             state.team_notice = Some(Arc::new(check));
@@ -337,6 +343,9 @@ async fn handle(
         return failure(StatusCode::UNAUTHORIZED, "本次路由凭据无效。");
     }
     let attached = state.images.attach(&state.downstream, &mut input);
+    if let Some(updates) = state.progress.0.lock().ok().and_then(|s| s.updates.clone()) {
+        updates.attach(&state.downstream, &mut input);
+    }
     if state.max_effort {
         // 在协议转换前施加已选模型的参数；默认和其他档位继续使用 CLI 原请求。
         if !input.is_object()

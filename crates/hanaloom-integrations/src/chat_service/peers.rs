@@ -34,11 +34,11 @@ pub(super) fn take_discussion(
     updates: Updates<'_>,
 ) -> Result<Option<Value>, AppError> {
     let Updates { cursor, discussion } = updates;
-    if !discussion && !store.has_team_feedback(run.root_run(), cursor.load(Ordering::Acquire))? {
+    if !discussion && !store.has_member_feedback(run, cursor.load(Ordering::Acquire))? {
         return Ok(None);
     }
     loop {
-        let mut posts = store.team_posts(run.root_run(), cursor.load(Ordering::Acquire))?;
+        let mut posts = store.member_posts(run, cursor.load(Ordering::Acquire))?;
         let Some(next) = posts.last().map(|p| p.sequence) else {
             return Ok(None);
         };
@@ -750,13 +750,10 @@ impl ChatService {
                 return Err(invalid());
             }
             let member_id = key.as_str().ok_or_else(invalid)?;
-            snapshot
-                .tasks
-                .iter()
-                .find(|task| task.session_id == run.root_session())
-                .and_then(|task| task.collaborators.iter().find(|m| m.id == member_id))
+            self.with_store(|s| s.team_roster(run))?
+                .into_iter()
+                .find(|m| m.id == member_id)
                 .filter(|m| permits_child(&run.member.permission, &m.permission))
-                .cloned()
                 .ok_or_else(invalid)?
         } else {
             member(&snapshot, run, args)?
@@ -831,12 +828,11 @@ impl ChatService {
                 let roles=s.team_roles(run.root_run())?;
                 let snapshot=s.dispatch_snapshot()?;
                 let started = runs.iter().map(|r| &r.member.id).collect::<std::collections::HashSet<_>>();
-                let roster = snapshot.tasks.iter().find(|t| t.session_id == run.root_session())
-                    .into_iter().flat_map(|t| &t.collaborators)
+                let roster = s.team_roster(run)?.iter()
                     .filter(|m| permits_child(&run.member.permission, &m.permission) && !started.contains(&m.id))
                     .map(|m| json!({"memberId":m.id,"name":m.name,"runtime":m.runtime,"permission":m.permission,"model":selected_id(m)})).collect::<Vec<_>>();
                 let review=if runs.iter().any(|r|r.status==ChatStatus::Completed) {
-                    s.team_plan(run.root_run())?
+                    s.member_plan(run)?
                 } else {None};
                 let agents=runs.iter().map(|target|{
                     let mut info=summary(target);

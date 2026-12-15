@@ -1,4 +1,11 @@
 {
+  "正在接收用户补充…": "Receiving your follow-up…",
+  "主持人已停止或运行失败，未向其他成员转发。": "The moderator stopped or failed. No other member received your message.",
+  "可用运行名额不足，未发送补充。请稍后再试。": "Not enough free slots. Your follow-up was not sent. Please try again later.",
+  "原模型已变化，无法接续该成员。": "The original model has changed. This member could not resume.",
+  "请先启动任务。": "Start the task first.",
+  "原团队成员或项目已变化，请核对后再继续。": "The team or project has changed. Check it before continuing.",
+  "可用名额不足，暂时无法继续团队任务。": "Not enough free slots to continue with this team right now.",
   "数据库正在被使用，等待保存运行结果。": "The database is busy. Waiting to save the run results.",
   "该发送标识已用于不同内容，请重新发送。": "This request ID was already used for different content. Please send again.",
   "此会话仍在运行，请先停止或等待完成再修改。": "This chat is still running. Stop it or wait for it to finish before making changes.",

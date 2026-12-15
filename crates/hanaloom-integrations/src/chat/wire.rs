@@ -239,7 +239,8 @@ pub(super) fn to_chat(protocol: &ApiProtocol, input: &Value) -> Result<Value, Ap
                         );
                         result_images.extend(images);
                     }
-                    "reasoning" => {}
+                    // 工具目录由 Tools::parse 处理，不能作为对话内容转发。
+                    "reasoning" | "additional_tools" => {}
                     _ => return Err(unsupported()),
                 }
             }
@@ -683,6 +684,30 @@ mod tests {
         let unsupported_result = json!({"input":[{"type":"function_call_output","call_id":"call-1","output":[{"type":"input_audio"}]}]});
         assert!(to_chat(&ApiProtocol::OpenAiResponses, &unsupported_result).is_err());
         assert!(Reply::parse(&ApiProtocol::OpenAiChat, &json!({"choices":[{"finish_reason":"stop","message":{"content":"reply without usage"}}]})).is_err());
+    }
+
+    #[test]
+    fn additional_tool_catalog_uses_the_same_names_for_calls_and_results() {
+        let mut source = json!({"input":[
+            {"type":"additional_tools","role":"developer","tools":[
+                {"type":"namespace","name":"external","tools":[{"type":"function","name":"read","parameters":{"type":"object"}}]}
+            ]},
+            {"type":"function_call","name":"read","namespace":"external","call_id":"one","arguments":"{}"},
+            {"type":"function_call_output","call_id":"one","output":"ok"},
+            {"role":"user","content":"补充原话"}
+        ]});
+        let request = to_chat(&ApiProtocol::OpenAiResponses, &source).unwrap();
+        assert_eq!(request["tools"][0]["function"]["name"], "external__read");
+        assert_eq!(
+            request["messages"][0]["tool_calls"][0]["function"]["name"],
+            "external__read"
+        );
+        assert_eq!(
+            request["messages"][2],
+            json!({"role":"user","content":"补充原话"})
+        );
+        source["tools"] = source["input"][0]["tools"].clone();
+        assert!(to_chat(&ApiProtocol::OpenAiResponses, &source).is_err());
     }
 
     #[test]

@@ -539,7 +539,60 @@ fn latest_request(db: &Connection, session: &str) -> Result<Option<String>, AppE
         .map_err(storage_error)
 }
 
+/// 临时受邀成员没有写入团队预设。只从同项目的真实团队运行取回原身份，排除旧私聊。
+pub(crate) fn invited_members(
+    db: &Connection,
+    session: &str,
+    project: &str,
+    member: Option<&str>,
+) -> Result<Vec<Member>, AppError> {
+    let mut stmt = db.prepare_cached(
+        "SELECT c.payload->'$.member',c.status FROM agent_links a JOIN chat_runs c ON c.id=a.run_id
+         JOIN chat_runs root ON root.id=a.root_run
+         WHERE a.root_session=?1 AND c.payload->>'$.projectId'=?2
+           AND (root.id=?1 OR root.payload->>'$.teamContinuation'=1)
+           AND (c.payload->>'$.peer.parentRun' IS NOT NULL OR c.status IN ('cancelled','cancelling'))
+           AND (?3 IS NULL OR c.payload->>'$.member.id'=?3)
+         ORDER BY a.rowid DESC",
+    )?;
+    let mut rows = stmt.query(rusqlite::params![session, project, member])?;
+    let mut members = Vec::new();
+    let mut seen = HashSet::new();
+    while let Some(row) = rows.next()? {
+        let person: Member = serde_json::from_str(row.get_ref(0)?.as_str().map_err(storage_error)?)
+            .map_err(storage_error)?;
+        // 以最后一次邀请为准。新的停止记录不能被更早的成功交付覆盖。
+        if seen.insert(person.id.clone())
+            && !matches!(
+                row.get_ref(1)?.as_str().map_err(storage_error)?,
+                "cancelled" | "cancelling"
+            )
+        {
+            members.push(person);
+        }
+    }
+    Ok(members)
+}
+
 impl Store {
+    /// 仅向同任务的 Agent 返回原来可邀请的名单。临时成员也必须沿用原先的权限与型号。
+    pub fn team_roster(&self, run: &crate::ChatRun) -> Result<Vec<Member>, AppError> {
+        let state = self.dispatch_snapshot()?;
+        let Some(task) = state.task(run.root_session()) else {
+            return Ok(vec![]);
+        };
+        let mut roster = task.collaborators.clone();
+        if run.root_run() != run.root_session() {
+            let known = roster.iter().map(|m| m.id.clone()).collect::<HashSet<_>>();
+            roster.extend(
+                invited_members(&self.connection, run.root_session(), &run.project_id, None)?
+                    .into_iter()
+                    .filter(|m| !known.contains(&m.id)),
+            );
+        }
+        Ok(roster)
+    }
+
     /// 根运行号和会话必须匹配，续聊不能混入其他回合或旧的返工前回复。
     pub fn task_results(&self, session: &str, root: &str) -> Result<TaskResults, AppError> {
         let state = self.dispatch_snapshot()?;
@@ -608,13 +661,23 @@ impl Store {
                 WHERE r.session_id=?1 AND r.payload->>'$.projectId'=approved.payload->>'$.projectId'
                 AND (r.payload->>'$.projectId'=?3 OR r.payload->>'$.projectId'='')
              ), notes AS (
-                SELECT r.pos,0 AS seq,e.text FROM roots r JOIN chat_entries e ON e.run_id=r.id WHERE e.role='user'
+                SELECT r.pos,0 AS seq,e.text FROM roots r JOIN chat_entries e ON e.run_id=r.id
+                WHERE e.role='user' AND (r.id=?1 OR NOT ?4)
                 UNION ALL
                 SELECT r.pos,m.sequence,m.body->>'$.text' FROM roots r JOIN agent_messages m
                 ON m.root_run=r.id AND m.sender='@user' AND m.recipient='@team'
-             ) SELECT text FROM notes ORDER BY pos DESC,seq DESC"
+             ) SELECT text FROM notes ORDER BY pos DESC,seq DESC",
         )?;
-        let mut rows = query.query(rusqlite::params![source.session_id, source.run_id, project])?;
+        let hosted = self
+            .dispatch_snapshot()?
+            .task(&source.session_id)
+            .is_some_and(|t| t.host_id.is_some());
+        let mut rows = query.query(rusqlite::params![
+            source.session_id,
+            source.run_id,
+            project,
+            hosted
+        ])?;
         let mut context = crate::chat::RecentContext::new(String::new());
         let mut omitted = 0;
         while let Some(row) = rows.next()? {
@@ -629,15 +692,33 @@ impl Store {
         Ok(context.finish(omitted))
     }
 
-    /// 从原会话继续时，普通讨论共享同一份方案，独立构思只接续本人的答复。
+    /// 从原会话继续时，讨论共享公开方案，独立构思与制作只接续本人的答复。
     pub fn discussion_context(&self, input: &ChatStart) -> Result<String, AppError> {
         let member = input.session.members.first().ok_or_else(invalid)?;
         self.member_context(input, &member.id)
     }
 
     pub fn member_context(&self, input: &ChatStart, member: &str) -> Result<String, AppError> {
+        self.team_context(
+            &input.session.id,
+            &input.session.project_id,
+            input.retry_of.as_deref(),
+            member,
+            None,
+        )
+    }
+
+    pub fn team_context(
+        &self,
+        session: &str,
+        project: &str,
+        exclude: Option<&str>,
+        member: &str,
+        before: Option<u32>,
+    ) -> Result<String, AppError> {
         let state = self.dispatch_snapshot()?;
-        let task = state.task(&input.session.id).ok_or_else(invalid)?;
+        let task = state.task(session).ok_or_else(invalid)?;
+        let is_host = task.host_id.as_deref() == Some(member);
         let mut stmt = self
             .connection
             .prepare_cached(
@@ -646,7 +727,7 @@ impl Store {
                AND r.payload->>'$.projectId'=?2 AND (?3 IS NULL OR r.id<>?3)
                AND r.id NOT IN (SELECT payload->>'$.retryOf' FROM chat_runs
                  WHERE session_id=?1 AND payload->>'$.retryOf' IS NOT NULL)
-               AND (r.id=?1 OR EXISTS (SELECT 1 FROM agent_links a JOIN chat_runs c ON c.id=a.run_id
+               AND (r.id=?1 OR r.payload->>'$.teamContinuation'=1 OR EXISTS (SELECT 1 FROM agent_links a JOIN chat_runs c ON c.id=a.run_id
                  WHERE a.root_run=r.id AND c.payload->>'$.peer.parentRun' IS NULL)
                  OR ?6))
              , latest AS (
@@ -663,15 +744,26 @@ impl Store {
                    AND m.recipient='@team' AND m.body->>'$.plan'='propose'))
              , history AS (
                SELECT r.position,0 AS ord,e.role,e.text FROM rounds r JOIN chat_entries e ON e.run_id=r.id
-                 WHERE e.role='user'
+                 WHERE e.role='user' AND (r.id=?1 OR ?7)
                UNION ALL
                SELECT r.position,m.sequence,'user',m.body->>'$.text' FROM rounds r JOIN agent_messages m
-                 ON m.root_run=r.id AND m.sender='@user' AND m.recipient='@team'
+                 ON m.root_run=r.id AND m.sender='@user' AND (m.recipient='@team' OR (?8 AND m.recipient='@host'))
+                 AND (?9 IS NULL OR m.sequence<?9)
+               UNION ALL
+               SELECT r.position,1,'agent_start',e.text FROM rounds r JOIN agent_links a ON a.root_run=r.id
+                 JOIN chat_runs c ON c.id=a.run_id AND c.payload->>'$.member.id'=?4
+                 JOIN chat_entries e ON e.run_id=c.id AND e.role='user'
+                 WHERE c.payload->>'$.peer.parentRun' IS NOT NULL
+               UNION ALL
+               SELECT r.position,m.sequence,'team_chat',m.body->>'$.text'
+               FROM rounds r JOIN agent_messages m ON m.root_run=r.id AND m.recipient='@team'
+                 AND CASE WHEN json_valid(m.body) THEN m.body->>'$.roles' END<>'{}'
+                 AND NOT ?10
                UNION ALL
                SELECT r.position,2147483647,'assistant',(
                  SELECT e.text FROM chat_runs c JOIN chat_entries e ON e.run_id=c.id
                  WHERE c.id IN (SELECT r.id UNION ALL SELECT run_id FROM agent_links WHERE root_run=r.id)
-                   AND c.payload->>'$.member.id'=?4 AND c.status='completed' AND e.role='assistant'
+                   AND c.payload->>'$.member.id'=?4 AND (c.status='completed' OR ?9 IS NOT NULL) AND e.role='assistant'
                    AND length(trim(e.text))>0 ORDER BY e.sequence DESC LIMIT 1)
                FROM rounds r WHERE ?5
                UNION ALL
@@ -697,17 +789,21 @@ impl Store {
                  (SELECT m.body->>'$.text' FROM agent_messages m WHERE m.root_run=r.id
                    AND m.recipient='@team' AND m.body->>'$.plan'='propose' ORDER BY m.sequence DESC LIMIT 1),
                  (SELECT e.text FROM chat_entries e WHERE e.run_id=r.id AND e.role='assistant'
-                   AND r.status='completed' ORDER BY e.sequence DESC LIMIT 1))
+                   AND ?7 AND r.status='completed' ORDER BY e.sequence DESC LIMIT 1))
                FROM latest r)
              SELECT role,text FROM history WHERE text IS NOT NULL ORDER BY position DESC,ord DESC",
             )?;
         let mut rows = stmt.query(rusqlite::params![
-            input.session.id,
-            input.session.project_id,
-            input.retry_of,
+            session,
+            project,
+            exclude,
             member,
-            task.mode == TaskMode::Brainstorm,
-            task.start_members.len() == 1
+            !task.mode.reviews_plan(),
+            task.mode.read_only() && task.start_members.len() == 1,
+            task.host_id.is_none() || is_host,
+            is_host,
+            before,
+            task.mode == TaskMode::Brainstorm
         ])?;
         let mut context = crate::chat::RecentContext::new(String::new());
         let mut omitted = 0;
@@ -721,7 +817,7 @@ impl Store {
         Ok(context.finish(omitted))
     }
 
-    /// 在原会话继续讨论，沿用用户实际选中的只读名单，独立登记和收发新消息。
+    /// 主持人独收续聊，可按需邀请原成员。自主协作沿用用户选中的成员。
     pub fn discussion_members(
         &mut self,
         input: &ChatStart,
@@ -729,38 +825,62 @@ impl Store {
         let state = self.dispatch_snapshot()?;
         let Some(task) = state
             .task(&input.session.id)
-            .filter(|task| task.mode.read_only())
+            .filter(|task| task.mode != TaskMode::Single)
         else {
             return Ok(None);
         };
         if self.chat_run(&task.session_id)?.is_none() {
-            return Err(AppError::new("task_pending", "请先启动讨论。"));
+            return Err(AppError::new("task_pending", "请先启动任务。"));
         }
         ensure_discussion_idle(&self.connection, &task.session_id)?;
-        let peers = task.selected_peers();
+        let mut peers = task.selected_peers();
         if task.start_members.first() != input.session.members.first().map(|m| &m.id)
             || peers.len() + 1 != task.start_members.len()
-            || peers
+            || (task.mode.read_only()
+                && peers
+                    .iter()
+                    .any(|m| m.permission != PermissionMode::ReadOnly))
+            || !state
+                .sessions
                 .iter()
-                .any(|m| m.permission != PermissionMode::ReadOnly)
+                .any(|s| s.id == task.session_id && s.project_id == input.session.project_id)
         {
             return Err(AppError::new(
                 "invalid_selection",
-                "原讨论名单已变化，请核对成员。",
+                "原团队成员或项目已变化，请核对后再继续。",
             ));
         }
-        if task.start_members.len()
+        if task.host_id.is_some() {
+            peers.clear();
+        } else if !task.mode.read_only() {
+            let selected = task.start_members.iter().collect::<HashSet<_>>();
+            peers.extend(
+                invited_members(
+                    &self.connection,
+                    &task.session_id,
+                    &input.session.project_id,
+                    None,
+                )?
+                .into_iter()
+                .filter(|m| !selected.contains(&m.id)),
+            );
+            task.check_size(peers.len() + 1)?;
+        }
+        if peers.len() + 1
             > crate::chat::available_runs(&self.connection, state.max_concurrent_runs)?
         {
-            return Err(AppError::new("busy", "可用名额不足，暂时无法继续讨论。"));
+            return Err(AppError::new(
+                "busy",
+                "可用名额不足，暂时无法继续团队任务。",
+            ));
         }
         Ok(Some(peers))
     }
 
-    /// 任务面板展示最新一次讨论。成员立场来自原始表态，和进程是否结束分开。
+    /// 任务面板展示最新一次团队请求。成员立场来自原始表态，和进程是否结束分开。
     pub fn task_activity(&self, id: &str) -> Result<Vec<TaskMemberActivity>, AppError> {
         let state = self.dispatch_snapshot()?;
-        let Some(task) = state.task(id).filter(|t| t.mode.read_only()) else {
+        let Some(task) = state.task(id).filter(|t| t.mode != TaskMode::Single) else {
             return self.round_activity(id);
         };
         let Some(root) = latest_request(&self.connection, id)? else {
@@ -889,7 +1009,7 @@ impl Store {
         }
         let tasks: Vec<_> = tasks
             .iter()
-            .map(|t| (&t.session_id, t.mode.read_only()))
+            .map(|t| (&t.session_id, t.mode != TaskMode::Single))
             .collect();
         let mut stmt=self.connection.prepare_cached(
             "SELECT r.session_id,r.id,CASE

@@ -278,7 +278,11 @@ export type AgentFlow = { signals: Array<AgentSignal>, waiting: Array<AgentWait>
  */
 roles: { [key in string]: string }, more: boolean, };
 
-export type ChatRun = { retryOf?: string, images: Array<ChatImage>, research?: SearchEvidence, peer?: AgentLink, id: string, sessionId: string, member: Member, projectId: string, runtimeVersion: string, resolvedModel: UsageModel | null, browserRetryAtMs?: number,
+export type ChatRun = { retryOf?: string, images: Array<ChatImage>, research?: SearchEvidence, peer?: AgentLink,
+/**
+ * 仅新启动的团队续聊具有此标记，不能把旧版主成员的单独对话公开给队友。
+ */
+teamContinuation?: boolean, id: string, sessionId: string, member: Member, projectId: string, runtimeVersion: string, resolvedModel: UsageModel | null, browserRetryAtMs?: number,
 /**
  * 同一任务成员的唤醒计数由所有队友共享，网络重连不占用它。
  */
@@ -308,7 +312,13 @@ export type RequestUsage = { runId: string, counts: UsageTotals, active: boolean
 
 export type SessionUsage = { counts: UsageTotals, active: boolean, elapsedMs: number | null, partialTime: boolean, partialTokens: boolean, models: Array<ModelUsage>, requests: Array<RequestUsage>, };
 
-export type ChatPage = { plan?: TeamPlan, entries: Array<ChatEntry>, runs: Array<ChatRun>, activeRun: ChatRun | null, nextCursor: number | null, peers: Array<ChatRun>, };
+export type ChatSupplement = { sequence: number, hostOnly: boolean, text: string, };
+
+export type ChatPage = { plan?: TeamPlan,
+/**
+ * 仅供会话所有者回看。按根运行归组，不把插话当成新的任务或覆盖原始输入。
+ */
+supplements?: { [key in string]: Array<ChatSupplement> }, entries: Array<ChatEntry>, runs: Array<ChatRun>, activeRun: ChatRun | null, nextCursor: number | null, peers: Array<ChatRun>, };
 
 export type HistoryCursor = { position: number, };
 

@@ -74,6 +74,12 @@ claude mcp add --transport stdio --scope local hanaloom -- $hanaloom.command --m
 | 取回成果 | 只读取本次方案和最终答复，按需核对文件、Git 差异、用量和实际耗时 | `hanaloom_conversation` 的 `results`、`hanaloom_workspace`、`hanaloom_usage_overview` |
 | 中止或重试 | 停止指定成员或整组，按原会话里的运行记录重试 | `hanaloom_stop_conversation`、`hanaloom_send_message` |
 
+**在原会话插话或继续修改**
+
+团队还在工作时，调用 `hanaloom_send_message`，带上 `sessionId`、当前根运行的 `feedbackRunId`、`expectedRevision`、唯一的 `requestId` 和补充原文 `text`。运行中只接受文字。重发同一条消息时复用原请求号。团队结束后，在同一个 `sessionId` 下省略 `feedbackRunId`，用新的 `requestId` 直接说明要改哪里。
+
+有主持人时，只有主持人收到这些原话，由它决定请谁参与。没有主持人时，原成员分别收到，按各自职责判断。头脑风暴成员之间仍看不到对方的消息。`hanaloom_conversation` 的会话记录在 `supplements` 中按根运行返回用户补充，`hostOnly` 表示仅主持人收件。发送回执表示应用已收下消息。
+
 客户端需要主动查询进度或读取结果。外部对话中没有提供给 Hanaloom 的内容，不会自动成为团队上下文。启动成员后，模型服务可能按各自的计费规则产生费用。
 
 ## 外部客户端还可以做什么

@@ -88,7 +88,7 @@ pub(crate) fn review(
     if let Some((id, kind, text)) = db
         .prepare_cached(
             "SELECT sequence,body->>'$.plan',body->>'$.text' FROM agent_messages
-         WHERE root_run=?1 AND recipient='@team'
+         WHERE root_run=?1 AND recipient IN ('@team','@host')
            AND CASE WHEN json_valid(body) THEN body->>'$.plan' END IN ('propose','feedback')
          ORDER BY sequence DESC LIMIT 1",
         )
@@ -148,6 +148,7 @@ fn reference(
     db: &Connection,
     actor: &crate::ChatRun,
     plan: &TeamPlan,
+    host_only: bool,
 ) -> Result<Box<PlanReference>, AppError> {
     let mut stmt = db
         .prepare_cached(
@@ -158,9 +159,11 @@ fn reference(
              ), notes AS (
                SELECT r.pos,0 AS seq,CASE WHEN r.id=?1 THEN 'request' ELSE 'update' END AS kind,e.text
                FROM roots r JOIN chat_entries e ON e.run_id=r.id AND e.role='user' AND r.retry IS NULL
+               WHERE r.id=?1 OR NOT ?6 OR ?7
                UNION ALL
                SELECT r.pos,m.sequence,'update',m.body->>'$.text' FROM roots r JOIN agent_messages m
-                 ON m.root_run=r.id AND m.recipient='@team' AND m.sender='@user' AND m.sequence<>?4
+                 ON m.root_run=r.id AND (m.recipient='@team' OR (?7 AND m.recipient='@host'))
+                 AND m.sender='@user' AND m.sequence<>?4
              ), previous AS (
                SELECT r.pos,m.sequence,'previous',m.body->>'$.text' FROM roots r JOIN agent_messages m
                  ON m.root_run=r.id AND m.recipient='@team'
@@ -174,7 +177,9 @@ fn reference(
         actor.project_id,
         actor.root_run(),
         plan.id.unwrap_or_default(),
-        plan.text.is_none()
+        plan.text.is_none(),
+        host_only,
+        actor.peer.is_none()
     ])?;
     let mut data = Box::<PlanReference>::default();
     let mut remaining = crate::chat::HISTORY_BUDGET;
@@ -205,6 +210,21 @@ fn reference(
 impl Store {
     pub fn team_plan(&self, root: &str) -> Result<Option<TeamPlan>, AppError> {
         review(&self.connection, root, self.dispatch_snapshot()?.as_ref())
+    }
+
+    /// 主持人收到的私有修改仍会使旧版表态失效。成员只能看到版本变化及后续公开提案。
+    pub fn member_plan(&self, actor: &crate::ChatRun) -> Result<Option<TeamPlan>, AppError> {
+        let state = self.dispatch_snapshot()?;
+        let mut plan = review(&self.connection, actor.root_run(), &state)?;
+        if actor.peer.is_some()
+            && state
+                .task(actor.root_session())
+                .is_some_and(|t| t.host_id.is_some())
+            && let Some(plan) = &mut plan
+        {
+            plan.feedback = None;
+        }
+        Ok(plan)
     }
 
     /// 工具只接受当前调用者的身份，所有表态与方案变更都在写入事务中再次核对。
@@ -300,8 +320,14 @@ impl Store {
         } else {
             plan
         };
+        let hosted = state
+            .task(actor.root_session())
+            .is_some_and(|t| t.host_id.is_some());
+        if hosted && actor.peer.is_some() {
+            result.feedback = None;
+        }
         if action == "read" {
-            result.reference = Some(reference(&tx, &actor, &result)?);
+            result.reference = Some(reference(&tx, &actor, &result, hosted)?);
         }
         if action == "read"
             && let Some(sequence) = result.id.filter(|_| result.text.is_some())
@@ -317,7 +343,7 @@ impl Store {
         Ok(result)
     }
 
-    /// 活跃讨论中的补充意见直接进入同一群聊。不会启动新成员，也不能伪装为成员表态。
+    /// 仅用户入口可投递补充。收件范围由已保存的任务确定。
     pub fn discussion_feedback(
         &mut self,
         session: &str,
@@ -338,6 +364,20 @@ impl Store {
         text: &str,
         external: Option<(u64, u32)>,
     ) -> Result<bool, AppError> {
+        self.accept_feedback(session, root, request, text, external, false)
+            .map(|receipt| receipt.is_some())
+    }
+
+    /// 运行服务持有登记锁时，可原子接回先结束的收件人。重放请求不再启动或投递。
+    pub fn accept_feedback(
+        &mut self,
+        session: &str,
+        root: &str,
+        request: &str,
+        text: &str,
+        external: Option<(u64, u32)>,
+        resume: bool,
+    ) -> Result<Option<super::FeedbackDelivery>, AppError> {
         let text = text.trim();
         if uuid::Uuid::parse_str(request).is_err()
             || text.is_empty()
@@ -368,7 +408,7 @@ impl Store {
             .optional()?;
         if let Some(old) = existing {
             return if old == text {
-                Ok(false)
+                Ok(None)
             } else {
                 Err(changed())
             };
@@ -379,28 +419,33 @@ impl Store {
             return Err(AppError::new("conflict", "会话已更新，请核对后再发送。"));
         }
         let state = Self::dispatch_snapshot_from(&tx, self.dispatch_cache.get_mut().as_ref())?;
-        let plan = review(&tx, root, &state)?;
-        if plan.is_none() {
-            // 头脑风暴和制作没有投票状态。只允许向本次实际启动的多人任务补充消息，
-            // 普通单聊、单 Agent 和另一次运行都不能通过这个入口代发。
-            let team: bool = state.task(session).is_some_and(|t| matches!(t.mode,TaskMode::Brainstorm|TaskMode::Create|TaskMode::Swarm)) && tx
-                .query_row(
-                    "SELECT EXISTS(SELECT 1 FROM agent_links a WHERE a.root_run=?2 AND a.root_session=?1)",
-                    params![session, root],
-                    |r| r.get(0),
-                )?;
-            if !team {
-                return Err(unavailable());
-            }
+        let task = state
+            .task(session)
+            .filter(|t| t.mode != TaskMode::Single)
+            .ok_or_else(unavailable)?;
+        let hosted = task.host_id.is_some();
+        if task.start_members.first() != Some(&source.member.id)
+            || task
+                .host_id
+                .as_ref()
+                .is_some_and(|id| id != &source.member.id)
+            || !super::team_round(&tx, &state, session, root)?
+            || !state
+                .sessions
+                .iter()
+                .any(|s| s.id == session && !s.archived && s.project_id == source.project_id)
+        {
+            return Err(unavailable());
         }
-        // 主成员可能先结束发言，其他成员仍能收到用户补充。不会为了投递而重启任何人。
+        crate::library::ensure_session_open(&tx, &state, session)?;
+        // 成员可能先于同伴结束。最后一位退出后由原会话开始新的用户请求。
         let listening: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM chat_runs WHERE status='running'
              AND id IN (SELECT ?1 UNION ALL SELECT run_id FROM agent_links WHERE root_run=?1))",
             [root],
             |r| r.get(0),
         )?;
-        if plan.is_some_and(|p| p.unanimous) || !listening {
+        if !listening {
             return Err(AppError::new(
                 "discussion_closing",
                 "团队已经结束或正在整理结论，未发送这条补充。请在原会话继续。",
@@ -408,11 +453,12 @@ impl Store {
         }
         tx.execute(
             "INSERT INTO agent_messages(root_run,sender,recipient,body)
-             VALUES(?1,'@user','@team',json_object('plan','feedback','text',?2,'request',?3,
+             VALUES(?1,'@user',?4,json_object('plan','feedback','text',?2,'request',?3,
              'at',strftime('%Y-%m-%dT%H:%M:%fZ','now')))",
-            params![root, text, request],
+            params![root, text, request, if hosted { "@host" } else { "@team" }],
         )?;
+        let receipt = super::feedback::delivery(&tx, &state, source, hosted, resume)?;
         tx.commit()?;
-        Ok(true)
+        Ok(Some(receipt))
     }
 }

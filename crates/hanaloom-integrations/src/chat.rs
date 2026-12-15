@@ -31,6 +31,8 @@ mod permissions;
 mod read_events;
 mod router;
 mod tool_progress;
+mod updates;
+pub(crate) use updates::UserUpdates;
 mod wire;
 mod wire_gemini;
 mod wire_tools;
@@ -559,6 +561,12 @@ impl PreparedChat {
     pub(crate) fn bind_team_notice(&self, check: impl Fn() -> bool + Send + Sync + 'static) {
         if let Some(route) = &self.route {
             route.progress.bind_team_notice(check);
+        }
+    }
+
+    pub(crate) fn bind_user_updates(&self, updates: UserUpdates) {
+        if let Some(route) = &self.route {
+            route.progress.bind_user_updates(updates);
         }
     }
 

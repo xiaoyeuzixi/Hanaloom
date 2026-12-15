@@ -181,7 +181,7 @@ impl Store {
         }
         let feedback: Option<u32> = tx.query_row(
             "SELECT max(sequence) FROM agent_messages
-            WHERE root_run=?1 AND recipient='@team' AND sender='@user'",
+            WHERE root_run=?1 AND recipient IN ('@team','@host') AND sender='@user'",
             [root],
             |r| r.get(0),
         )?;

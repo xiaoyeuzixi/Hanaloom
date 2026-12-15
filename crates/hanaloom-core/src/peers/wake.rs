@@ -46,8 +46,8 @@ impl ChatRun {
         Ok(self.status == ChatStatus::Completed
             && self.review_pause.is_none()
             && self.wake_count.unwrap_or_default() < MAX_AGENT_WAKES
-            && self.root_session() == self.root_run()
-            && state.task(self.root_run()).is_some_and(|task| {
+            && super::team_round(db, state, self.root_session(), self.root_run())?
+            && state.task(self.root_session()).is_some_and(|task| {
                 matches!(task.mode, TaskMode::Create | TaskMode::Swarm)
                     && task.host_id.as_deref().unwrap_or_default() != self.member.id
             })

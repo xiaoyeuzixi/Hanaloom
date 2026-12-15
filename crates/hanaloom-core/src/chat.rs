@@ -128,6 +128,14 @@ pub struct ChatRun {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(skip)]
     pub independent: bool,
+    /// 仅新启动的团队续聊具有此标记，不能把旧版主成员的单独对话公开给队友。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub team_continuation: Option<bool>,
+    /// 用户插话引起的接续独立计量，不占用成员故障唤醒次数。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(skip)]
+    pub resumed_at: Option<u32>,
     pub id: String,
     pub session_id: String,
     pub member: Member,
@@ -159,10 +167,22 @@ pub struct ChatRun {
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+pub struct ChatSupplement {
+    pub sequence: u32,
+    pub host_only: bool,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct ChatPage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub plan: Option<crate::TeamPlan>,
+    /// 仅供会话所有者回看。按根运行归组，不把插话当成新的任务或覆盖原始输入。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub supplements: Option<std::collections::BTreeMap<String, Vec<ChatSupplement>>>,
     pub entries: Vec<ChatEntry>,
     pub runs: Vec<ChatRun>,
     pub active_run: Option<ChatRun>,
@@ -493,7 +513,7 @@ impl Store {
             && state
                 .tasks
                 .iter()
-                .any(|t| t.session_id == input.session.id && t.mode.read_only())
+                .any(|t| t.session_id == input.session.id && t.mode != crate::TaskMode::Single)
         {
             crate::work::ensure_discussion_idle(&tx, &input.session.id)?;
         }
@@ -551,6 +571,12 @@ impl Store {
         }
         let requested = &input.session.members[0];
         let run = ChatRun {
+            team_continuation: (matches!(origin, RunOrigin::User | RunOrigin::External { .. })
+                && state
+                    .task(&input.session.id)
+                    .is_some_and(|t| t.mode != crate::TaskMode::Single))
+            .then_some(true),
+            resumed_at: None,
             independent: state
                 .task(peer.as_ref().map_or(&input.session.id, |p| &p.root_session))
                 .is_some_and(|t| t.mode == crate::TaskMode::Brainstorm),
@@ -894,6 +920,7 @@ impl Store {
             )
             .and_then(Iterator::collect::<Result<Vec<_>, _>>)?;
         let peers = crate::peers::on_page(&self.connection, &ids)?;
+        let supplements = self.chat_supplements(&ids)?;
         let images: std::collections::HashMap<_, _> = runs
             .iter()
             .filter(|r| !r.images.is_empty())
@@ -922,7 +949,7 @@ impl Store {
                     .connection
                     .query_row(
                         "SELECT body->>'$.text' FROM agent_messages
-                     WHERE root_run=?1 AND recipient='@team' AND sender='@user'
+                     WHERE root_run=?1 AND recipient IN ('@team','@host') AND sender='@user'
                      ORDER BY sequence DESC LIMIT 1",
                         [&run.id],
                         |row| row.get(0),
@@ -945,6 +972,7 @@ impl Store {
             None
         };
         Ok(ChatPage {
+            supplements,
             plan,
             entries,
             runs,
