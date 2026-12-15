@@ -324,6 +324,7 @@
   align-items: center;
 }
 .chat-composer-actions {
+  container: composer-actions / inline-size;
   justify-content: space-between;
   align-items: flex-end;
   gap: 8px;
@@ -331,6 +332,80 @@
 .chat-options {
   gap: 3px;
   flex-wrap: wrap;
+}
+/* 听写时优先缩短模型名，避免波形展开把操作栏顶成两行。 */
+@container composer-actions (min-width: 410px) {
+  .chat-options {
+    flex-wrap: nowrap;
+  }
+  .chat-options .compact-select:not(.agent-trigger) {
+    flex-shrink: 0;
+    max-width: 96px;
+  }
+  .chat-options .attachment-tools,
+  .chat-options > button:last-child {
+    flex: none;
+  }
+}
+.dictation {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 18px;
+  color: var(--text);
+}
+.dictation button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: inherit;
+  transition: background-color 150ms;
+}
+.dictation[data-active] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.dictation-meter {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 2px;
+  --level: 0;
+}
+.dictation-meter i {
+  width: 2px;
+  height: 16px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: scaleY(calc(0.16 + var(--level) * 0.48));
+  transition: transform 90ms ease-out;
+}
+.dictation-meter i:nth-child(even) {
+  transform: scaleY(calc(0.33 + var(--level) * 0.65));
+}
+.dictation-meter i:nth-child(3) {
+  transform: scaleY(calc(0.46 + var(--level) * 0.9));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dictation-wait {
+    animation: dictation-spin 850ms linear infinite;
+  }
+}
+@keyframes dictation-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dictation-meter i {
+    transition: none;
+  }
 }
 .chat-options > button,
 .attachment-tools > button {
@@ -354,6 +429,7 @@
   color: var(--text);
   font-weight: 550;
 }
+.dictation button:hover,
 .chat-options button:hover:not(:disabled) {
   background: var(--hover);
   color: var(--text);

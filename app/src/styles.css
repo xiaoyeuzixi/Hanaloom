@@ -1354,6 +1354,58 @@ summary::marker {
   color: var(--muted);
   margin-bottom: 12px;
 }
+.voice-row,
+.voice-row strong,
+.voice-installed,
+.voice-row button.secondary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.voice-row {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0 7px;
+  font-size: 13px;
+}
+.voice-row strong {
+  font-weight: 550;
+  flex-wrap: wrap;
+}
+.voice-installed {
+  gap: 3px;
+  font-size: 12px;
+  color: var(--success);
+}
+.voice-row button {
+  flex: none;
+  white-space: nowrap;
+}
+.voice-pack p {
+  line-height: 1.55;
+  margin: 3px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.voice-pack [data-error] {
+  color: var(--danger);
+}
+.voice-pack progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 2px 0 9px;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+.voice-pack progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+.voice-pack progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 6px;
+}
 .theme-choices {
   min-width: 0;
   margin: 0;

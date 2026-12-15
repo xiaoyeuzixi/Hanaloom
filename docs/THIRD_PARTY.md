@@ -17,6 +17,8 @@ Hanaloom 自有代码使用 [MIT 许可证](../LICENSE)。第三方组件仍按�
 
 ## 按需安装或使用
 
+- 离线语音输入从 [sherpa-onnx 2.0.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4)（[Apache-2.0](https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/LICENSE)）下载 Windows x64 CPU 运行库，包含 [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE)（MIT）。[X-ASR](https://github.com/Gilgamesh-J/X-ASR)（Apache-2.0）的中英文模型来自[官方模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)，使用 2026-06-05 的 480 ms 流式标点 INT8 版本。两个压缩包由用户在设置中选择下载，安装程序不携带这些文件。
+
 - 浏览器使用 [Playwright Core](https://github.com/microsoft/playwright) 及配套浏览器组件。Windows 界面使用 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。
 - 桌面操控按需下载 [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) 的控件模块、[CPython](https://www.python.org/) 和 [comtypes](https://github.com/enthought/comtypes)，保留下载包中的许可证及控件组件的 [Apache-2.0 声明](../app/public/licenses/windows-desktop/Apache-2.0.txt)。
 - 联网搜索支持开源项目 [Mwmbl](https://github.com/mwmbl/mwmbl)、[SearXNG](https://github.com/searxng/searxng)，也可接入 [DeepSeek Search API](https://api-docs.deepseek.com/guides/search/)。

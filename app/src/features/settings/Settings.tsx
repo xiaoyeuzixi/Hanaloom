@@ -31,6 +31,7 @@ import { Models } from "./Models";
 import { RunCacheSection } from "./RunCacheSection";
 import { Runtimes } from "./Runtimes";
 import type { AppUpdateControl } from "./useAppUpdate";
+import { VoicePackSection } from "./VoicePackSection";
 import { WebSearch } from "./WebSearch";
 
 const categories = [
@@ -273,6 +274,7 @@ export function Settings({
             />
           </label>
         </section>
+        {tab === "appearance" && <VoicePackSection />}
         <section className="settings-section">
           <h3>{tr("关闭窗口")}</h3>
           <label className="appearance-choice">

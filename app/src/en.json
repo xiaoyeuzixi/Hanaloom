@@ -1360,5 +1360,20 @@
   "「{0}」": "“{0}”",
   "{0}：{1}": "{0} · {1}",
   "、": ", ",
-  "{0}「{1}」 · {2}{3}{4}": "{0} “{1}” · {2}{3}{4}"
+  "{0}「{1}」 · {2}{3}{4}": "{0} “{1}” · {2}{3}{4}",
+  "语音输入": "Voice input",
+  "中英文离线语音包": "Chinese & English offline dictation",
+  "下载后，聊天输入框会显示麦克风。": "Download to show the microphone in chat.",
+  "下载 · {0}": "Download · {0}",
+  "语音包下载进度": "Voice pack download progress",
+  "正在校验并安装…": "Verifying and installing…",
+  "点击麦克风开始听写，再次点击完成。": "Click the microphone to dictate. Click again to finish.",
+  "支持中英混合听写。音频仅在本机处理，不保存录音。": "Mix Chinese and English. Audio stays on this device and is never saved.",
+  "开始听写": "Start dictation",
+  "完成听写": "Finish dictation",
+  "取消听写（Esc）": "Cancel dictation (Esc)",
+  "正在听写…": "Listening…",
+  "正在转写…": "Transcribing…",
+  "没有听到清晰的语音，请重试。": "No clear speech detected. Try again.",
+  "已达到输入上限，仅保留能放入草稿的听写内容。": "The input limit was reached. Only the dictation that fits in your draft was kept."
 }

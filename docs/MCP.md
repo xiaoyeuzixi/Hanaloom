@@ -105,6 +105,8 @@ claude mcp add --transport stdio --scope local hanaloom -- $hanaloom.command --m
 
 通过 `hanaloom_state` 传入 `{"view":"settings"}` 可以读取界面语言和主题。允许协作时，使用 `hanaloom_mutate` 提交 `setLanguage`（`language` 为 `system`、`zh-CN` 或 `en`）或 `setTheme`（`theme` 为 `system`、`light` 或 `dark`）。两项设置彼此独立，切换界面语言不会修改会话内容。
 
+Windows x64 的设置视图还提供 `voicePack`，可查看语音包的安装状态和下载进度。下载和移除在桌面设置中进行。MCP 不提供录音入口，也不返回音频或未发送的听写文字。
+
 涉及配置写入时，先读当前的 `revision`，再按工具契约传入 `expectedRevision`。遇到版本冲突请重新读取并核对改动。发送消息后如果连接中断，重传同一次请求时沿用原来的 `requestId`，避免重复启动。
 
 ## 授权和排查

@@ -984,5 +984,13 @@
   "执行失败": "Failed",
   "执行中断": "Interrupted",
   "状态未知": "Unknown status",
-  "已返回": "Returned"
+  "已返回": "Returned",
+  "语音输入正在使用中，请稍后重试。": "Voice input is in use. Try again shortly.",
+  "请在主窗口使用语音输入。": "Use voice input in the main window.",
+  "语音包正在处理，请在设置中取消或等待完成。": "A voice pack operation is in progress. Cancel it in Settings or wait for it to finish.",
+  "语音包下载中断，请检查网络能否访问 GitHub 后重试。": "Voice pack download interrupted. Check your connection to GitHub and try again.",
+  "无法写入或移除语音包，请检查磁盘空间和目录权限。": "Can’t save or remove the voice pack. Check free disk space and folder permissions.",
+  "语音包不完整或校验失败，请重新下载。": "The voice pack is incomplete or failed verification. Download it again.",
+  "无法加载本地语音引擎，请重新下载语音包。": "Can’t load the offline speech engine. Download the voice pack again.",
+  "无法使用麦克风，请检查 Windows 默认输入设备和麦克风权限。": "Can’t use the microphone. Check the default input device and microphone permissions in Windows."
 }

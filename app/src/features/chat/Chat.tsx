@@ -47,6 +47,7 @@ import { AgentReply } from "./AgentReply";
 import { AgentRuns, RunButton, TeamStage } from "./AgentRuns";
 import { ChatHistory, type MessageLocation } from "./ChatHistory";
 import { SentImages } from "./ChatImages";
+import { useDictation } from "./Dictation";
 import { DiscussionBar } from "./DiscussionBar";
 import { MemberDetails } from "./MemberDetails";
 import {
@@ -198,6 +199,21 @@ export function Chat({
   const latest = page.runs.at(-1);
   const pendingTask =
     task && !page.runs.length && !page.nextCursor && boundary === null ? task : undefined;
+  const visible = snapshot.view === "chat";
+  const voice = useDictation(
+    composer,
+    draftKey,
+    visible &&
+      !snapshot.settingsTab &&
+      !session.archived &&
+      !sending &&
+      !pendingTask &&
+      !editing &&
+      !openingProject &&
+      !producing,
+    setText,
+    onError,
+  );
   const peers = useMemo(() => {
     const groups = new Map<string, Map<string, ChatRun>>();
     for (const run of [...(earlier?.peers ?? []), ...page.peers]) {
@@ -224,7 +240,13 @@ export function Chat({
   const running = page.activeRun !== null || !!progress?.active.length || liveTeam;
   useEffect(() => onRunning(running), [onRunning, running]);
   const settingsLocked =
-    running || sending || producing || openingProject || session.archived || !!pendingTask;
+    running ||
+    sending ||
+    producing ||
+    openingProject ||
+    session.archived ||
+    !!pendingTask ||
+    voice.active;
   const feedbackOpen = page.plan
     ? !page.plan.unanimous && !!progress?.online
     : liveTeam && snapshot.desktopTools.hanaloomTools;
@@ -313,9 +335,11 @@ export function Chat({
     !invalidReasoning &&
     !conflict;
   const canSend =
+    !voice.active &&
     (feedbackOpen
       ? !sending && !producing && !session.archived && !files.reading && !hasImages
-      : canStart && (!hasImages || !imageIssue)) && !!(text.trim() || files.items.length);
+      : canStart && (!hasImages || !imageIssue)) &&
+    !!(text.trim() || files.items.length);
   const retryAvailable =
     latest &&
     !latest.reviewPause &&
@@ -340,7 +364,6 @@ export function Chat({
     }
     return { turns, runsById: new Map(runs.map((run) => [run.id, run])) };
   }, [boundary, earlier, page.entries, page.runs]);
-  const visible = snapshot.view === "chat";
   const shownRun = watching
     ? (runsById.get(watching) ?? page.runs.find((r) => r.id === watching))
     : undefined;
@@ -379,7 +402,7 @@ export function Chat({
   }
 
   // 草稿自动保存后仍可能正在输入。仅保护外部导航，用户自己切换会话仍沿用草稿恢复。
-  const composing = dirty || editing || files.items.length > 0 || files.reading;
+  const composing = dirty || editing || files.items.length > 0 || files.reading || voice.active;
   useEffect(() => {
     onComposing(composing);
     return () => onComposing(false);
@@ -568,10 +591,15 @@ export function Chat({
   }
 
   // 编辑草稿时复用已经呈现的消息。翻页、协作进度和历史定位变化仍会立即更新。
-  const quote = useCallback((tag: string) => {
-    setText((draft) => appendQuote(draft, tag));
-    requestAnimationFrame(() => composer.current?.focus());
-  }, []);
+  const cancelDictation = voice.cancel;
+  const quote = useCallback(
+    (tag: string) => {
+      cancelDictation();
+      setText((draft) => appendQuote(draft, tag));
+      requestAnimationFrame(() => composer.current?.focus());
+    },
+    [cancelDictation],
+  );
   const messages = useMemo(
     () =>
       Array.from(turns, ([runId, { input, replies }]) => {
@@ -1043,7 +1071,8 @@ export function Chat({
                       ? tr("补充要求，发到当前团队的群聊…")
                       : tr("说说你想完成的事…")
                 }
-                value={text}
+                value={voice.preview ?? text}
+                readOnly={voice.active}
                 maxLength={messageLimit}
                 rows={1}
                 aria-description={tr("Enter 发送，Shift + Enter 换行")}
@@ -1061,7 +1090,7 @@ export function Chat({
                   <MessageAttachments
                     files={files}
                     onError={onError}
-                    disabled={sending || session.archived || openingProject}
+                    disabled={sending || session.archived || openingProject || voice.active}
                   />
                   <CompactSelect
                     label={
@@ -1071,6 +1100,7 @@ export function Chat({
                     }
                     optionIcon={(value) => <AgentIcon runtime={value} />}
                     className="agent-trigger"
+                    title={member.runtime ? runtimeName(member.runtime) : tr("选择 Agent")}
                     aria-label={tr("Agent 工具")}
                     value={member.runtime}
                     disabled={settingsLocked}
@@ -1120,6 +1150,7 @@ export function Chat({
                     <Settings2 size={14} />
                   </button>
                 </div>
+                {voice.button}
                 {page.activeRun && !(feedbackOpen && (text.trim() || files.items.length)) ? (
                   <button
                     type="button"

@@ -210,6 +210,8 @@ pub async fn window_work(
 pub fn hide_main(app: tauri::AppHandle) -> Result<(), AppError> {
     #[cfg(windows)]
     if app.state::<BackgroundAvailable>().0 {
+        #[cfg(target_arch = "x86_64")]
+        app.state::<crate::voice::Voice>().cancel_microphone();
         app.state::<crate::desktop::DesktopControl>().clear_all();
         app.state::<crate::browser::BrowserControl>()
             .clear_authorizations();
@@ -302,6 +304,13 @@ pub(crate) fn exiting() -> AppError {
 }
 
 fn update_busy(app: &tauri::AppHandle) -> bool {
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    if app
+        .try_state::<crate::voice::Voice>()
+        .is_some_and(|voice| voice.busy())
+    {
+        return true;
+    }
     #[cfg(windows)]
     return app
         .try_state::<crate::app_update::AppUpdates>()
@@ -324,6 +333,16 @@ pub(crate) fn require_idle(store: &Store) -> Result<(), AppError> {
 }
 
 fn ensure_updates_idle(app: &tauri::AppHandle) -> Result<(), AppError> {
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    if app
+        .try_state::<crate::voice::Voice>()
+        .is_some_and(|voice| voice.busy())
+    {
+        return Err(AppError::new(
+            "work_active",
+            "语音包正在处理，请在设置中取消或等待完成。",
+        ));
+    }
     if update_busy(app) {
         return Err(AppError::new(
             "work_active",

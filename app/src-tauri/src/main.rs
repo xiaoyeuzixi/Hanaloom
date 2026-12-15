@@ -23,6 +23,8 @@ mod preset_catalog;
 mod research;
 mod tools;
 mod validation;
+#[cfg(all(windows, target_arch = "x86_64"))]
+mod voice;
 mod workspace;
 
 use commands::ApplicationState;
@@ -154,6 +156,18 @@ fn main() {
         .manage(preset_catalog::CheckedCatalog::default())
         .manage(attachments::DroppedPaths::default())
         .on_window_event(|window, event| {
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            if window.label() == "main"
+                && matches!(
+                    event,
+                    tauri::WindowEvent::Destroyed
+                        | tauri::WindowEvent::CloseRequested { .. }
+                        | tauri::WindowEvent::Focused(false)
+                )
+                && let Some(voice) = window.try_state::<voice::Voice>()
+            {
+                voice.cancel_microphone();
+            }
             if window.label() == "main"
                 && let tauri::WindowEvent::DragDrop(drop) = event
             {
@@ -278,6 +292,8 @@ fn main() {
             app.manage(chat);
             app.manage(ApplicationState(shared, readable));
             app.manage(diagnostics);
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            voice::Voice::attach(app.handle(), &data_dir);
             app.manage(tools::ToolState::new(data_dir));
             #[cfg(windows)]
             if background {
@@ -316,6 +332,12 @@ fn main() {
             lifecycle::exit_hanaloom,
             #[cfg(windows)]
             app_update::app_update,
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            voice::voice_pack,
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            voice::start_dictation,
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            voice::stop_dictation,
             #[cfg(windows)]
             browser::commands::browser_page,
             #[cfg(windows)]

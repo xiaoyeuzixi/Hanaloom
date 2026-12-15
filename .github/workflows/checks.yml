@@ -43,6 +43,8 @@ jobs:
         run: npm run test:history
       - name: Test model selection
         run: npm run test:models
+      - name: Test dictation drafts
+        run: npm run test:dictation
       - name: Build web assets
         run: npm run build:web
       - name: Check Rust formatting

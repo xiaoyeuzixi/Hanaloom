@@ -92,6 +92,8 @@ Here's one way to staff a dashboard project. You can also let the agents decide 
 
 In **Settings → Appearance & updates**, choose **English**, **简体中文** or **Follow system**. You can also set the theme to follow Windows independently. Changing the language leaves messages, prompts, and project names intact.
 
+**Offline dictation** is optional and available starting with BETA.3. In **Settings → Appearance & updates → Voice input**, download the Chinese and English pack (about 136 MiB). The installer includes neither the speech engine nor the model. After verification, click the microphone beside Send and speak in either language or mix both. Click the checkmark to keep the text in your draft or press Esc to cancel. You can edit the text before sending. Audio stays on your device and recordings are never saved. Removing the pack hides the microphone.
+
 You supply your own model access. Your provider determines pricing, quotas, available models, and how it handles your data. See the [English user guide](app/src/features/window/usage-guide.en.md) for a walkthrough of the desktop app.
 
 ## Choosing a task mode

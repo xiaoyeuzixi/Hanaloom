@@ -150,6 +150,14 @@ export type RunCacheAction = "inspect" | "clean";
 
 export type RunCacheResult = { bytes: number, profiles: number, retained: number, removedBytes: number, removed: number, errors: number, };
 
+export type VoicePackAction = "inspect" | "download" | "cancel" | "remove";
+
+export type VoicePackStatus = "checking" | "missing" | "downloading" | "installing" | "cancelling" | "ready" | "removing" | "failed";
+
+export type VoicePackSnapshot = { revision: number, status: VoicePackStatus, received: number, total: number, error: AppError | null, };
+
+export type DictationEvent = { "type": "listening", level: number, text: string | null, } | { "type": "finished", text: string | null, } | { "type": "failed", error: AppError, };
+
 export type ChatStatus = "running" | "cancelling" | "completed" | "paused" | "cancelled" | "failed" | "interrupted";
 
 export type ChatRole = "user" | "followup" | "assistant";

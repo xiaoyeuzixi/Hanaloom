@@ -125,7 +125,13 @@ pub(super) async fn respond(
         "hanaloom_state" => {
             let query: StateQuery = parse(args)?;
             let window = query.view == Section::Window;
+            #[cfg(target_arch = "x86_64")]
+            let settings = matches!(query.view, Section::Settings | Section::All);
             let mut result = with_store(&state, move |s| view(s, query)).await?;
+            #[cfg(target_arch = "x86_64")]
+            if settings {
+                result["voicePack"] = json!(app.state::<crate::voice::Voice>().snapshot());
+            }
             if window {
                 result["work"] = crate::lifecycle::window_work(app.clone(), app.state()).await?;
                 result["visible"] = json!(
