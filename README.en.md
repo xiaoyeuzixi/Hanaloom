@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Start a task in your favorite agent. See the whole team at work in Hanaloom.</strong></p>
 <p align="center">
-  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3"><strong>Download for Windows x64 · BETA.3</strong></a>
+  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.4"><strong>Download for Windows x64 · BETA.4</strong></a>
   &nbsp; · &nbsp; <a href="#connect-your-agent-to-hanaloom">Connect via MCP</a>
   &nbsp; · &nbsp; <a href="#getting-started">Get started</a>
   &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
@@ -27,7 +27,7 @@ Suppose you're adding data exports to an app in Claude Code. Once you've connect
 
 > Use Hanaloom to create a **Plan then Build** task in this project. Have the team compare CSV and JSON, accounting for Chinese column names, privacy, and recovery from failed exports. Show me the plan everyone agrees on and wait for my approval before building it.
 
-While the team works, Enter or the send button queues your message. Messages go out in order as the team finishes each request. Choose **Insert now** on a queued message or press Ctrl+Enter to send your draft immediately. If the team stops, pauses, or encounters an error, pending messages stay on hold.
+While the team works, Enter or the send button queues your message. Messages go out in order as the team finishes each request. Choose **Insert now** on a queued message or press Ctrl+Enter to send your draft immediately. With an empty composer, click the send button again or press Ctrl+Enter to insert the first queued message. If the team stops, pauses, or encounters an error, pending messages stay on hold.
 
 After delivery, request changes in the same conversation. If the team has a moderator, only the moderator receives your message and decides whom to involve. Otherwise, each original member receives it and decides how to respond.
 
@@ -89,7 +89,7 @@ Here's one way to staff a dashboard project. You can also let the agents decide 
 
 ## Getting started
 
-1. Download `Hanaloom_0.1.0-BETA.3_x64-setup.exe` from the [BETA.3 release page](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3). For your first run with the BETA, choose a project you can restore from a backup or Git.
+1. Download `Hanaloom_0.1.0-BETA.4_x64-setup.exe` from the [BETA.4 release page](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.4). For your first run with the BETA, choose a project you can restore from a backup or Git.
 2. In **Settings → Agent tools**, detect existing tools or follow the prompts to install a CLI. Where supported, use the account you already use with that CLI.
 3. To add a provider, open **Model services**. Enter the endpoint and credentials, fetch and select models or enter model IDs manually, then select compatible agents. Choose **Add and assign**. Use **Edit service** to update the connection or add models later.
 4. Start a conversation and choose a tool, model, and access level. Link a project for file access. For collaborative work, open **New task** or ask your agent to create a team.

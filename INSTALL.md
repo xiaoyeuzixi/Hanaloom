@@ -1,6 +1,6 @@
 # Windows 安装和源码更新
 
-从 [Hanaloom BETA.3 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.3)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.3_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
+从 [Hanaloom BETA.4 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.4)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.4_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
 
 已安装官方版的用户可以在「设置 → 外观与更新」中检查更新。手动升级时，请先保存工作并退出 Hanaloom，直接运行新版安装包即可保留原有项目、会话和设置。
 
@@ -9,7 +9,7 @@
 将安装程序和同一版本的 `SHA256SUMS.txt` 下载到同一目录，在该目录打开 PowerShell。
 
 ```powershell
-$file = 'Hanaloom_0.1.0-BETA.3_x64-setup.exe'
+$file = 'Hanaloom_0.1.0-BETA.4_x64-setup.exe'
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw '校验失败，请停止安装并重新从 GitHub 发布页下载。'
