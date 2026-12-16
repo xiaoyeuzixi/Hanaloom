@@ -184,6 +184,56 @@ export type ChangeGroup = "staged" | "unstaged" | "untracked" | "conflict";
 
 export type WorkspaceQuery = { "kind": "roots" } | { "kind": "directory", path: string, offset: number, } | { "kind": "file", path: string, } | { "kind": "turnChanges" } | { "kind": "turnFile", runId: string, path: string, source: boolean, } | { "kind": "changes", offset: number, } | { "kind": "diff", path: string, group: ChangeGroup, };
 
+export type StudioChoice = { model: ModelSelection | null, nativeModel: NativeModelSelection | null, direction: string, };
+
+export type StudioHunk = { start: number, end: number, before: string, after: string, };
+
+export type StudioPick = { path: string, source: string, before: string | null, after: string | null, hunks: Array<StudioHunk>, };
+
+export type StudioQuery = { "kind": "versions" } | { "kind": "decisions", overview: boolean | null, } | { "kind": "analysis", runId: string | null, } | { "kind": "history", before: number | null, } | { "kind": "replay", runId: string, after: number | null, } | { "kind": "compare", base: string, source: string, } | { "kind": "inspect", base: string, source: string, path: string, };
+
+export type StudioAction = { "kind": "remember", id: string | null, draft: DecisionDraft, runId: string | null, } | { "kind": "acknowledge", id: string, observation: string, } | { "kind": "forget", id: string, } | { "kind": "revisit", id: string, text: string, requestId: string, } | { "kind": "parallel", goal: string, choices: Array<StudioChoice>, } | { "kind": "combine", title: string, base: string, stamp: string, picks: Array<StudioPick>, } | { "kind": "checkpoint", title: string, automatic: boolean | null, } | { "kind": "track", enabled: boolean, } | { "kind": "fork", title: string, source: string, } | { "kind": "restore", stamp: string, pick: StudioPick, };
+
+export type StudioChange = { path: string, before: string | null, after: string | null, };
+
+export type StudioFile = { before: string | null, after: string | null, leftImage: string | null, rightImage: string | null, hunks: Array<StudioHunk>, };
+
+export type StudioVersion = { id: string, child: string | null, parent: string | null, kind: string, title: string, created: string, status: ChatStatus | null, error: string | null, runId: string | null, tokens: number | null, elapsedMs: number | null, partial: boolean, };
+
+export type StudioResult = { "kind": "versions", versions: Array<StudioVersion>, } | { "kind": "decisions", decisions: Array<Decision>, watching: boolean, reminders: { [key in string]: number }, } | { "kind": "analysis", report: StudioAnalysis | null, } | { "kind": "history", runs: Array<StudioRun>, tracking: StudioTracking, next: number | null, } | { "kind": "replay", events: Array<StudioEvent>, next: number | null, } | { "kind": "compare", stamp: string, changes: Array<StudioChange>, } | { "kind": "inspect", file: StudioFile, };
+
+export type StudioReceipt = { revision: number, sessions: Array<string>, failures: Array<string>, };
+
+export type StudioEvent = { sequence: number, runId: string, at: string, member: string, kind: string, detail: string, };
+
+export type StudioRun = { runId: string, title: string, model: string, status: ChatStatus, sequence: number, at: string | null, tokens: number | null, elapsedMs: number | null, partial: boolean, paths: Array<string>, };
+
+export type StudioTracking = { enabled: boolean, error: string | null, };
+
+export type DecisionRule = { "kind": "changed", path: string, } | { "kind": "present", path: string, } | { "kind": "contains", path: string, text: string, } | { "kind": "below", path: string, pointer: string, threshold: number, } | { "kind": "above", path: string, pointer: string, threshold: number, } | { "kind": "date", at: string, };
+
+export type DecisionDraft = { choice: string, reason: string, alternative: string, rule: DecisionRule, };
+
+export type DecisionState = "watching" | "triggered" | "acknowledged" | "unavailable";
+
+export type Decision = { id: string, draft: DecisionDraft, updated: string, originalRun: string | null, state: DecisionState, observation: string | null, currentValue: number | null, issue: string | null, };
+
+export type AnalysisMember = { runId: string, name: string, model: string | null, agreed: boolean, objected: boolean, status: ChatStatus, };
+
+export type AnalysisSource = { kind: SourceKind, sequence: number, runId: string, proposal: number | null, text: string, citations: Array<WebSource>, };
+
+export type SourceKind = "proposal" | "agreement" | "objection" | "post" | "reply";
+
+export type Finding = { kind: FindingKind,
+/**
+ * 指向同一份报告的原文下标。消息序号和最终答复序号属于不同的序列。
+ */
+source: number, quote: string, };
+
+export type FindingKind = "objection" | "earlierObjection" | "concern" | "evidence" | "condition" | "capacity" | "forecast" | "question" | "suggestion";
+
+export type StudioAnalysis = { runId: string, proposal: number | null, unanimous: boolean, missing: number, members: Array<AnalysisMember>, sources: Array<AnalysisSource>, findings: Array<Finding>, omitted: boolean, };
+
 export type WorkspaceEntry = { name: string, directory: boolean, linked: boolean, };
 
 export type WorkspaceRoot = { id: string, name: string, };

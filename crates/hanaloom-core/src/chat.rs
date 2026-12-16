@@ -223,6 +223,8 @@ pub struct ChatStarted {
 #[derive(Clone, Copy)]
 pub enum RunOrigin<'a> {
     User,
+    /// 用户同时启动多个副本，保持原会话和组合面板的焦点。
+    Studio,
     Queued {
         root: &'a str,
         epoch: Option<u64>,
@@ -247,7 +249,7 @@ impl<'a> RunOrigin<'a> {
     pub fn is_message(self) -> bool {
         matches!(
             self,
-            Self::User | Self::External { .. } | Self::Queued { .. }
+            Self::User | Self::Studio | Self::External { .. } | Self::Queued { .. }
         )
     }
 
@@ -678,7 +680,10 @@ impl Store {
                                     && t.mode == crate::TaskMode::DiscussThenBuild
                             })
                     });
-            if author.is_none() && !from_chat && !matches!(origin, RunOrigin::Queued { .. }) {
+            if author.is_none()
+                && !from_chat
+                && !matches!(origin, RunOrigin::Queued { .. } | RunOrigin::Studio)
+            {
                 state.open_session(run.session_id.clone());
             }
             commit_snapshot(&tx, state, "chat.started")?;

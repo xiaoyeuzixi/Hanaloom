@@ -268,6 +268,14 @@ impl ChatService {
         )
     }
 
+    pub fn start_studio(
+        &self,
+        input: ChatStart,
+        changed: impl Fn(&str) + Send + Sync + 'static,
+    ) -> Result<ChatStarted, AppError> {
+        self.launch(input, RunOrigin::Studio, Arc::new(changed))
+    }
+
     fn prepare(
         &self,
         input: &ChatStart,
@@ -479,7 +487,7 @@ impl ChatService {
             | RunOrigin::Selected { epoch, .. } => epoch,
             RunOrigin::External { epoch, .. } => Some(epoch),
             RunOrigin::Peer(parent) => jobs.get(parent).and_then(|j| j.external_epoch),
-            RunOrigin::User => None,
+            RunOrigin::User | RunOrigin::Studio => None,
         };
         let started = self.with_store(|s| {
             if external_epoch.is_some() {
@@ -761,10 +769,20 @@ impl ChatService {
                 result.as_ref().err().map(|e| e.code.as_str()),
             );
         }
-        if let Err(error) = finished {
+        if let Err(error) = &finished {
             eprintln!("运行结果保存失败（{}）。", error.code);
         }
         self.team_changed(run.root_run());
+        if finished.is_ok()
+            && let Ok(Some(path)) = self.with_store(|s| s.studio_capture_path(&run.project_id))
+        {
+            if let Err(error) =
+                Store::studio_capture(&path, run.root_session(), &run.project_id, run.root_run())
+            {
+                eprintln!("项目快照未保存（{}）。", error.code);
+            }
+            (self.workspace_changed)(run.root_session());
+        }
         if let Some(notify) = notify {
             self.flush_queue(run.root_session(), run.root_run(), notify);
         }

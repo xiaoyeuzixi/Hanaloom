@@ -35,6 +35,7 @@ import type { DesktopTools, Snapshot, TurnFile, WorkspaceAction } from "../../ge
 import { currentLocale, tr } from "../../i18n.ts";
 import { errorMessage } from "../../state/useApplication";
 import { TaskActivity } from "../chat/TaskActivity";
+import { StudioButton } from "../studio/Studio";
 import { BrowserControls, TaskBrowserViews, useBrowserControl } from "./BrowserControl";
 import { BrowserPane } from "./BrowserPane";
 import { ControlHistory } from "./ControlHistory";
@@ -349,6 +350,9 @@ export function ConversationWorkspace({
                   <Square size={12} aria-hidden="true" />
                 </button>
               </div>
+            )}
+            {!archived && visible && (
+              <StudioButton snapshot={snapshot} sessionId={session} openSession={openSession} />
             )}
             {triggerButton}
           </>

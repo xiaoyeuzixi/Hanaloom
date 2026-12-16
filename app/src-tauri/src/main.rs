@@ -21,6 +21,7 @@ mod maintenance;
 mod mcp;
 mod preset_catalog;
 mod research;
+mod studio;
 mod tools;
 mod validation;
 #[cfg(all(windows, target_arch = "x86_64"))]
@@ -356,6 +357,8 @@ fn main() {
             #[cfg(windows)]
             control_history::control_history,
             workspace::workspace_read,
+            studio::studio_read,
+            studio::studio_write,
             workspace::workspace_action,
             extensions::extension_import,
             extensions::skill_discover,

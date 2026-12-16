@@ -1,4 +1,4 @@
-use hanaloom_core::git_work::workspace::*;
+use hanaloom_core::git_work::{studio::*, workspace::*};
 use hanaloom_core::*;
 use std::path::PathBuf;
 use ts_rs::TS;
@@ -80,6 +80,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ExternalMcpAccess::decl(&config),
         ChangeGroup::decl(&config),
         WorkspaceQuery::decl(&config),
+        StudioChoice::decl(&config),
+        StudioHunk::decl(&config),
+        StudioPick::decl(&config),
+        StudioQuery::decl(&config),
+        StudioAction::decl(&config),
+        StudioChange::decl(&config),
+        StudioFile::decl(&config),
+        StudioVersion::decl(&config),
+        StudioResult::decl(&config),
+        StudioReceipt::decl(&config),
+        StudioEvent::decl(&config),
+        StudioRun::decl(&config),
+        StudioTracking::decl(&config),
+        DecisionRule::decl(&config),
+        DecisionDraft::decl(&config),
+        DecisionState::decl(&config),
+        Decision::decl(&config),
+        AnalysisMember::decl(&config),
+        AnalysisSource::decl(&config),
+        SourceKind::decl(&config),
+        Finding::decl(&config),
+        FindingKind::decl(&config),
+        StudioAnalysis::decl(&config),
         WorkspaceEntry::decl(&config),
         WorkspaceRoot::decl(&config),
         WorkspaceChange::decl(&config),

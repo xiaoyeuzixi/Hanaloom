@@ -649,6 +649,112 @@ fn active_teams_accept_one_public_supplement_without_a_vote_or_restart() {
 }
 
 #[test]
+fn studio_analysis_uses_only_public_evidence_and_the_current_proposal() {
+    use hanaloom_core::git_work::studio::{FindingKind, StudioQuery, StudioResult};
+    for mode in [TaskMode::DiscussPlan, TaskMode::DiscussThenBuild] {
+        let (dir, mut store) = db();
+        let (start, peer) = team_pair(&mut store, dir.path(), mode, true);
+        let root = &start.request_id;
+        let read = |s: &Store| {
+            let StudioResult::Analysis {
+                report: Some(report),
+            } = s
+                .studio_read(root, StudioQuery::Analysis { run_id: None })
+                .unwrap()
+            else {
+                panic!("缺少讨论记录")
+            };
+            report
+        };
+        store
+            .agent_send(root, &peer.session_id, "仅私信里的费用")
+            .unwrap();
+        store.append_chat(root, "未交付的中间内容").unwrap();
+        let first = store
+            .plan_action(root, "propose", None, "满座预计 100 人。")
+            .unwrap();
+        store.plan_action(&peer.id, "read", None, "").unwrap();
+        store
+            .team_post(&peer.id, "我认可这份方案。", None, None)
+            .unwrap();
+        let pending = read(&store);
+        assert!(!pending.unanimous && pending.members.iter().all(|m| !m.agreed));
+        assert!(
+            pending
+                .findings
+                .iter()
+                .any(|f| f.kind == FindingKind::Capacity)
+        );
+        assert!(
+            pending
+                .findings
+                .iter()
+                .any(|f| f.kind == FindingKind::Forecast)
+        );
+        store
+            .plan_action(&peer.id, "object", first.id, "室内只能坐 40 人。")
+            .unwrap();
+        assert!(
+            read(&store)
+                .findings
+                .iter()
+                .any(|f| f.kind == FindingKind::Objection)
+        );
+        store
+            .discussion_feedback(root, root, &id(), "仅主持人知道的预算")
+            .unwrap();
+        let invalidated = read(&store);
+        assert_eq!(invalidated.proposal, None);
+        assert!(!invalidated.unanimous && invalidated.members.iter().all(|m| !m.objected));
+        let feedback = store.team_plan(root).unwrap().unwrap();
+        let updated = store
+            .plan_action(
+                root,
+                "propose",
+                feedback.id,
+                "假设下雨，室内 40 人。是否开放候补？",
+            )
+            .unwrap();
+        store.plan_action(&peer.id, "read", None, "").unwrap();
+        store
+            .plan_action(&peer.id, "agree", updated.id, "")
+            .unwrap();
+        store.plan_action(root, "agree", updated.id, "").unwrap();
+        let complete = read(&store);
+        assert!(complete.unanimous && complete.members.iter().all(|m| m.agreed && !m.objected));
+        assert_eq!(complete.proposal, updated.id);
+        for kind in [
+            FindingKind::EarlierObjection,
+            FindingKind::Question,
+            FindingKind::Condition,
+            FindingKind::Evidence,
+        ] {
+            assert!(complete.findings.iter().any(|f| f.kind == kind));
+        }
+        assert!(complete.findings.iter().all(|f| !matches!(
+            f.kind,
+            FindingKind::Objection | FindingKind::Capacity | FindingKind::Forecast
+        )
+            && complete.sources[f.source as usize].text.contains(&f.quote)));
+        let json = serde_json::to_string(&complete).unwrap();
+        for secret in ["仅私信里的费用", "未交付的中间内容", "仅主持人知道的预算"]
+        {
+            assert!(!json.contains(secret));
+        }
+        assert!(
+            store
+                .studio_read(
+                    root,
+                    StudioQuery::Analysis {
+                        run_id: Some(peer.id)
+                    }
+                )
+                .is_err()
+        );
+    }
+}
+
+#[test]
 fn plan_read_pairs_the_current_version_with_only_its_users_words() {
     for mode in [TaskMode::DiscussPlan, TaskMode::DiscussThenBuild] {
         let (dir, mut store) = db();

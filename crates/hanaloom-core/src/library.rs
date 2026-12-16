@@ -131,6 +131,7 @@ pub(crate) fn delete_project(
     id: &str,
 ) -> Result<(), AppError> {
     find_project(state, id)?;
+    crate::git_work::studio::forget(db, id, true)?;
     for s in state.sessions.iter_mut().filter(|s| s.project_id == id) {
         ensure_idle(db, &s.id)?;
         s.project_id.clear();
@@ -221,6 +222,7 @@ pub(crate) fn delete_session(
         ));
     }
     ensure_idle(db, id)?;
+    crate::git_work::studio::forget(db, id, false)?;
     // 先冻结本次作用域。删除运行时触发器会同步删除关联，不能边删除边重新查范围。
     let sessions: String = db.query_row(
         "SELECT json_group_array(session_id) FROM (SELECT ?1 AS session_id UNION SELECT session_id FROM agent_links WHERE root_session=?1)",

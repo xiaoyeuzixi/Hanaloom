@@ -378,6 +378,30 @@ pub(super) async fn respond(
             })
             .await
         }
+        "hanaloom_studio" => {
+            let session = session_id(&args)?;
+            if args.get("query").is_some()
+                && args.get("action").is_none()
+                && args.get("expectedRevision").is_none()
+            {
+                Ok(json!(
+                    crate::studio::read(app, session, field(&args, "query")?, true).await?
+                ))
+            } else if args.get("query").is_none() {
+                Ok(json!(
+                    crate::studio::write(
+                        app,
+                        session,
+                        field(&args, "expectedRevision")?,
+                        field(&args, "action")?,
+                        Some(epoch.ok_or_else(denied)?)
+                    )
+                    .await?
+                ))
+            } else {
+                Err(invalid())
+            }
+        }
         "hanaloom_workspace" => {
             let session = session_id(&args)?;
             let root = field::<Option<String>>(&args, "root")?;
@@ -611,6 +635,18 @@ mod tests {
     #[test]
     fn read_only_discovery_excludes_writes_and_summary_excludes_large_objects() {
         let read = bridge::available(false);
+        for write in [false, true] {
+            let studio = bridge::available(write)
+                .iter()
+                .find(|t| t.name == "hanaloom_studio")
+                .unwrap();
+            let properties = studio.input_schema["properties"].as_object().unwrap();
+            assert!(properties.contains_key("query"));
+            assert!(properties.contains_key("sessionId"));
+            assert_eq!(properties.contains_key("action"), write);
+            assert_eq!(properties.contains_key("expectedRevision"), write);
+            assert_eq!(properties.len(), if write { 4 } else { 2 });
+        }
         for name in [
             "hanaloom_mutate",
             "hanaloom_send_message",

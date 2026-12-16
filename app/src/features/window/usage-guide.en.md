@@ -65,6 +65,20 @@ Stopping one member leaves the others running. To stop everyone, open the runs l
 
 Turn off **Hanaloom extension tools** in **Settings → Built-in tools** to use only native agent tools for new runs. Your saved extension settings are preserved.
 
+## Creative studio
+
+Open a saved chat and select the layers icon in the upper right. Connect a folder to work with project files. Team chats also offer discussion insights.
+
+**Parallel creation** — Enter a shared brief, choose two or more versions and optionally give each a direction. Each uses model capacity and works in its own folder under `Hanaloom/Projects` in your home directory. In the version comparison, choose a base and switch sources to select whole files or non-overlapping text changes. Combining creates a new copy and keeps all originals. Run the project's own tests on the result.
+
+**Time travel** — Save a snapshot before editing or turn on automatic snapshots. Hanaloom checks for changes when an agent finishes and the project is idle. Fork a snapshot into a new project and chat, or restore selected changes in one file. After confirmation, Hanaloom saves a snapshot before restoring. Compare again if files changed. Play back public events and check usage and elapsed time without rerunning commands or models.
+
+**Decision memory** — Record a decision, its rationale and alternatives. Set a date or check a file’s presence, contents, changes or JSON value. For example, use `metrics.json` with pointer `/usage/legacy` and a threshold below `3`. Exactly 3 won’t trigger a reminder. A dot on the layers icon indicates decisions to review. Keep the decision or edit a follow-up message. A new model run starts only when you confirm sending.
+
+**Discussion insights** — Compare votes on a single proposal, earlier objections, cited evidence and assumptions to verify. Filter by member, select a quote to read its source or open an earlier proposal alongside the current one. Save the result as an editable decision draft. Local rules may miss or repeat points. Brainstorming uses final replies only and keeps participants isolated.
+
+Copies and snapshots include regular files. They skip Git metadata, common dependency folders, links, common credential files and untracked files ignored by a Git repository at the project root. Check for sensitive material in other files before copying. HTML previews support static inline layout with scripts and external resources disabled. Snapshots can only restore previously recorded content.
+
 ## Files and changes
 
 Open the workspace at the top right to browse files, changes, and web pages. Click a file to preview it. Right-click a file or tab and choose **Show in File Explorer**, or focus the item and press Shift + F10. Right-clicking a background tab keeps the current page visible.

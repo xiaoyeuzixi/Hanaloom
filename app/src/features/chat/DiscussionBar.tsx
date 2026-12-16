@@ -349,6 +349,19 @@ export function DiscussionBar({
             </p>
             <button
               type="button"
+              className="text-button"
+              onClick={() => {
+                setOpen(false);
+                window.dispatchEvent(
+                  new CustomEvent("studio-analysis", { detail: progress.runs[0]?.sessionId }),
+                );
+              }}
+            >
+              <MessagesSquare size={15} />
+              {tr("分歧分析")}
+            </button>
+            <button
+              type="button"
               className={ready ? "secondary" : "primary"}
               disabled={sending || saving || (!!pause && !!active.length)}
               onClick={() => {

@@ -255,7 +255,7 @@ pub(crate) fn valid_name(s: &str) -> bool {
         })
 }
 
-fn linked(meta: &fs::Metadata) -> bool {
+pub(super) fn linked(meta: &fs::Metadata) -> bool {
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;

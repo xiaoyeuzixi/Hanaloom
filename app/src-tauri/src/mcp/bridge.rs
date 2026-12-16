@@ -217,6 +217,49 @@ fn tools(write: bool) -> Vec<Tool> {
         extensions::definition(write),
     ];
     tools.extend(connections::definitions(write));
+    let mut studio = json!({"sessionId":id,"query":object(json!({
+        "kind":{"enum":["versions","compare","inspect","history","replay","decisions","analysis"]},"base":id,"source":id,"path":id,
+        "runId":id,"before":offset,"after":offset,"overview":{"type":"boolean"}
+    }),&["kind"])});
+    if write {
+        studio["expectedRevision"] = offset.clone();
+        studio["action"] = object(
+            json!({
+                "kind":{"enum":["parallel","combine","checkpoint","track","fork","restore","remember","acknowledge","forget","revisit"]},"goal":id,"title":id,"base":id,"stamp":id,
+                "id":id,"runId":id,"observation":id,"requestId":{"type":"string","format":"uuid"},"text":id,
+                "draft":object(json!({"choice":id,"reason":id,"alternative":{"type":"string"},
+                    "rule":object(json!({"kind":{"enum":["changed","present","contains","below","above","date"]},
+                        "path":id,"text":id,"pointer":{"type":"string"},"threshold":{"type":"number"},"at":{"type":"string","format":"date-time"}
+                    }),&["kind"])
+                }),&["choice","reason","alternative","rule"]),
+                "source":id,"automatic":{"type":"boolean"},"enabled":{"type":"boolean"},"pick":obj,
+                "choices":{"type":"array","minItems":2,"items":object(json!({
+                    "model":member["properties"]["model"],"nativeModel":member["properties"]["nativeModel"],
+                    "direction":{"type":"string"}
+                }),&[])},
+                "picks":{"type":"array","minItems":1,"items":object(json!({
+                    "source":id,"path":id,"before":{"type":["string","null"]},"after":{"type":["string","null"]},
+                    "hunks":{"type":"array","items":obj}
+                }),&["source","path","before","after"])}
+            }),
+            &["kind"],
+        );
+    }
+    let description = if write {
+        concat!(
+            "创作工作台。query.kind 为 versions、compare（base 与 source 用版本 id 或 current）、inspect（另传 path）、history（before）、replay（runId、after）、decisions（overview 为 true 时附其他会话待复查条数）、analysis（可选 runId，按同版表态和公开原文分析分歧）。",
+            "写操作传 expectedRevision 与 action。parallel 用 goal 和 choices，每项指定 model 或 nativeModel，可选 direction，模型在可写副本中运行。combine 用 title、base、compare 的 stamp 和 picks（逐项传 source、path、before、after，可选取 inspect 的 hunks），生成副本。",
+            "checkpoint 用 title，可选 automatic。track 用 enabled。fork 用 title、source。restore 传 current 底稿的 stamp 和单个历史 pick，先留存节点再修改当前文件。",
+            "remember 用 draft，新增可传原讨论 runId，编辑只加 id。acknowledge 用 id 与 observation。forget 用 id。用户明确要求复议时 revisit 传 id、text 和 requestId，发送到原会话。"
+        )
+    } else {
+        "查看创作工作台。query.kind 为 versions、compare（base 与 source 用版本 id 或 current）、inspect（另传 path）、history（before）、replay（runId、after）、decisions（overview 为 true 时附其他会话待复查条数）、analysis（可选 runId，按同版表态和公开原文分析分歧）。"
+    };
+    tools.push(tool(
+        "hanaloom_studio",
+        description,
+        object(studio, &["sessionId"]),
+    ));
     if write {
         tools.extend(model_services::tools());
         let settings = json!({"oneOf":[object(json!({"hanaloomTools":{"type":"boolean"},"builtinBrowser":{"type":"boolean"},

@@ -117,6 +117,17 @@ Where supported, you can add a moderator to coordinate work and summarize result
 
 ## Features
 
+### Creative studio
+
+**Available in the source build. The BETA.4 installer does not include it yet.** [Build from source](INSTALL.md), open a saved chat, and select the layers icon in the upper right. External clients can use all four features through [the `hanaloom_studio` MCP tool](docs/MCP.md#创作工作台).
+
+- **Parallel creation and composition.** Give several models the same starting files and a writable copy each. Compare their results side by side, select the colors from one version and the copy from another, and save a new project while keeping the originals.
+- **Project time travel.** Save snapshots manually or capture changes automatically when an agent finishes and the project is idle. Replay events, review elapsed time and usage, fork a snapshot, or restore selected changes within a file.
+- **Decision memory.** Record a choice, the reasoning behind it, and alternatives. Get a reminder when a date arrives or a metric in a file crosses a threshold. The original chat resumes only when you confirm the follow-up message.
+- **Discussion insights.** See who approved the current proposal and who objected to earlier versions. Follow an excerpt back to the original message to check evidence and assumptions. Local rules can miss or repeat points. Only explicit votes on the same proposal count toward consensus.
+
+See the [user guide](app/src/features/window/usage-guide.en.md#creative-studio) for file exclusions, static previews, and restore safeguards.
+
 ### Use different tools in one project
 
 - **Agent integrations.** Hanaloom includes adapters for Codex, Claude Code, DeepSeek Harness, Gemini CLI, Kimi Code, Qwen Code, OpenCode, Kilo, Pi, Cline, CodeBuddy, ZCode, and GitHub Copilot CLI. Check Settings for the sign-in methods, protocols, models, and permissions available with your installed tools.

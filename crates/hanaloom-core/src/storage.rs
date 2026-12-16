@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 pub const DATABASE_NAME: &str = "hanaloom.db";
-const SCHEMA_VERSION: u32 = 2;
+const SCHEMA_VERSION: u32 = 3;
 // SQLite 文件标识属于存储格式，产品改名不能使原有数据库失效。
 const APPLICATION_ID: u32 = u32::from_be_bytes(*b"Lyra");
 #[cfg(test)]
@@ -161,10 +161,10 @@ impl Store {
             let initial = serde_json::to_string(&Snapshot::default()).map_err(storage_error)?;
             tx.execute("INSERT OR IGNORE INTO app_state VALUES (1, ?1)", [initial])?;
             install_schema(tx)?;
-        } else if application == APPLICATION_ID && version == 1 {
-            // 先备份包含 WAL 中已提交内容的一致副本，检验通过才安装群聊回执索引。
+        } else if application == APPLICATION_ID && matches!(version, 1 | 2) {
+            // 包含已提交的 WAL 内容；备份校验通过才升级业务表。
             let path = connection.path().ok_or_else(|| storage_error("path"))?;
-            let backup = format!("{path}.v1-{}.bak", uuid::Uuid::new_v4());
+            let backup = format!("{path}.v{version}-{}.bak", uuid::Uuid::new_v4());
             connection.execute("VACUUM INTO ?1", [&backup])?;
             let copy = Connection::open_with_flags(&backup, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
             let check: String = copy.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
@@ -177,8 +177,11 @@ impl Store {
             Self::snapshot_from(&copy)?;
             let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let actual: u32 = tx.pragma_query_value(None, "user_version", |r| r.get(0))?;
-            if actual == 1 {
-                tx.execute_batch(crate::peers::RECEIPTS)?;
+            if actual == version {
+                if actual == 1 {
+                    tx.execute_batch(crate::peers::RECEIPTS)?;
+                }
+                tx.execute_batch(crate::git_work::studio::SCHEMA)?;
                 tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
             } else if actual != SCHEMA_VERSION {
                 return Err(storage_error("version"));
@@ -196,6 +199,7 @@ impl Store {
         let tx = connection.transaction()?;
         tx.execute_batch(crate::peers::LOOKUPS)?;
         tx.execute_batch(crate::chat::queue::SCHEMA)?;
+        tx.execute_batch(crate::git_work::studio::SCHEMA)?;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS previous_preset_catalog (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)")?;
         tx.commit()?;
         Ok(Self {
@@ -220,6 +224,7 @@ fn install_schema(tx: rusqlite::Transaction<'_>) -> Result<(), AppError> {
     tx.execute_batch(crate::extensions::SCHEMA)?;
     tx.execute_batch(crate::research::SCHEMA)?;
     tx.execute_batch(crate::control_history::SCHEMA)?;
+    tx.execute_batch(crate::git_work::studio::SCHEMA)?;
     tx.pragma_update(None, "application_id", APPLICATION_ID)?;
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit().map_err(storage_error)

@@ -102,6 +102,55 @@ claude mcp add --transport stdio --scope local hanaloom -- $hanaloom.command --m
 
 `hanaloom_model_service` 中获取目录、检查余额和测试模型是不同操作。读取配置不会自动发起模型推理。测试模型会向对应服务发送真实请求，可能产生费用。
 
+## 创作工作台
+
+在包含创作工作台的源码构建中，外部客户端只需要一个 `hanaloom_studio` 工具。请先从 `tools/list` 确认已安装版本支持此工具。每次传入 `sessionId`，并在 `query` 和 `action` 中二选一。写入还需「允许协作」和刚读取的 `expectedRevision`。
+
+| 目的 | 调用顺序 |
+| --- | --- |
+| 平行创作 | `action.kind=parallel` 传 `goal` 和至少两个 `choices`。每项选择 `model` 或 `nativeModel`，可附 `direction`。返回的 `sessions` 是新建会话，`failures` 指明未启动的副本。通过 `query.kind=versions` 查看各版本的实际状态和用量。 |
+| 对比与组合 | `compare` 传 `base`、`source` 两个版本 ID，或用 `current` 表示原项目。`inspect` 再加相对 `path`。将 `compare` 的 `stamp` 与选中的变更传给 `combine`，另存为新项目。每个 `pick` 带上 `source`、`path`、`before`、`after`。传回 `inspect` 的部分 `hunks` 可只取选中的片段，省略或传空数组表示整个文件。 |
+| 项目时间旅行 | `checkpoint` 传 `title` 手动保存，可同时指定 `automatic`。`track` 传 `enabled` 开关自动保存。`history` 用 `before` 翻页，`replay` 传 `runId` 并用 `after` 续读。`fork` 用 `source` 和 `title` 创建副本。用户确认后才用 `restore` 传以 `current` 为底稿的 `stamp` 和一个历史 `pick`，先保存安全节点再改动当前项目。 |
+| 决策记忆 | `remember` 传 `draft`，新建可加来源 `runId`，编辑传已有 `id`。`decisions` 读取当前决定，`overview=true` 可额外查看其他会话需要复查的条数。`acknowledge` 传 `id` 和最新 `observation`，`forget` 只删除指定 `id` 的决定。用户明确同意复议后，用 `revisit` 传 `id`、`text` 和唯一 `requestId`，在原会话继续。 |
+| 多模型分歧 | `analysis` 默认查看最近讨论，也可指定同一会话的根 `runId`。`findings[].source` 是 `sources` 的零基下标。`proposal` 是当前方案编号，`unanimous` 只反映同版正式表态。`earlierObjection` 不属于当前异议。依据、假设和问题按本地规则提取，`omitted` 表示有省略。 |
+
+例如，用当前会话已分配的两个模型从同一个项目起点创作。请替换版本号和各项占位符，运行会产生模型用量。
+
+```json
+{
+  "sessionId": "<会话 ID>",
+  "expectedRevision": 42,
+  "action": {
+    "kind": "parallel",
+    "goal": "改写项目里的书店首页，保留原有营业时间。",
+    "choices": [
+      { "model": { "providerId": "<服务 A>", "modelId": "<型号 A>" }, "direction": "突出夜读活动" },
+      { "model": { "providerId": "<服务 B>", "modelId": "<型号 B>" }, "direction": "突出本周新书" }
+    ]
+  }
+}
+```
+
+用 `{"sessionId":"<会话 ID>","query":{"kind":"analysis"}}` 查看讨论。若要在旧版用户占比降到 3% 以下时复查原决定，可以另行保存以下条件。条件文件为项目内的普通文件，最大 4 MiB。
+
+```json
+{
+  "sessionId": "<会话 ID>",
+  "expectedRevision": 43,
+  "action": {
+    "kind": "remember",
+    "draft": {
+      "choice": "保留兼容层",
+      "reason": "旧版用户仍占 8%",
+      "alternative": "立即停用旧版",
+      "rule": { "kind": "below", "path": "metrics.json", "pointer": "/usage/legacy", "threshold": 3 }
+    }
+  }
+}
+```
+
+规则还支持 `above`、`changed`、`present`、`contains` 和 `date`。日期使用含时区的 RFC 3339 格式。提醒本身不会启动模型。仅查看授权下，工具目录只提供查询。查询可读取文件内容和团队公开记录，请只向可信客户端开放。
+
 ## 给集成开发者
 
 先从 `tools/list` 读取当前权限下可用的工具和参数。下表右栏是传给工具的 `arguments`，尖括号里的值需要换成实际返回的标识。

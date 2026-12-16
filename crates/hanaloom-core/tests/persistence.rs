@@ -129,6 +129,58 @@ fn missing_lookup_indexes_are_installed_atomically() {
 }
 
 #[test]
+fn studio_upgrade_creates_one_verified_backup_and_keeps_existing_data() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("existing.db");
+    let state = Store::open(&path).unwrap().snapshot().unwrap();
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch(
+        "DROP TABLE studio_versions; DROP TABLE studio_tracking; DROP TABLE studio_blobs;
+        DROP TABLE studio_decisions; DROP TABLE studio_nodes; PRAGMA user_version=2;",
+    )
+    .unwrap();
+    drop(db);
+    for _ in 0..2 {
+        assert_eq!(Store::open(&path).unwrap().snapshot().unwrap(), state);
+    }
+    let files = std::fs::read_dir(dir.path())
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|s| s == "bak"))
+        .collect::<Vec<_>>();
+    assert_eq!(files.len(), 1);
+    let backup =
+        Connection::open_with_flags(&files[0], rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    assert_eq!(
+        backup
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, u32>(0))
+            .unwrap(),
+        2
+    );
+    assert_eq!(
+        backup
+            .query_row("PRAGMA quick_check", [], |r| r.get::<_, String>(0))
+            .unwrap(),
+        "ok"
+    );
+    let upgraded = Connection::open(&path).unwrap();
+    assert_eq!(
+        upgraded
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, u32>(0))
+            .unwrap(),
+        3
+    );
+    assert_eq!(
+        upgraded
+            .query_row("SELECT COUNT(*) FROM studio_versions", [], |r| r
+                .get::<_, u32>(0))
+            .unwrap(),
+        0
+    );
+}
+
+#[test]
 fn legacy_v2_indexes_preserve_private_text_and_ignore_non_assignment_posts() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("old.db");
@@ -159,7 +211,7 @@ fn legacy_v2_indexes_preserve_private_text_and_ignore_non_assignment_posts() {
     assert_eq!(
         db.query_row("PRAGMA user_version", [], |r| r.get::<_, u32>(0))
             .unwrap(),
-        2
+        3
     );
     assert_eq!(
         db.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
