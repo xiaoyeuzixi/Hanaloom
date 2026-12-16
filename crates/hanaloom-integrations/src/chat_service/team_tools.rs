@@ -22,6 +22,7 @@ use uuid::Uuid;
 pub(super) struct Grants {
     approved: HashSet<[u8; 32]>,
     created_project: Option<String>,
+    pending_team: Option<String>,
     #[cfg(test)]
     home: Option<PathBuf>,
 }
@@ -199,6 +200,36 @@ fn build_roster(run: &ChatRun, args: TeamArgs, project_id: String) -> Result<Tea
 }
 
 impl Grants {
+    /// 仅复用本次调用方刚保存、尚未建任务且未被人改动的名单。
+    /// 重发或在末尾补人时保留原成员 ID，改分工、换人或缩减名单仍单独保存。
+    fn resume_roster<'a>(&self, state: &'a Snapshot, team: &mut Team) -> Option<&'a Team> {
+        let id = self.pending_team.as_ref()?;
+        let old = state.teams.iter().find(|t| &t.id == id)?;
+        if old.project_id != team.project_id
+            || old.name != team.name.trim()
+            || old.preset.shared != team.preset.shared
+            || old.members.len() > team.members.len()
+            || !self.approved.contains(&fingerprint(old).ok()?)
+        {
+            return None;
+        }
+        for (a, b) in old.members.iter().zip(&team.members) {
+            let mut same_id = b.clone();
+            same_id.id.clone_from(&a.id);
+            if old.preset.modes.get(&a.id) != team.preset.modes.get(&b.id) || *a != same_id {
+                return None;
+            }
+        }
+        team.id.clone_from(id);
+        for (a, b) in old.members.iter().zip(&mut team.members) {
+            if let Some(mode) = team.preset.modes.remove(&b.id) {
+                team.preset.modes.insert(a.id.clone(), mode);
+            }
+            b.id.clone_from(&a.id);
+        }
+        Some(old)
+    }
+
     fn default_root(&self) -> Result<PathBuf, AppError> {
         #[cfg(test)]
         let home = self
@@ -278,18 +309,28 @@ impl Grants {
         if name == "team_save" {
             let args: TeamArgs = serde_json::from_value(args).map_err(|_| invalid())?;
             let project = self.project(run, args.project_id.as_deref())?;
-            let team = build_roster(run, args, project)?;
+            let mut team = build_roster(run, args, project)?;
+            let repeated = self
+                .resume_roster(&state, &mut team)
+                .is_some_and(|old| old.members.len() == team.members.len());
             let key = team.id.clone();
-            let next = store.apply(Mutation {
-                expected_revision,
-                command: Command::SaveTeam { team },
-            })?;
+            let next = if repeated {
+                state
+            } else {
+                store
+                    .apply(Mutation {
+                        expected_revision,
+                        command: Command::SaveTeam { team },
+                    })?
+                    .into()
+            };
             let team = next
                 .teams
                 .iter()
                 .find(|t| t.id == key)
                 .ok_or_else(invalid)?;
             self.approved.insert(fingerprint(team)?);
+            self.pending_team = Some(key.clone());
             let members = team
                 .members
                 .iter()
@@ -401,6 +442,9 @@ impl Grants {
             let _ = fs::remove_dir(path);
         }
         let next = next?;
+        if self.pending_team == args.team_id {
+            self.pending_team = None;
+        }
         if let Some(team) = next
             .teams
             .iter()
@@ -1065,6 +1109,71 @@ mod tests {
             .finish_chat(&run.id, ChatStatus::Completed, "")
             .unwrap();
         assert!(make(&mut store, "late", "a").is_err());
+    }
+
+    #[test]
+    fn retrying_or_completing_an_unused_team_keeps_one_roster_and_stable_ids() {
+        let (_dir, mut store, run) = setup();
+        let mut grants = Grants::default();
+        let first = json!({"name":"核对","members":[{"name":"甲","promptMode":"replace"}]});
+        let both =
+            json!({"name":"核对","members":[{"name":"甲","promptMode":"replace"},{"name":"乙"}]});
+        let (one, rev) = grants
+            .save(&mut store, &run, "team_save", first.clone())
+            .unwrap();
+        let repeated = grants
+            .save(&mut store, &run, "team_save", first.clone())
+            .unwrap();
+        assert_eq!(repeated, (one.clone(), rev));
+        let (two, _) = grants
+            .save(&mut store, &run, "team_save", both.clone())
+            .unwrap();
+        assert_eq!(one["teamId"], two["teamId"]);
+        assert_eq!(one["members"][0], two["members"][0]);
+        let state = store.snapshot().unwrap();
+        assert_eq!(state.teams.len(), 1);
+        assert_eq!(state.teams[0].members.len(), 2);
+        assert_eq!(
+            state.teams[0].preset.modes[one["members"][0]["id"].as_str().unwrap()],
+            PromptMode::Replace
+        );
+        grants.save(&mut store, &run, "task_create", json!({
+            "teamId":two["teamId"],"title":"核对名单","mode":"create","goal":"测试","startAll":true
+        })).unwrap();
+        let (another, _) = grants.save(&mut store, &run, "team_save", both).unwrap();
+        assert_ne!(another["teamId"], two["teamId"]);
+        let (new_run, _) = Grants::default()
+            .save(&mut store, &run, "team_save", first)
+            .unwrap();
+        assert_ne!(new_run["teamId"], one["teamId"]);
+        assert_eq!(store.snapshot().unwrap().teams.len(), 3);
+    }
+
+    #[test]
+    fn roster_retry_does_not_replace_user_edits_or_change_existing_members() {
+        let (_dir, mut store, run) = setup();
+        let mut grants = Grants::default();
+        let a = json!({"name":"核对","members":[{"name":"甲"}]});
+        let b = json!({"name":"核对","members":[{"name":"乙"}]});
+        let (one, _) = grants.save(&mut store, &run, "team_save", a).unwrap();
+        let (two, rev) = grants
+            .save(&mut store, &run, "team_save", b.clone())
+            .unwrap();
+        assert_ne!(one["teamId"], two["teamId"]);
+        let mut edited = store.snapshot().unwrap().teams[1].clone();
+        edited.preset.shared = "由用户补充".into();
+        store
+            .apply(Mutation {
+                expected_revision: rev,
+                command: Command::SaveTeam {
+                    team: edited.clone(),
+                },
+            })
+            .unwrap();
+        let (three, _) = grants.save(&mut store, &run, "team_save", b).unwrap();
+        assert_ne!(two["teamId"], three["teamId"]);
+        assert_eq!(store.snapshot().unwrap().teams[1], edited);
+        assert_eq!(store.snapshot().unwrap().teams.len(), 3);
     }
 
     #[test]

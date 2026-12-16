@@ -101,21 +101,13 @@ pub(super) fn cline(
         .arg(profile)
         .arg("--data-dir")
         .arg(data)
-        .args([
-            "--json",
-            "--provider",
-            "anthropic",
-            "--model",
-            model,
-            "--auto-approve",
-            if member.permission == PermissionMode::Full || edit {
-                "true"
-            } else {
-                "false"
-            },
-        ]);
+        .args(["--json", "--provider", "anthropic", "--model", model]);
     if member.permission != PermissionMode::Full && !edit {
+        // 显式关闭全部自动确认也会禁止无终端的 read_files。计划模式保留只读工具的原生策略。
         command.arg("--plan");
+        super::native_tools::cline_read_only(profile, command)?;
+    } else {
+        command.args(["--auto-approve", "true"]);
     }
     if !member.prompt.is_empty() {
         command.arg("--system").arg(&member.prompt);

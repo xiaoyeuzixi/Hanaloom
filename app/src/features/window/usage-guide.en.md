@@ -45,7 +45,7 @@ You can assign responsibilities or let members agree on them. **With moderator**
 
 In **Plan then Build**, the team agrees on the design, steps, responsibilities, and acceptance criteria. Click the progress indicator above the message box to see the plan, who has read it, and any objections. When everyone agrees, click **Approve plan and build** once to start. To request changes, add your requirements in the same chat and let the team revise and review the plan.
 
-Discussions have no fixed number of rounds or overall time limit. If five minutes pass without new participation, reading, a decision, or a resolved objection, the discussion pauses and explains why. Teammates can invite back a disconnected member or someone who left before responding. If they cannot rejoin within 90 seconds, the discussion pauses. History and the existing plan are preserved. Teammates cannot wake a member you stopped manually.
+Discussions have no fixed number of rounds or overall time limit. If five minutes pass without new participation, reading, a decision, or a resolved objection, the discussion pauses and explains why. Teammates can invite someone back after a failed or interrupted run, or if they left before responding. The team shares five wake attempts per member. If they cannot rejoin within 90 seconds, the discussion pauses. History and the existing plan are preserved. Teammates cannot wake a member you stopped manually.
 
 Open **View plan** to read the original text. Adjust assignments in **Members and permissions** if needed. Approval starts work with the selected roster and allows project edits by default. Without a linked project, Hanaloom creates one under `Hanaloom/Projects` in your home folder. The original discussion stays read-only.
 

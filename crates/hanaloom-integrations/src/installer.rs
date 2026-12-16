@@ -74,11 +74,6 @@ pub const PACKAGES: &[Package] = &[
         bin: "auggie",
     },
     Package {
-        runtime: "kilo",
-        npm: "@kilocode/cli",
-        bin: "kilo",
-    },
-    Package {
         runtime: "kimiCode",
         npm: "@moonshot-ai/kimi-code",
         bin: "kimi",

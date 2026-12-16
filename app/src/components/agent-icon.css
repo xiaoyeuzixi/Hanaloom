@@ -26,11 +26,10 @@
   .agent-icon:is(
     [data-runtime="cline"],
     [data-runtime="pi"],
-    [data-runtime="kilo"],
     [data-runtime="openCode"],
     [data-runtime="copilotCli"]
   ) {
-  /* 这五份原始素材是黑色轮廓，暗色主题使用白色轮廓。 */
+  /* 黑色轮廓素材在暗色主题中反白。 */
   filter: invert(1);
 }
 .agent-monogram {

@@ -232,6 +232,9 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
   };
   const profiles = [...inventory.profiles, ...loginProfiles(accountRows)];
   const selectableRuntimes = runtimes.filter((r) => !disabledRuntimes.includes(r.id));
+  const toolModels = (snapshot?.toolModels ?? []).filter((binding) =>
+    runtimes.some((runtime) => runtime.id === binding.runtimeId),
+  );
   return {
     revision: snapshot?.revision,
     modelDraft,
@@ -241,7 +244,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
       selectableRuntimes,
       profiles,
       snapshot?.providers ?? [],
-      snapshot?.toolModels ?? [],
+      toolModels,
       new Set(snapshot?.toolOperations.filter((op) => !op.finished).map((op) => op.runtimeId)),
     ),
     accountRows,
@@ -259,7 +262,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     extensions: snapshot?.extensions ?? [],
     teams: snapshot?.teams ?? [],
     hanaloomTools: snapshot?.desktopTools.hanaloomTools ?? true,
-    toolModels: snapshot?.toolModels ?? [],
+    toolModels,
     modelSettings: snapshot?.modelSettings ?? [],
     catalogEntries: snapshot?.presetCatalog?.presets ?? reasoningPresets,
     presetMatches: presetIndex && presetIndex.key === presetKey ? presetIndex.matches : {},

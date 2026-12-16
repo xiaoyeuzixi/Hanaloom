@@ -170,7 +170,7 @@ pub(super) fn view(s: &mut Store, query: StateQuery) -> Result<Value, AppError> 
         "id":p.id,"name":p.name,"protocol":p.protocol,"models":p.models.iter().map(|m|&m.id).collect::<Vec<_>>()
     })).collect::<Vec<_>>();
         result["providers"] = json!(providers);
-        result["toolModels"] = json!(data.tool_models);
+        result["toolModels"] = json!(data.active_tool_models().collect::<Vec<_>>());
         result["modelSettings"] = json!(data.model_settings);
     }
     if include(Section::Settings) {

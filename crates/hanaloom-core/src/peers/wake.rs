@@ -54,10 +54,10 @@ impl ChatRun {
             && !self.has_newer_run(db)?)
     }
 
+    /// 队友显式恢复原成员与重发上游请求相互独立，不按错误码筛选。
     pub fn wake_available(&self) -> bool {
         self.review_pause.is_none()
-            && (self.status == ChatStatus::Interrupted
-                || (self.status == ChatStatus::Failed && self.model_connection_failed))
+            && matches!(self.status, ChatStatus::Failed | ChatStatus::Interrupted)
             && self.wake_count.unwrap_or_default() < MAX_AGENT_WAKES
     }
 
@@ -110,7 +110,7 @@ impl ChatRun {
         if !self.wake_available() && !review {
             return Err(AppError::new(
                 "wake_unavailable",
-                "仅可唤醒连接故障、异常中断或尚未对当前方案表态就离开的队友。已停止的成员不会重启。",
+                "可唤醒运行失败、中断或尚未对当前方案表态就离开的队友。已停止的成员不会重启。",
             ));
         }
         Ok(())
@@ -231,7 +231,7 @@ impl Store {
             |row| row.get(0),
         )?;
         target.message = label.clone();
-        target.model_connection_failed = false;
+        target.browser_retry_at_ms = None;
         target.wake_count = Some(count);
         save_run(&tx, &target)?;
         trace(&tx, &target.id, TraceKind::Tool, &label)?;

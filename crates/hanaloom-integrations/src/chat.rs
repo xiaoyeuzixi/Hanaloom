@@ -60,6 +60,8 @@ pub struct PreparedChat {
     endpoint: String,
     pub version: String,
     format: events::Format,
+    // 仅在本轮 MCP 目录确定后才能选择非交互讨论所需的原生权限参数。
+    read_only_option: Option<(&'static str, &'static str)>,
     prompt_prefix: String,
     prompt_argument: Option<&'static str>,
     route: Option<router::Route>,
@@ -550,6 +552,7 @@ impl PreparedChat {
             endpoint,
             version: installation.version.clone(),
             format,
+            read_only_option: None,
             prompt_prefix: String::new(),
             prompt_argument: None,
             route: None,
@@ -646,6 +649,9 @@ impl PreparedChat {
     ) -> Result<(), AppError> {
         on_output(ChatOutput::Activity("正在准备本轮 Agent…"))?;
         self.validate_launch(cancel)?;
+        if let Some((flag, value)) = self.read_only_option {
+            self.command.args([flag, value]);
+        }
         #[cfg(windows)]
         let workspace = {
             if self._profile.restricted() {

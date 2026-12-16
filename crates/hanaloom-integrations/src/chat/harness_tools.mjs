@@ -36,7 +36,7 @@ async function connect(url) {
 
 // Harness 通过命名导出加载扩展。
 export const name = "hanaloom-tools";
-export const inject = ["tools"];
+export const inject = ["tools", "attachments"];
 export async function apply(ctx, { url }) {
   const { tools, request } = await connect(url);
   for (const tool of tools) {
@@ -48,17 +48,23 @@ export async function apply(ctx, { url }) {
       output: {
         schema: { type: "string" },
         render(_args, value) {
-          return JSON.parse(value).map((block) =>
-            block.type === "image"
-              ? { type: "image", mediaType: block.mimeType, data: block.data }
-              : { type: "text", text: block.text },
-          );
+          return JSON.parse(value);
         },
       },
       async execute(args, exec) {
         const result = await request("tools/call", { name: tool.name, arguments: args }, exec.signal);
         if (result.isError) throw new Error(result.content[0]?.text || "Hanaloom 工具执行失败。");
-        return JSON.stringify(result.content);
+        const parts = result.content.map((block) =>
+          block.type === "image"
+            ? { type: "image", mediaType: block.mimeType, data: block.data }
+            : { type: "text", text: block.text },
+        );
+        // Harness 的工具记录只能存附件引用。渲染是同步的，必须在这里先接收预览图。
+        return JSON.stringify(
+          parts.some((part) => part.type === "image")
+            ? await ctx.attachments.admitPromptContent(parts)
+            : parts,
+        );
       },
     });
   }

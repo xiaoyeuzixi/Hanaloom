@@ -252,7 +252,7 @@ pub(super) async fn operate(
                 let provider = providers::find(&snapshot, &provider_id)?;
                 let models = provider.models.iter().skip(offset).take(40).collect::<Vec<_>>();
                 let end = offset.saturating_add(models.len());
-                let runtimes = snapshot.tool_models.iter().filter(|a|a.provider_ids.contains(&provider_id))
+                let runtimes = snapshot.active_tool_models().filter(|a|a.provider_ids.contains(&provider_id))
                     .map(|a|&a.runtime_id).collect::<Vec<_>>();
                 Ok(json!({"revision":snapshot.revision,"providerId":provider.id,"name":provider.name,
                     "protocol":provider.protocol,"authKind":provider.auth_kind,"source":provider.source,

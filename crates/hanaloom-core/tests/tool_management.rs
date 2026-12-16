@@ -1,6 +1,32 @@
 use hanaloom_core::*;
 
 #[test]
+fn retired_tools_are_not_offered_or_assignable_but_saved_settings_survive() {
+    let mut snapshot = Snapshot::default();
+    for runtime in ["codex", "retired-tool"] {
+        snapshot.tool_models.push(ToolModels {
+            runtime_id: runtime.into(),
+            provider_ids: Vec::new(),
+        });
+    }
+    let live: Vec<_> = snapshot.active_tool_models().collect();
+    assert_eq!(live, [&snapshot.tool_models[0]]);
+    assert_eq!(snapshot.tool_models.len(), 2);
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(&dir.path().join("settings.db")).unwrap();
+    let err = store
+        .apply(Mutation {
+            expected_revision: 0,
+            command: Command::AssignToolModels {
+                assignment: snapshot.tool_models.pop().unwrap(),
+            },
+        })
+        .unwrap_err();
+    assert_eq!(err.code, "invalid_assignment");
+    assert_eq!(store.snapshot().unwrap().revision, 0);
+}
+
+#[test]
 fn updates_survive_restart_and_uninstall_keeps_configuration() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("state.db");

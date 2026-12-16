@@ -1312,6 +1312,15 @@ pub(super) mod tests {
     fn failed_output_is_partial_even_if_read_after_deadline() {
         let failed = peer(ChatStatus::Failed);
         assert_eq!(summary(&failed)["detail"], "输出被截断");
+        assert_eq!(summary(&failed)["canWake"], true);
+        assert_eq!(summary(&peer(ChatStatus::Interrupted))["canWake"], true);
+        for status in [
+            ChatStatus::Cancelled,
+            ChatStatus::Paused,
+            ChatStatus::Cancelling,
+        ] {
+            assert_ne!(summary(&peer(status))["canWake"], true);
+        }
         let result = read_result(&failed, Some("草稿".into()), true);
         assert_eq!(result["output"], "草稿");
         assert_eq!(result["partial"], true);

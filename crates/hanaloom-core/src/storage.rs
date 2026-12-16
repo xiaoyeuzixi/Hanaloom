@@ -898,8 +898,7 @@ impl Store {
                 "tool.activated"
             }
             Command::AssignToolModels { mut assignment } => {
-                if assignment.runtime_id.is_empty()
-                    || assignment.runtime_id.len() > 120
+                if crate::agent_adapter(&assignment.runtime_id).is_none()
                     || assignment.provider_ids.len() > 200
                     || assignment.provider_ids.iter().any(|id| {
                         !state
@@ -1205,13 +1204,9 @@ fn assign_provider_tools(
         .iter()
         .any(|p| p.id == provider_id && crate::provider_assignable(p))
         || runtime_ids.len() > 200
-        || runtime_ids.iter().any(|id| {
-            id.is_empty()
-                || id.len() > 164
-                || !id.chars().all(|c| {
-                    c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ':' | '.' | '/' | '@')
-                })
-        })
+        || runtime_ids
+            .iter()
+            .any(|id| crate::agent_adapter(id).is_none())
     {
         return Err(AppError::new(
             "invalid_assignment",

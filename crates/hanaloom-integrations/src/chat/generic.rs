@@ -195,20 +195,10 @@ pub(super) fn build(
             command
                 .env("ZCODE_DATA_BASE_DIR", profile.path())
                 .env("ZCODE_PERSONAL_PROVIDER_CONFIG_FILE", config)
-                .args([
-                    "--output-format",
-                    "stream-json",
-                    "--no-color",
-                    "--mode",
-                    if full {
-                        "yolo"
-                    } else if edit {
-                        // 非交互执行仍保留高风险命令确认，写入范围另外由 Windows 宿主约束。
-                        "guarded"
-                    } else {
-                        "plan"
-                    },
-                ]);
+                .args(["--output-format", "stream-json", "--no-color"]);
+            if full || edit {
+                command.args(["--mode", if full { "yolo" } else { "guarded" }]);
+            }
             if !network {
                 command.args(["--disallowed-tools", "WebFetch,WebSearch"]);
             }
@@ -467,8 +457,7 @@ pub(super) fn build(
                 ));
             }
             let permission = open_code_permissions(full, edit, network);
-            let modern = runtime == "openCode"
-                && semver::Version::parse(&installation.version).is_ok_and(|v| v.major >= 2);
+            let modern = semver::Version::parse(&installation.version).is_ok_and(|v| v.major >= 2);
             let mut config = if modern {
                 json!({"model":format!("hanaloom/{model}"),"providers":{"hanaloom":{"name":"Hanaloom","env":["HANALOOM_MODEL_KEY"],"package":if provider.protocol == ApiProtocol::OpenAiResponses {"@opencode/ai/providers/openai"} else {"@opencode/ai/providers/openai-compatible"},"settings":{"baseURL":endpoint,"apiKey":"{env:HANALOOM_MODEL_KEY}"},"models":{model:{"name":model}}}},"permissions":[{"action":"*","resource":"*","effect":if full {"allow"} else {"deny"}}],"update":"disable"})
             } else {
@@ -485,16 +474,8 @@ pub(super) fn build(
             let path = profile.path().join("config.json");
             write_json(&path, config)?;
             command
-                .env(
-                    if runtime == "kilo" {
-                        "KILO_CONFIG"
-                    } else {
-                        "OPENCODE_CONFIG"
-                    },
-                    path,
-                )
+                .env("OPENCODE_CONFIG", path)
                 .env("OPENCODE_DISABLE_AUTOUPDATE", "true")
-                .env("KILO_DISABLE_AUTOUPDATE", "true")
                 .args(["run", "--format", "json", "--agent", "hanaloom", "--model"])
                 .arg(format!("hanaloom/{model}"));
             if modern {
@@ -504,6 +485,10 @@ pub(super) fn build(
         Format::Codex | Format::Native => unreachable!("独立启动入口在 prepare_runtime 中处理"),
     };
     Ok(PreparedChat {
+        read_only_option: match format {
+            Format::ZCode if !full && !edit => Some(("--mode", "plan")),
+            _ => None,
+        },
         workspace_sandbox: (cfg!(windows) && !full).then(|| member.permission.clone()),
         prompt_prefix: match runtime {
             "copilotCli" | "geminiCli" | "zCode" => member.prompt.clone(),

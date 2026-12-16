@@ -80,7 +80,6 @@ const TOOLS: &[(&str, &str, &str, &str)] = &[
         "vibe",
         "https://github.com/mistralai/mistral-vibe",
     ),
-    ("kilo", "Kilo Code", "kilo", "https://kilo.ai/"),
     (
         "junie",
         "Junie",

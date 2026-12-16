@@ -8,7 +8,7 @@
 
 <p align="center"><strong>在你常用的 Agent 里发起协作，在 Hanaloom 里看见整个团队如何工作。</strong></p>
 <p align="center">
-  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.5"><strong>下载 Windows x64 · BETA.5</strong></a>
+  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.6"><strong>下载 Windows x64 · BETA.6</strong></a>
   &nbsp; · &nbsp; <a href="docs/MCP.md">接入外部 Agent</a>
   &nbsp; · &nbsp; <a href="INSTALL.md">安装与构建</a>
   &nbsp; · &nbsp; <a href="app/src/features/window/usage-guide.md">使用指南</a>
@@ -89,7 +89,7 @@ Codex 和 Claude Code 可以在本机直接启动 Hanaloom 的 `stdio` 服务。
 
 **中英文语音输入（BETA.3 起）** 可以在「设置 → 外观与更新 → 语音输入」中按需开启。安装包不含语音引擎和模型。下载约 136 MiB 并通过校验后，发送键左侧会出现麦克风。点击开始听写，支持中英混说。点对勾将文字放进草稿，按 Esc 放弃本次听写。音频在本机处理，不保存录音。你可以修改文字再发送，移除语音包后麦克风会隐藏。
 
-1. 前往 [BETA.5 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.5)，下载 `Hanaloom_0.1.0-BETA.5_x64-setup.exe`。升级前请备份重要数据，首次启动会自动备份并升级本地数据库。[查看升级说明](INSTALL.md)。
+1. 前往 [BETA.6 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.6)，下载 `Hanaloom_0.1.0-BETA.6_x64-setup.exe`。升级前请备份重要数据。[查看升级说明](INSTALL.md)。
 2. 在「设置 → Agent 工具」检测本机已有的工具，或按提示安装需要的 CLI。支持本机登录的工具可以沿用自己的账号。
 3. 想接入其他模型时，在「模型服务」同一页填写地址和凭据，获取并勾选模型或手动填写型号，选中一个或多个兼容的 Agent，点「添加并分配」。已有服务点「编辑服务」即可补充型号和调整连接。
 4. 新建会话，选择工具、模型和权限。需要读写文件时关联项目，需要协作时打开「新建任务」或在会话里让 Agent 创建团队。
@@ -115,7 +115,7 @@ Hanaloom 不附带模型额度或共享密钥。使用在线模型时，费用�
 
 ### 创作工作台
 
-**BETA.5 已包含创作工作台。** 打开已保存的会话，点击右上角的图层图标。四项功能也可以通过 [MCP 工具 `hanaloom_studio`](docs/MCP.md#创作工作台) 使用。
+打开已保存的会话，点击右上角的图层图标。四项功能也可以通过 [MCP 工具 `hanaloom_studio`](docs/MCP.md#创作工作台) 使用。
 
 - **平行创作与组合**。把同一份项目交给不同模型，各自在可写副本里完成一个版本。并排比较结果，可以选用一个版本的配色、另一个版本的文案，组合为新项目，原件保留。
 - **项目时间旅行**。手动保存项目，或在 Agent 工作结束、项目空闲时自动记录改动。回放执行过程、查看耗时和用量，从过去的节点另开项目，或只还原某个文件的几处改动。
@@ -126,7 +126,7 @@ Hanaloom 不附带模型额度或共享密钥。使用在线模型时，费用�
 
 ### 在同一个项目里使用不同工具
 
-- **Agent 接入**。包含 Codex、Claude Code、DeepSeek Harness、Gemini CLI、Kimi Code、Qwen Code、OpenCode、Kilo、Pi、Cline、CodeBuddy、ZCode 和 GitHub Copilot CLI 的适配代码。各工具支持的登录、协议、模型和权限有所不同，按设置页检测结果选择。
+- **Agent 接入**。支持 Codex、Claude Code、DeepSeek Harness、Gemini CLI、Kimi Code、Qwen Code、OpenCode、Pi、Cline、CodeBuddy、ZCode 和 GitHub Copilot CLI。各工具支持的登录、协议、模型和权限有所不同，按设置页检测结果选择。
 - **自定义模型服务**。支持 OpenAI 兼容的 Chat Completions 和 Responses，以及 Anthropic、Gemini 等协议。随版本提供的模型目录收录 2026 年发布的模型。常见日期后缀可复用同系列参考参数，实际请求保留服务商提供的完整型号。
 - **独立配置**。为团队和成员设置默认提示词、技能、权限与模型。每次会话可以临时追加或替换提示词，开始前可检查生效内容。
 - **会话管理**。关联本地项目，搜索历史、归档会话或导出 Markdown。可查看单次和累计耗时、输入输出 Token、缓存命中与服务报告的额度。

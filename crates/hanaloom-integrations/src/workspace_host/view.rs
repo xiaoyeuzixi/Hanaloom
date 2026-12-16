@@ -171,6 +171,36 @@ fn scan(
     Ok(files)
 }
 
+/// 部分 CLI 会重建终端环境，Windows PowerShell 随后把模块缓存写到工作目录。
+/// 只忽略副本里新出现且文件头匹配的缓存，不修改原项目的同名文件和已有目录。
+fn omit_shell_cache(work: &Path, baseline: &Tree, next: &mut Tree) {
+    let path = Path::new("Microsoft/Windows/PowerShell/ModuleAnalysisCache");
+    if baseline.contains_key(path) || !matches!(next.get(path), Some(Item::File(_))) {
+        return;
+    }
+    let mut magic = [0; 13];
+    if OpenOptions::new()
+        .read(true)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(work.join(path))
+        .and_then(|mut file| file.read_exact(&mut magic))
+        .is_err()
+        || &magic != b"PSMODULECACHE"
+    {
+        return;
+    }
+    next.remove(path);
+    for dir in path.ancestors().skip(1) {
+        if dir.as_os_str().is_empty()
+            || baseline.contains_key(dir)
+            || next.keys().any(|p| p.parent() == Some(dir))
+        {
+            break;
+        }
+        next.remove(dir);
+    }
+}
+
 impl Workspace {
     pub(crate) fn preview_dir(&self) -> &Path {
         &self.work
@@ -235,7 +265,10 @@ impl Workspace {
         } else {
             (&self.root, &self.work)
         };
-        let next = scan(source, None, &mut self.excluded.clone(), cancel)?;
+        let mut next = scan(source, None, &mut self.excluded.clone(), cancel)?;
+        if outgoing {
+            omit_shell_cache(source, &state.baseline, &mut next);
+        }
         let _guard = PUBLISH.lock().map_err(|_| failed())?;
         let paths = transfer::apply(source, target, &state.baseline, &next, cancel)?;
         for path in paths {

@@ -123,7 +123,7 @@ pub fn agent_adapter(runtime: &str) -> Option<AgentAdapter> {
         "qwenCode" => Qwen,
         "zCode" => ZCode,
         "codeBuddy" => CodeBuddy,
-        "openCode" | "kilo" => OpenCode,
+        "openCode" => OpenCode,
         "kimiCode" => Kimi,
         "cline" => Cline,
         "copilotCli" => Copilot,
@@ -326,6 +326,13 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+    /// 历史会话和配置可以保留已下线的工具，但不能再把它作为可用的模型分配返回。
+    pub fn active_tool_models(&self) -> impl Iterator<Item = &crate::ToolModels> {
+        self.tool_models
+            .iter()
+            .filter(|binding| agent_adapter(&binding.runtime_id).is_some())
+    }
+
     pub(crate) fn navigate(&mut self, view: View) {
         self.view = view;
         self.settings_tab = None;
@@ -576,6 +583,16 @@ pub(crate) fn validate_member_edits(
         let existing = previous
             .and_then(|items| items.first())
             .filter(|old| old.id == member.id);
+        // 工具下线后仍可改标题、归档。只有旧会话中完全未变的成员可以保留。
+        if agent_adapter(&member.runtime.0).is_none() {
+            if existing == Some(member) {
+                continue;
+            }
+            return Err(AppError::new(
+                "invalid_runtime",
+                "请选择有效的 Agent 工具。",
+            ));
+        }
         if existing.is_none_or(|old| old.bindings != member.bindings) {
             crate::validate_bindings(snapshot, member)?;
         }
@@ -596,12 +613,6 @@ pub(crate) fn validate_member_edits(
             return Err(AppError::new(
                 "invalid_native_model",
                 "工具与原生模型配置不匹配，请重新选择。",
-            ));
-        }
-        if member.runtime.0.is_empty() || member.runtime.0.len() > 120 {
-            return Err(AppError::new(
-                "invalid_runtime",
-                "请选择有效的 Agent 工具。",
             ));
         }
         if uuid::Uuid::parse_str(&member.id).is_err() {

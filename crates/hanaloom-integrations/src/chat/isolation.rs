@@ -60,6 +60,11 @@ pub(super) fn apply_chat(
     }
     // Python 显式编译也会写入字节码。保留编译能力，缓存随本次运行回收。
     command.env("PYTHONPYCACHEPREFIX", temp.join("pycache"));
+    #[cfg(windows)]
+    command.env(
+        "PSModuleAnalysisCachePath",
+        temp.join("ModuleAnalysisCache"),
+    );
     Ok(())
 }
 
@@ -85,6 +90,11 @@ mod tests {
                     .any(|(key, value)| key == name && value == Some(temp.as_os_str()))
             );
         }
+        #[cfg(windows)]
+        assert!(command.get_envs().any(|(key, value)| {
+            key == "PSModuleAnalysisCachePath"
+                && value == Some(temp.join("ModuleAnalysisCache").as_os_str())
+        }));
         assert!(
             command
                 .get_envs()

@@ -1,10 +1,10 @@
 # Windows 安装和源码更新
 
-从 [Hanaloom BETA.5 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.5)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.5_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
+从 [Hanaloom BETA.6 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.6)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.6_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
 
 已安装官方版的用户可以在「设置 → 外观与更新」中检查更新。手动升级时，请先保存工作并退出 Hanaloom，直接运行新版安装包即可保留原有项目、会话和设置。
 
-**从 BETA.4 升级时请先备份重要数据。** BETA.5 首次打开旧数据库时，会在同一目录生成并校验 `.bak` 备份，然后升级数据库格式。旧版程序无法直接打开升级后的数据库。项目文件请另外备份。
+**升级前请先备份重要数据。** 从 BETA.4 或更早的版本升级时，应用首次打开旧数据库，会在同一目录生成并校验 `.bak` 备份，然后升级数据库格式。旧版程序无法直接打开升级后的数据库。项目文件请另外备份。
 
 安装后可在「设置 → 外观与更新」展开「当前版本更新内容」，离线回看本版说明。从 BETA.5 起，检查到新版本后，下载前即可阅读对应语言的更新说明。
 
@@ -13,7 +13,7 @@
 将安装程序和同一版本的 `SHA256SUMS.txt` 下载到同一目录，在该目录打开 PowerShell。
 
 ```powershell
-$file = 'Hanaloom_0.1.0-BETA.5_x64-setup.exe'
+$file = 'Hanaloom_0.1.0-BETA.6_x64-setup.exe'
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw '校验失败，请停止安装并重新从 GitHub 发布页下载。'

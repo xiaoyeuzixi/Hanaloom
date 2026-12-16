@@ -22,6 +22,37 @@ fn fixture() -> tempfile::TempDir {
 }
 
 #[test]
+fn powershell_cache_stays_local_without_hiding_project_files() {
+    let dir = fixture();
+    let view = prepare(dir.path(), "a");
+    let relative = Path::new("Microsoft/Windows/PowerShell/ModuleAnalysisCache");
+    let cache = view.work.join(relative);
+    fs::create_dir_all(cache.parent().unwrap()).unwrap();
+    fs::write(&cache, b"PSMODULECACHE\x01test").unwrap();
+    view.sync(true, &RUNNING).unwrap();
+    assert!(!view.root.join("Microsoft").exists());
+    assert!(view.published().unwrap().is_empty());
+    fs::write(cache.with_file_name("project.ps1"), b"fixture").unwrap();
+    view.sync(true, &RUNNING).unwrap();
+    assert!(
+        view.root
+            .join(relative)
+            .with_file_name("project.ps1")
+            .exists()
+    );
+    assert!(!view.root.join(relative).exists());
+    fs::write(&cache, b"project data").unwrap();
+    view.sync(true, &RUNNING).unwrap();
+    assert_eq!(fs::read(view.root.join(relative)).unwrap(), b"project data");
+    fs::write(&cache, b"PSMODULECACHE\x01updated").unwrap();
+    view.sync(true, &RUNNING).unwrap();
+    assert_eq!(
+        fs::read(view.root.join(relative)).unwrap(),
+        b"PSMODULECACHE\x01updated"
+    );
+}
+
+#[test]
 fn newly_initialized_git_metadata_is_never_transferred_between_members() {
     let dir = fixture();
     let view = prepare(dir.path(), "a");

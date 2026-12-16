@@ -85,7 +85,7 @@ export function nativeText(text: string): string {
       "No progress for 5 minutes. Still waiting for approval from $1.",
     )
     .replace(
-      /(尚未表态便离开|连接中断)，90 秒内未能重新加入。$/,
+      /(尚未表态便离开|连接中断|运行中断)，90 秒内未能重新加入。$/,
       " did not rejoin within 90 seconds.",
     )
     .replace(/ 已停止，无法完成全员复核。$/, " stopped. The team review cannot finish.")

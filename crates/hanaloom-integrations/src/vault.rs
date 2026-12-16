@@ -45,13 +45,50 @@ pub fn remove(id: &str) -> Result<(), AppError> {
 
 #[cfg(windows)]
 fn remove_from(service: &str, id: &str) -> Result<(), AppError> {
-    match keyring::Entry::new(service, id).and_then(|e| e.delete_credential()) {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(_) => Err(AppError::new(
-            "credential_store",
-            "Windows 凭据清理未完成。",
-        )),
+    remove_with_retry(|| keyring::Entry::new(service, id)?.delete_credential())
+}
+
+#[cfg(windows)]
+fn remove_with_retry(mut delete: impl FnMut() -> keyring::Result<()>) -> Result<(), AppError> {
+    // 仅在系统暂时无法清理时重试。正常删除和已经不存在都立即返回。
+    for delay in [0, 20, 60] {
+        if delay != 0 {
+            std::thread::sleep(std::time::Duration::from_millis(delay));
+        }
+        if matches!(delete(), Ok(()) | Err(keyring::Error::NoEntry)) {
+            return Ok(());
+        }
     }
+    Err(AppError::new(
+        "credential_store",
+        "Windows 凭据清理未完成。",
+    ))
+}
+
+#[cfg(all(windows, test))]
+#[test]
+fn cleanup_retries_transient_errors_and_stops_on_missing_entries() {
+    let failure = || keyring::Error::PlatformFailure(Box::new(std::io::Error::other("test")));
+    let mut attempts = 0;
+    remove_with_retry(|| {
+        attempts += 1;
+        if attempts == 1 {
+            Err(failure())
+        } else {
+            Err(keyring::Error::NoEntry)
+        }
+    })
+    .unwrap();
+    assert_eq!(attempts, 2);
+    attempts = 0;
+    assert!(
+        remove_with_retry(|| {
+            attempts += 1;
+            Err(failure())
+        })
+        .is_err()
+    );
+    assert_eq!(attempts, 3);
 }
 
 #[cfg(not(windows))]

@@ -198,7 +198,7 @@
   "团队已经结束或正在整理结论，未发送这条补充。请在原会话继续。": "The team finished or is wrapping up. Your follow-up was not sent. Continue in the original chat.",
   "该成员已用完本次任务的 5 次唤醒机会。": "This member has used all 5 wake attempts for this task.",
   "请先取回该成员的最新制作结果，再附上具体缺陷和复现方法。已停止或未交付的成员不会启动。": "Retrieve the member’s latest result first, then describe the defect and how to reproduce it. Members who stopped or haven’t delivered will not start.",
-  "仅可唤醒连接故障、异常中断或尚未对当前方案表态就离开的队友。已停止的成员不会重启。": "Only teammates who disconnected, were interrupted, or left before responding to the plan can be woken. Manually stopped teammates stay stopped.",
+  "可唤醒运行失败、中断或尚未对当前方案表态就离开的队友。已停止的成员不会重启。": "You can wake teammates whose runs failed or were interrupted, or who left before responding to the current plan. Manually stopped teammates stay stopped.",
   "成员状态或设置已经变化，请重新查看队友状态。": "The member’s status or settings changed. Check the roster again.",
   "预设目录的格式、型号或来源无效，当前目录仍可使用。": "The preset catalog has an invalid format, model, or source. The current catalog is still available.",
   "更新源提供了旧版本或同版本的不同内容，已保留当前目录。": "The update source returned an older version or different content for the same version. The current catalog was kept.",

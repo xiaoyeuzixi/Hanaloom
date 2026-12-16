@@ -240,10 +240,13 @@ impl ChatService {
         notify: Notify,
         external_epoch: Option<u64>,
     ) -> Result<Guard, AppError> {
-        let (settings, mode) = self.with_store(|s| {
+        let (settings, mode, host_continuation) = self.with_store(|s| {
             let state = s.dispatch_snapshot()?;
             let task = state.task(run.root_session());
-            Ok((state.desktop_tools, task.map(|t| t.mode)))
+            let host_continuation = run.team_continuation == Some(true)
+                && run.peer.is_none()
+                && task.and_then(|t| t.host_id.as_ref()) == Some(&run.member.id);
+            Ok((state.desktop_tools, task.map(|t| t.mode), host_continuation))
         })?;
         // 用户交给主会话的具体窗口、标签页不会转交给协作者。
         let shared = run.peer.is_none() && !run.independent;
@@ -309,7 +312,6 @@ impl ChatService {
                     .collect::<Vec<_>>())
             })?
         };
-        let guide = guide(run, &catalog, &teammates, mode);
         let unavailable = || AppError::new("tools_start", "无法启动本次会话的本机工具服务。");
         let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).map_err(|_| unavailable())?;
         listener.set_nonblocking(true).map_err(|_| unavailable())?;
@@ -321,9 +323,11 @@ impl ChatService {
         prepared.mount_tools(
             &url,
             &token,
-            &catalog,
+            &mut catalog,
             run.member.permission == hanaloom_core::PermissionMode::ReadOnly,
+            host_continuation,
         )?;
+        let guide = guide(run, &catalog, &teammates, mode);
         let cursors = if single {
             super::MessageCursors::default()
         } else {

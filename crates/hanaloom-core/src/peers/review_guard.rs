@@ -90,7 +90,7 @@ impl ReviewGuard {
                     let state = if run.status == ChatStatus::Completed {
                         "尚未表态便离开"
                     } else {
-                        "连接中断"
+                        "运行中断"
                     };
                     return Some(format!("{name}{state}，90 秒内未能重新加入。"));
                 }

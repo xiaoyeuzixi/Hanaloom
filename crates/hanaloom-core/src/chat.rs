@@ -148,9 +148,6 @@ pub struct ChatRun {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional, type = "number")]
     pub browser_retry_at_ms: Option<u64>,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    #[ts(skip)]
-    pub(crate) model_connection_failed: bool,
     /// 同一任务成员的唤醒计数由所有队友共享，网络重连不占用它。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -633,7 +630,6 @@ impl Store {
             runtime_version,
             resolved_model,
             browser_retry_at_ms: None,
-            model_connection_failed: false,
             wake_count: None,
             wake_after: None,
             review_pause: None,
@@ -817,9 +813,11 @@ impl Store {
             } else if run.status == ChatStatus::Cancelling {
                 ChatStatus::Cancelled
             } else if status == ChatStatus::Failed
-                && failure.is_some_and(|error| error.code == "run_timeout")
+                && failure.is_some_and(|error| {
+                    matches!(error.code.as_str(), "run_timeout" | "route_length")
+                })
             {
-                // 无进展超时会终止整个 CLI。按中断结算，允许原队友显式唤醒。
+                // 上游截断的工具参数不能执行，也不能原样重发。保留原因，由原队友决定是否唤醒。
                 ChatStatus::Interrupted
             } else {
                 status
@@ -832,16 +830,12 @@ impl Store {
                 message.chars().take(300).collect()
             };
             if run.status == ChatStatus::Failed {
-                run.model_connection_failed = run.review_pause.is_none()
-                    && failure.is_some_and(AppError::model_connection_failed);
                 run.browser_retry_at_ms = failure
                     .filter(|e| e.code == "browser_rate_limited")
                     .and_then(|e| e.retry_at_ms);
             }
-            if matches!(
-                run.status,
-                ChatStatus::Cancelled | ChatStatus::Failed | ChatStatus::Paused
-            ) && let Some(text) = preview.filter(|text| !text.trim().is_empty())
+            if run.status != ChatStatus::Completed
+                && let Some(text) = preview.filter(|text| !text.trim().is_empty())
             {
                 tx.execute(
                     "INSERT INTO chat_entries(session_id,run_id,role,text)

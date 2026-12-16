@@ -1,5 +1,39 @@
 use super::*;
 
+#[test]
+fn retired_member_can_be_preserved_but_not_selected_for_new_work() {
+    let (dir, mut store) = db();
+    let mut session = input().session;
+    session.members[0].runtime = RuntimeKind("retired-tool".into());
+    let save = |s: &Session| Command::SaveSession { session: s.clone() };
+    assert_eq!(
+        change(&mut store, save(&session)).unwrap_err().code,
+        "invalid_runtime"
+    );
+    drop(store);
+    // 模拟升级前保存的会话。已退役工具不再通过新建入口写入。
+    let path = dir.path().join("chat.db");
+    let connection = rusqlite::Connection::open(&path).unwrap();
+    connection
+        .execute(
+            "UPDATE app_state SET payload=json_set(payload,'$.sessions',json_array(json(?1)))",
+            [serde_json::to_string(&session).unwrap()],
+        )
+        .unwrap();
+    drop(connection);
+    let mut store = Store::open(&path).unwrap();
+    session.title = "保留旧记录".into();
+    change(&mut store, save(&session)).unwrap();
+    session.members[0].prompt.push('。');
+    assert_eq!(
+        change(&mut store, save(&session)).unwrap_err().code,
+        "invalid_runtime"
+    );
+    session.members[0].runtime = RuntimeKind("codex".into());
+    change(&mut store, save(&session)).unwrap();
+    assert_eq!(store.snapshot().unwrap().sessions, [session]);
+}
+
 fn queued(root: &str, text: &str) -> QueueEdit {
     QueueEdit {
         session_id: root.into(),
@@ -1786,7 +1820,7 @@ fn recovering_one_reviewer_does_not_restart_the_other_reviewers_deadline() {
     assert!(!tick(&mut store, 99));
     assert!(tick(&mut store, 100));
     let cause = store.chat_run(root).unwrap().unwrap().review_pause.unwrap();
-    assert!(cause.contains("动画连接中断") && !cause.contains("审阅者"));
+    assert!(cause.contains("动画运行中断") && !cause.contains("审阅者"));
 }
 
 #[test]
@@ -1933,18 +1967,22 @@ fn initial_contributions_count_once_but_repeated_chatter_never_keeps_the_team_ru
 }
 
 #[test]
-fn watchdog_interruption_can_be_woken_but_a_tool_error_or_user_stop_cannot() {
+fn watchdog_and_failed_tools_can_resume_but_a_user_stop_takes_precedence() {
     let (_dir, mut store) = db();
     let (root, worker, review) = wake_team(&mut store);
     let rev = store.snapshot().unwrap().revision;
-    let fail = |store: &mut Store, id: &str, code: &str| {
+    let fail = |store: &mut Store, id: &str, code: &str, preview: Option<&str>| {
         let err = AppError::new(code, "工具或模型没有继续输出");
         store
-            .finish_chat_with_preview(id, ChatStatus::Failed, &err.message, None, Some(&err))
+            .finish_chat_with_preview(id, ChatStatus::Failed, &err.message, preview, Some(&err))
             .unwrap()
     };
-    let timeout = fail(&mut store, &worker.id, "run_timeout");
+    let preview = "已核对第一处变更";
+    let timeout = fail(&mut store, &worker.id, "run_timeout", Some(preview));
     assert_eq!(timeout.status, ChatStatus::Interrupted);
+    let page = store.chat_page(&worker.session_id, None).unwrap();
+    let partial = page.entries.last().unwrap();
+    assert_eq!(partial.text, preview);
     assert!(
         store
             .agent_target(&root.id, "制作")
@@ -1956,12 +1994,99 @@ fn watchdog_interruption_can_be_woken_but_a_tool_error_or_user_stop_cannot() {
     assert_eq!(resumed.wake_count, Some(1));
     assert_eq!(resumed.member, worker.member);
     store.cancel_chat(&worker.id).unwrap();
-    let cancelled = fail(&mut store, &worker.id, "run_timeout");
+    assert!(store.wake_target(&root.id, "制作").is_err());
+    let cancelled = fail(
+        &mut store,
+        &worker.id,
+        "run_timeout",
+        Some("已核对第二处变更"),
+    );
     assert_eq!(cancelled.status, ChatStatus::Cancelled);
     assert!(!cancelled.wake_available());
-    let local = fail(&mut store, &review.id, "tool_failed");
+    let page = store.chat_page(&worker.session_id, None).unwrap();
+    assert_eq!(page.entries.last().unwrap().text, "已核对第二处变更");
+    let local = fail(&mut store, &review.id, "tool_failed", None);
     assert_eq!(local.status, ChatStatus::Failed);
-    assert!(!local.wake_available());
+    assert!(local.wake_available());
+    assert_eq!(
+        store.wake_agent(&root.id, &local, rev).unwrap().run.id,
+        review.id
+    );
+}
+
+#[test]
+fn any_abnormal_exit_shares_the_same_wake_budget_without_an_error_code_allowlist() {
+    let (_dir, mut store) = db();
+    let (root, worker, review) = wake_team(&mut store);
+    let rev = store.snapshot().unwrap().revision;
+    for (i, code) in ["client_exit", "route_length", "tool_failed", "unknown", ""]
+        .into_iter()
+        .enumerate()
+    {
+        let error = AppError::new(code, "保留这次中断的原因");
+        let failed = store
+            .finish_chat_with_preview(
+                &worker.id,
+                ChatStatus::Failed,
+                &error.message,
+                Some("保留中断前的内容"),
+                (!code.is_empty()).then_some(&error),
+            )
+            .unwrap();
+        let sender = if i % 2 == 0 { &review } else { &root };
+        let target = store.wake_target(&sender.id, "制作").unwrap();
+        assert_eq!(target.message, error.message);
+        assert_eq!(target.id, failed.id);
+        let resumed = store.wake_agent(&sender.id, &target, rev).unwrap().run;
+        assert_eq!(resumed.wake_count, Some(i as u8 + 1));
+        assert_eq!(resumed.session_id, worker.session_id);
+        assert_eq!(resumed.member, worker.member);
+        assert!(!resumed.wake_available());
+    }
+    let stopped = store
+        .finish_chat(&worker.id, ChatStatus::Interrupted, "退出")
+        .unwrap();
+    assert!(!stopped.wake_available());
+    for sender in [&root, &review] {
+        assert_eq!(
+            store.wake_target(&sender.id, "制作").unwrap_err().code,
+            "wake_limit"
+        );
+    }
+}
+
+#[test]
+fn truncated_model_output_can_be_resumed_by_a_peer_without_replaying_the_request() {
+    let (_dir, mut store) = db();
+    let (root, worker, review) = wake_team(&mut store);
+    let rev = store.snapshot().unwrap().revision;
+    let error = AppError::new("route_length", "上游截断，工具未执行");
+    assert!(!error.model_connection_failed());
+    let interrupt = |store: &mut Store| {
+        store
+            .finish_chat_with_preview(
+                &worker.id,
+                ChatStatus::Failed,
+                &error.message,
+                Some("已确认接口"),
+                Some(&error),
+            )
+            .unwrap()
+    };
+    let interrupted = interrupt(&mut store);
+    assert_eq!(interrupted.status, ChatStatus::Interrupted);
+    assert_eq!(interrupted.message, error.message);
+    assert!(interrupted.wake_available());
+    assert_eq!(interrupted.wake_count, None);
+    let resumed = store.wake_agent(&review.id, &interrupted, rev).unwrap().run;
+    assert_eq!(resumed.id, worker.id);
+    assert_eq!(resumed.member, worker.member);
+    assert_eq!(resumed.wake_count, Some(1));
+    assert!(store.wake_agent(&root.id, &interrupted, rev).is_err());
+    store.cancel_chat(&worker.id).unwrap();
+    let stopped = interrupt(&mut store);
+    assert_eq!(stopped.status, ChatStatus::Cancelled);
+    assert!(!stopped.wake_available());
 }
 
 #[test]
