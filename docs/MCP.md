@@ -104,7 +104,7 @@ claude mcp add --transport stdio --scope local hanaloom -- $hanaloom.command --m
 
 ## 创作工作台
 
-在包含创作工作台的源码构建中，外部客户端只需要一个 `hanaloom_studio` 工具。请先从 `tools/list` 确认已安装版本支持此工具。每次传入 `sessionId`，并在 `query` 和 `action` 中二选一。写入还需「允许协作」和刚读取的 `expectedRevision`。
+从 BETA.5 起，外部客户端可以通过 `hanaloom_studio` 使用创作工作台的四项功能。请先从 `tools/list` 确认已安装版本支持此工具。每次传入 `sessionId`，并在 `query` 和 `action` 中二选一。写入还需「允许协作」和刚读取的 `expectedRevision`。
 
 | 目的 | 调用顺序 |
 | --- | --- |

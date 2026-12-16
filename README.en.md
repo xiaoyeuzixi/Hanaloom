@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Start a task in your favorite agent. See the whole team at work in Hanaloom.</strong></p>
 <p align="center">
-  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.4"><strong>Download for Windows x64 · BETA.4</strong></a>
+  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.5"><strong>Download for Windows x64 · BETA.5</strong></a>
   &nbsp; · &nbsp; <a href="#connect-your-agent-to-hanaloom">Connect via MCP</a>
   &nbsp; · &nbsp; <a href="#getting-started">Get started</a>
   &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
@@ -89,7 +89,7 @@ Here's one way to staff a dashboard project. You can also let the agents decide 
 
 ## Getting started
 
-1. Download `Hanaloom_0.1.0-BETA.4_x64-setup.exe` from the [BETA.4 release page](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.4). For your first run with the BETA, choose a project you can restore from a backup or Git.
+1. Download `Hanaloom_0.1.0-BETA.5_x64-setup.exe` from the [BETA.5 release page](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.5). Back up important data before upgrading. On first launch, Hanaloom backs up and migrates the local database. Older versions cannot open the upgraded database directly. See the [installation guide](INSTALL.md).
 2. In **Settings → Agent tools**, detect existing tools or follow the prompts to install a CLI. Where supported, use the account you already use with that CLI.
 3. To add a provider, open **Model services**. Enter the endpoint and credentials, fetch and select models or enter model IDs manually, then select compatible agents. Choose **Add and assign**. Use **Edit service** to update the connection or add models later.
 4. Start a conversation and choose a tool, model, and access level. Link a project for file access. For collaborative work, open **New task** or ask your agent to create a team.
@@ -119,7 +119,7 @@ Where supported, you can add a moderator to coordinate work and summarize result
 
 ### Creative studio
 
-**Available in the source build. The BETA.4 installer does not include it yet.** [Build from source](INSTALL.md), open a saved chat, and select the layers icon in the upper right. External clients can use all four features through [the `hanaloom_studio` MCP tool](docs/MCP.md#创作工作台).
+**Creative studio is included in BETA.5.** Open a saved chat and select the layers icon in the upper right. External clients can use all four features through [the `hanaloom_studio` MCP tool](docs/MCP.md#创作工作台).
 
 - **Parallel creation and composition.** Give several models the same starting files and a writable copy each. Compare their results side by side, select the colors from one version and the copy from another, and save a new project while keeping the originals.
 - **Project time travel.** Save snapshots manually or capture changes automatically when an agent finishes and the project is idle. Replay events, review elapsed time and usage, fork a snapshot, or restore selected changes within a file.
