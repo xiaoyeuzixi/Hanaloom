@@ -318,7 +318,12 @@ impl ChatService {
             listener.local_addr().map_err(|_| unavailable())?
         );
         let token = uuid::Uuid::new_v4().to_string();
-        prepared.mount_tools(&url, &token)?;
+        prepared.mount_tools(
+            &url,
+            &token,
+            &catalog,
+            run.member.permission == hanaloom_core::PermissionMode::ReadOnly,
+        )?;
         let cursors = if single {
             super::MessageCursors::default()
         } else {

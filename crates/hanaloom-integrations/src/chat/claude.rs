@@ -2,16 +2,16 @@ use hanaloom_core::PermissionMode;
 use serde_json::Value;
 use std::process::Command;
 
-/// 预批准终端调用不改变内置工具目录。范围由外层受限进程统一执行。
+/// 默认只读仍使用计划模式。挂载团队通信后才用更窄的原生工具白名单替代它。
 pub(super) fn configure(command: &mut Command, mode: &PermissionMode, network: bool) {
+    let mut settings = serde_json::json!({});
     if cfg!(windows) {
-        command
-            .env("CLAUDE_CODE_USE_POWERSHELL_TOOL", "1")
-            .args(["--settings", r#"{"defaultShell":"powershell"}"#]);
+        command.env("CLAUDE_CODE_USE_POWERSHELL_TOOL", "1");
+        settings["defaultShell"] = "powershell".into();
     }
     match mode {
         PermissionMode::ReadOnly => {
-            command.args(["--permission-mode", "plan"]);
+            settings["permissions"]["defaultMode"] = "plan".into();
         }
         PermissionMode::Workspace => {
             command.args([
@@ -25,7 +25,24 @@ pub(super) fn configure(command: &mut Command, mode: &PermissionMode, network: b
             command.arg("--dangerously-skip-permissions");
         }
     }
+    if settings != serde_json::json!({}) {
+        command.arg("--settings").arg(settings.to_string());
+    }
     exclude_tools(command, network);
+}
+
+/// Claude 的计划模式拒绝所有有副作用的 MCP 调用，包括发言和表态。
+/// dontAsk 拒绝未获批准的操作，原生目录只保留读取和查找，不授予终端或编辑能力。
+pub(super) fn allow_discussion(command: &mut Command, names: &[&str]) {
+    let allowed = names
+        .iter()
+        .map(|name| format!("mcp__hanaloom__{name}"))
+        .collect::<Vec<_>>()
+        .join(",");
+    command
+        .args(["--permission-mode", "dontAsk", "--tools", "Read,Glob,Grep"])
+        .arg("--allowedTools")
+        .arg(allowed);
 }
 
 pub(super) fn exclude_tools(command: &mut Command, network: bool) {
