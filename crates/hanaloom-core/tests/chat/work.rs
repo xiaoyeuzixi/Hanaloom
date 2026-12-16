@@ -1933,6 +1933,38 @@ fn initial_contributions_count_once_but_repeated_chatter_never_keeps_the_team_ru
 }
 
 #[test]
+fn watchdog_interruption_can_be_woken_but_a_tool_error_or_user_stop_cannot() {
+    let (_dir, mut store) = db();
+    let (root, worker, review) = wake_team(&mut store);
+    let rev = store.snapshot().unwrap().revision;
+    let fail = |store: &mut Store, id: &str, code: &str| {
+        let err = AppError::new(code, "工具或模型没有继续输出");
+        store
+            .finish_chat_with_preview(id, ChatStatus::Failed, &err.message, None, Some(&err))
+            .unwrap()
+    };
+    let timeout = fail(&mut store, &worker.id, "run_timeout");
+    assert_eq!(timeout.status, ChatStatus::Interrupted);
+    assert!(
+        store
+            .agent_target(&root.id, "制作")
+            .unwrap()
+            .wake_available()
+    );
+    let resumed = store.wake_agent(&root.id, &timeout, rev).unwrap().run;
+    assert_eq!(resumed.id, worker.id);
+    assert_eq!(resumed.wake_count, Some(1));
+    assert_eq!(resumed.member, worker.member);
+    store.cancel_chat(&worker.id).unwrap();
+    let cancelled = fail(&mut store, &worker.id, "run_timeout");
+    assert_eq!(cancelled.status, ChatStatus::Cancelled);
+    assert!(!cancelled.wake_available());
+    let local = fail(&mut store, &review.id, "tool_failed");
+    assert_eq!(local.status, ChatStatus::Failed);
+    assert!(!local.wake_available());
+}
+
+#[test]
 fn explicit_wake_shares_five_attempts_across_peers_and_retains_inbox_and_role() {
     let (dir, mut store) = db();
     let (root, worker, review) = wake_team(&mut store);

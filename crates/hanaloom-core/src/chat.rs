@@ -816,6 +816,11 @@ impl Store {
                 ChatStatus::Paused
             } else if run.status == ChatStatus::Cancelling {
                 ChatStatus::Cancelled
+            } else if status == ChatStatus::Failed
+                && failure.is_some_and(|error| error.code == "run_timeout")
+            {
+                // 无进展超时会终止整个 CLI。按中断结算，允许原队友显式唤醒。
+                ChatStatus::Interrupted
             } else {
                 status
             };
