@@ -183,18 +183,20 @@ pub(crate) fn no_link(path: &Path) -> Result<std::fs::Metadata, AppError> {
     Ok(metadata)
 }
 
-fn inspect_tree(path: &Path, count: &mut usize, depth: usize) -> Result<(), AppError> {
-    *count += 1;
-    if *count > 100_000 || depth > 128 {
+fn inspect_tree(path: &Path, directories: &mut usize, depth: usize) -> Result<(), AppError> {
+    // 正常的 npm 安装也可能超过十万个条目。每个条目都查链接，仅目录占用遍历预算。
+    if !no_link(path)?.is_dir() {
+        return Ok(());
+    }
+    *directories += 1;
+    if *directories > 100_000 || depth > 128 {
         return Err(AppError::new(
             "unsafe_uninstall",
             "安装目录规模异常，已停止卸载。",
         ));
     }
-    if no_link(path)?.is_dir() {
-        for entry in std::fs::read_dir(path).map_err(file_error)? {
-            inspect_tree(&entry.map_err(file_error)?.path(), count, depth + 1)?;
-        }
+    for entry in std::fs::read_dir(path).map_err(file_error)? {
+        inspect_tree(&entry.map_err(file_error)?.path(), directories, depth + 1)?;
     }
     Ok(())
 }
@@ -260,6 +262,27 @@ pub fn uninstall(data_dir: &Path, installation: &ToolInstallation) -> Result<(),
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn regular_files_do_not_exhaust_the_directory_budget() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::write(root.path().join("entry.js"), b"").unwrap();
+        std::fs::write(root.path().join("package.json"), b"{}").unwrap();
+        let mut directories = 99_999;
+        inspect_tree(root.path(), &mut directories, 0).unwrap();
+        assert_eq!(directories, 100_000);
+        std::fs::create_dir(root.path().join("nested")).unwrap();
+        for (count, depth) in [(99_999, 0), (0, 128)] {
+            let mut visited = count;
+            assert_eq!(
+                inspect_tree(root.path(), &mut visited, depth)
+                    .unwrap_err()
+                    .code,
+                "unsafe_uninstall"
+            );
+        }
+        assert!(root.path().join("entry.js").is_file());
+    }
 
     #[test]
     fn managed_unrecognized_cli_can_request_compatible_version_without_remote_discovery() {
