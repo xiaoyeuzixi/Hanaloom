@@ -8,7 +8,7 @@ use std::{
 use tokio::{process::Command, sync::Mutex};
 
 const VERSION: &str = "1.65.2";
-static INSTALL: Mutex<()> = Mutex::const_new(());
+static INSTALL: Mutex<Option<PathBuf>> = Mutex::const_new(None);
 static PREVIEW_INSTALL: Mutex<()> = Mutex::const_new(());
 
 pub(super) fn node(node: &Path) -> Command {
@@ -42,20 +42,26 @@ pub(super) fn node(node: &Path) -> Command {
 }
 
 pub(super) async fn prepare(data: &Path) -> Result<(PathBuf, PathBuf), AppError> {
-    let node_path = hanaloom_integrations::installer::node_path()?;
-    let _install = INSTALL.lock().await;
+    let mut verified = INSTALL.lock().await;
     let base = data.join("browser-tools");
     let root = base.join(VERSION);
     let package = Path::new("node_modules/playwright-core/index.js");
-    if root.join(package).is_file() {
+    // 磁盘上可能只剩旧驱动。本次启动先核对一次运行环境，之后复用同一路径。
+    if root.join(package).is_file()
+        && let Ok(node_path) = hanaloom_integrations::installer::node_path()
+        && verified.as_ref() == Some(&node_path)
+    {
         return Ok((node_path, root.join(package)));
     }
-    let npm = node_path
-        .parent()
-        .ok_or_else(|| error("无法定位 npm。"))?
-        .join("node_modules/npm/bin/npm-cli.js");
-    if !npm.is_file() {
-        return Err(error("当前 Node.js 安装缺少 npm，请修复安装后重试。"));
+    let directory = data.to_owned();
+    let (node_path, npm) = tokio::task::spawn_blocking(move || {
+        hanaloom_integrations::installer::ensure_node(&directory, &Default::default(), |_, _| {})
+    })
+    .await
+    .map_err(|_| error("准备浏览器运行环境失败，请重试。"))??;
+    *verified = Some(node_path.clone());
+    if root.join(package).is_file() {
+        return Ok((node_path, root.join(package)));
     }
     std::fs::create_dir_all(&base).map_err(|_| error("无法建立浏览器组件目录。"))?;
     let stage = tempfile::tempdir_in(&base).map_err(|_| error("无法准备浏览器组件目录。"))?;

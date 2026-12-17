@@ -1,0 +1,326 @@
+//! 安装时按需准备官方便携版。发现工具时只读文件，不启动程序或联网。
+use super::{io_error, process, unsafe_stage, wait_process};
+use crate::tool_lifecycle::no_link;
+use hanaloom_core::AppError;
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    io::{Cursor, Read, Seek},
+    path::{Path, PathBuf},
+    sync::{
+        Mutex, OnceLock, TryLockError,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
+
+const DIRECTORY: &str = "node-v24.24.0-win-x64";
+const URL: &str = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip";
+// 固定官方 SHASUMS256.txt 中的值，不信任下载时临时返回的校验清单。
+const SHA256: &str = "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc";
+const NPM: &str = "node_modules/npm/bin/npm-cli.js";
+const MAX_BYTES: usize = 48 * 1024 * 1024;
+static PRIVATE: OnceLock<PathBuf> = OnceLock::new();
+static INSTALL: Mutex<()> = Mutex::new(());
+
+/// 桌面和后台进程在检测工具前绑定同一应用数据目录。不会写入系统 PATH。
+pub fn init_node_runtime(data: &Path) {
+    PRIVATE.get_or_init(|| data.join(DIRECTORY));
+}
+
+fn local_node(root: &Path) -> Option<PathBuf> {
+    let node = root.join("node.exe");
+    (owned(root) && no_link(&node).is_ok_and(|m| m.is_file())).then_some(node)
+}
+
+fn owned(root: &Path) -> bool {
+    let marker = root.join(".hanaloom-runtime");
+    no_link(root).is_ok_and(|m| m.is_dir())
+        && no_link(&marker).is_ok_and(|m| m.is_file() && m.len() == SHA256.len() as u64)
+        && fs::read(marker).is_ok_and(|bytes| bytes == SHA256.as_bytes())
+}
+
+pub(super) fn private_node() -> Option<PathBuf> {
+    PRIVATE.get().and_then(|root| local_node(root))
+}
+
+pub fn node_path() -> Result<PathBuf, AppError> {
+    private_node()
+        .or_else(|| {
+            let path = std::env::var_os("PATH")?;
+            std::env::split_paths(&path)
+                .filter(|root| root.is_absolute())
+                .map(|root| root.join(if cfg!(windows) { "node.exe" } else { "node" }))
+                .find(|node| node.is_file())
+        })
+        .ok_or_else(|| {
+            AppError::new(
+                "node_missing",
+                "未找到 Node.js，请在 Agent 工具中重新安装所需工具。",
+            )
+        })
+}
+
+fn cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(AppError::new("cancelled", "工具操作已取消。"));
+    }
+    Ok(())
+}
+
+fn verify(node: &Path, cancel: &AtomicBool) -> Result<PathBuf, AppError> {
+    let npm = node.with_file_name(NPM);
+    if !npm.is_file() {
+        return Err(environment_error());
+    }
+    let mut output = tempfile::tempfile().map_err(io_error)?;
+    let mut command = process(node);
+    // 同一次探测验证 Node 版本、架构以及 npm 的完整依赖，不能只判断文件存在。
+    command
+        .current_dir(node.parent().ok_or_else(environment_error)?)
+        .args(["-e", "if (parseInt(process.versions.node) < 24 || (process.platform === 'win32' && process.arch !== 'x64')) process.exit(1); require(process.argv[1])"])
+        .arg(&npm)
+        .arg("--version")
+        .stdout(output.try_clone().map_err(io_error)?);
+    wait_process(&mut command, cancel, Duration::from_secs(10))?;
+    output.rewind().map_err(io_error)?;
+    let mut version = String::new();
+    output
+        .take(128)
+        .read_to_string(&mut version)
+        .map_err(io_error)?;
+    semver::Version::parse(version.trim()).map_err(|_| environment_error())?;
+    Ok(npm)
+}
+
+fn environment_error() -> AppError {
+    AppError::new(
+        "node_runtime",
+        "未能准备 Node.js 和 npm，请检查磁盘空间和目录权限后重试。",
+    )
+}
+
+fn network_error() -> AppError {
+    AppError::new(
+        "node_download",
+        "无法从 nodejs.org 下载运行环境，请检查网络后重试。",
+    )
+}
+
+fn integrity_error() -> AppError {
+    AppError::new(
+        "node_integrity",
+        "Node.js 下载校验失败，未启用此运行环境。请重试。",
+    )
+}
+
+async fn download() -> Result<Vec<u8>, AppError> {
+    let mut response = crate::http::client()?
+        .get(URL)
+        .timeout(Duration::from_secs(240))
+        .send()
+        .await
+        .map_err(|_| network_error())?
+        .error_for_status()
+        .map_err(|_| network_error())?;
+    let size = response.content_length().unwrap_or_default();
+    if size > MAX_BYTES as u64 {
+        return Err(integrity_error());
+    }
+    let mut bytes = Vec::with_capacity(size as usize);
+    while let Some(chunk) = response.chunk().await.map_err(|_| network_error())? {
+        if bytes.len() + chunk.len() > MAX_BYTES {
+            return Err(integrity_error());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+fn unpack(bytes: Vec<u8>, stage: &Path, cancel: &AtomicBool) -> Result<(), AppError> {
+    cancelled(cancel)?;
+    let hash: String = Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    if hash != SHA256 {
+        return Err(integrity_error());
+    }
+    let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| integrity_error())?;
+    for i in 0..archive.len() {
+        cancelled(cancel)?;
+        let mut entry = archive.by_index(i).map_err(|_| integrity_error())?;
+        if !entry.is_file() {
+            continue;
+        }
+        let path = entry.enclosed_name().ok_or_else(integrity_error)?;
+        let relative = path
+            .strip_prefix(DIRECTORY)
+            .map_err(|_| integrity_error())?;
+        if !relative.starts_with("node_modules/npm")
+            && !["node.exe", "npm.cmd", "npx.cmd", "LICENSE"]
+                .iter()
+                .any(|name| relative == Path::new(name))
+        {
+            continue;
+        }
+        let target = stage.join(relative);
+        fs::create_dir_all(target.parent().ok_or_else(integrity_error)?).map_err(io_error)?;
+        let mut file = fs::File::create_new(target).map_err(io_error)?;
+        std::io::copy(&mut entry, &mut file).map_err(io_error)?;
+    }
+    Ok(())
+}
+
+/// 只在用户安装工具或准备浏览器时从阻塞线程调用。多个并发请求共用一次下载。
+pub fn ensure_node(
+    data: &Path,
+    cancel: &AtomicBool,
+    progress: impl Fn(&str, &str),
+) -> Result<(PathBuf, PathBuf), AppError> {
+    let _guard = loop {
+        cancelled(cancel)?;
+        match INSTALL.try_lock() {
+            Ok(guard) => break guard,
+            Err(TryLockError::WouldBlock) => std::thread::sleep(Duration::from_millis(100)),
+            Err(TryLockError::Poisoned(_)) => return Err(environment_error()),
+        }
+    };
+    init_node_runtime(data);
+    let target = data.join(DIRECTORY);
+    if PRIVATE.get() != Some(&target) {
+        return Err(unsafe_stage());
+    }
+    if let Ok(node) = node_path() {
+        match verify(&node, cancel) {
+            Ok(npm) => return Ok((node, npm)),
+            Err(e)
+                if matches!(
+                    e.code.as_str(),
+                    "cancelled" | "tool_process_unconfirmed" | "tool_io"
+                ) =>
+            {
+                return Err(e);
+            }
+            Err(_) => {}
+        }
+    }
+    cancelled(cancel)?;
+    if !cfg!(all(windows, target_arch = "x86_64")) {
+        return Err(AppError::new(
+            "node_platform",
+            "请安装 Node.js 24 或更高版本及 npm。自动准备仅支持 Windows x64。",
+        ));
+    }
+    fs::create_dir_all(data).map_err(io_error)?;
+    if !no_link(data).is_ok_and(|m| m.is_dir()) {
+        return Err(unsafe_stage());
+    }
+    if target.try_exists().map_err(io_error)? && !owned(&target) {
+        return Err(unsafe_stage());
+    }
+    progress(
+        "installing",
+        "正在从 nodejs.org 下载应用专用的 Node.js 和 npm…",
+    );
+    // 不等网络超时才响应取消。下载任务随本次安装结束，不保留后台写入。
+    let bytes = tokio::runtime::Builder::new_current_thread()
+        .enable_all().build().map_err(io_error)?
+        .block_on(async {
+            tokio::select! {
+                result = download() => result,
+                _ = async { while !cancel.load(Ordering::Relaxed) { tokio::time::sleep(Duration::from_millis(100)).await; } } =>
+                    Err(AppError::new("cancelled", "工具操作已取消。")),
+            }
+        })?;
+    cancelled(cancel)?;
+    progress("installing", "正在校验并准备 Node.js 和 npm…");
+    let stage = tempfile::tempdir_in(data).map_err(io_error)?;
+    let prepared = stage.path().join("runtime");
+    unpack(bytes, &prepared, cancel)?;
+    fs::write(prepared.join(".hanaloom-runtime"), SHA256).map_err(io_error)?;
+    verify(&prepared.join("node.exe"), cancel).map_err(|error| {
+        if error.code == "cancelled" {
+            error
+        } else {
+            environment_error()
+        }
+    })?;
+    cancelled(cancel)?;
+    // 仅在新副本验收后替换损坏的受管目录，启用失败时恢复旧目录。
+    let previous = stage.path().join("previous");
+    if target.try_exists().map_err(io_error)? {
+        if !owned(&target) {
+            return Err(unsafe_stage());
+        }
+        fs::rename(&target, &previous).map_err(io_error)?;
+    }
+    if fs::rename(prepared, &target).is_err() {
+        if previous.exists() && fs::rename(previous, &target).is_err() {
+            let _ = stage.keep();
+        }
+        return Err(environment_error());
+    }
+    Ok((target.join("node.exe"), target.join(NPM)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_download_never_creates_a_runtime() {
+        let data = tempfile::tempdir().unwrap();
+        let error = unpack(vec![1, 2, 3], data.path(), &AtomicBool::new(false)).unwrap_err();
+        assert_eq!(error.code, "node_integrity");
+        assert!(data.path().read_dir().unwrap().next().is_none());
+    }
+
+    #[test]
+    fn missing_npm_is_not_a_usable_environment() {
+        let data = tempfile::tempdir().unwrap();
+        let path = data.path().join("node.exe");
+        fs::write(&path, []).unwrap();
+        assert_eq!(
+            verify(&path, &AtomicBool::new(false)).unwrap_err().code,
+            "node_runtime"
+        );
+    }
+
+    #[test]
+    fn unrelated_directory_is_neither_used_nor_replaced() {
+        let data = tempfile::tempdir().unwrap();
+        let path = data.path().join("node.exe");
+        fs::write(&path, b"user file").unwrap();
+        assert!(!owned(data.path()));
+        assert!(local_node(data.path()).is_none());
+        assert_eq!(fs::read(path).unwrap(), b"user file");
+    }
+
+    #[test]
+    fn cancelled_before_download_or_probe() {
+        let data = tempfile::tempdir().unwrap();
+        let error = ensure_node(data.path(), &AtomicBool::new(true), |_, _| {
+            panic!("取消后不应继续准备环境")
+        })
+        .unwrap_err();
+        assert_eq!(error.code, "cancelled");
+        assert!(data.path().read_dir().unwrap().next().is_none());
+    }
+
+    #[test]
+    fn only_a_managed_runtime_with_an_entry_can_be_discovered() {
+        let data = tempfile::tempdir().unwrap();
+        let root = data.path();
+        let marker = root.join(".hanaloom-runtime");
+        fs::write(&marker, SHA256).unwrap();
+        assert!(owned(root));
+        assert!(local_node(root).is_none());
+        let node = root.join("node.exe");
+        fs::write(&node, []).unwrap();
+        assert_eq!(local_node(root), Some(node));
+        fs::write(marker, "0".repeat(SHA256.len())).unwrap();
+        assert!(!owned(root));
+        assert!(local_node(root).is_none());
+    }
+}

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { Trash2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { RecordMenu, RecordMenuContext, type RecordMenuRequest } from "../../components/RecordMenu";
@@ -107,7 +108,6 @@ function RecordDialog({
   const [scope, setScope] = useState<DeletionEntry[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const project = target.kind === "project";
-  const noun = project ? tr("项目") : tr("会话");
   useEffect(() => {
     if (project) return;
     let active = true;
@@ -140,16 +140,17 @@ function RecordDialog({
   }
   return (
     <Modal
-      title={tr("永久删除{0}？", noun)}
+      title={project ? tr("永久删除项目？") : tr("永久删除会话？")}
       onClose={() => {
         if (!busy) close();
       }}
-      className="record-dialog"
+      icon={Trash2}
+      tone="danger"
     >
-      <div className="record-body">
-        <strong className="record-name">{target.name}</strong>
+      <div className="dialog-body">
+        <strong>{target.name}</strong>
         <p>
-          <strong>{tr("删除后无法恢复。")}</strong>
+          <strong>{tr("删除后无法恢复。")}</strong>{" "}
           {project
             ? tr("磁盘文件会保留，已有会话移到「未关联项目」。")
             : tr("会话中的消息、续聊和运行记录将一并删除。")}
@@ -180,7 +181,6 @@ function RecordDialog({
           onClick={() => void remove()}
         >
           {tr("永久删除")}
-          {noun}
         </button>
       </footer>
     </Modal>

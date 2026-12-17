@@ -86,6 +86,7 @@
   margin-left: auto;
 }
 .studio-review textarea {
+  color: var(--text);
   border: 1px solid var(--line);
   background: var(--side);
   border-radius: 10px;
@@ -94,9 +95,6 @@
   padding: 12px;
   width: 100%;
   resize: vertical;
-}
-:where(.studio-review) .studio-actions {
-  margin-top: 12px;
 }
 .modal.studio {
   width: min(1100px, calc(100vw - 36px));
@@ -558,14 +556,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.studio-confirm {
-  padding: 12px 22px 20px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.studio-confirm .studio-actions {
-  justify-content: flex-end;
 }
 .studio-analysis {
   display: grid;

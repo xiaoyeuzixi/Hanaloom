@@ -392,26 +392,6 @@ p {
     position: relative;
   }
 }
-.record-dialog {
-  max-width: min(420px, 92vw);
-}
-.record-dialog > footer {
-  margin: 0 20px 16px auto;
-  padding-top: 0;
-}
-.record-body {
-  padding: 18px 22px;
-  display: grid;
-  gap: 10px;
-}
-.record-body p {
-  margin: 0;
-  line-height: 1.6;
-}
-.record-name,
-.deletion-scope {
-  overflow-wrap: anywhere;
-}
 .record-menu {
   position: fixed;
   inset: auto;
@@ -438,11 +418,6 @@ p {
 }
 :where(.record-menu) button:is(:hover, :focus-visible) {
   background: var(--hover);
-}
-.deletion-scope {
-  margin: 0;
-  max-height: 30vh;
-  overflow-y: auto;
 }
 .conversation-link {
   display: block;
@@ -561,6 +536,12 @@ p {
   justify-content: center;
   color: var(--muted);
   flex-shrink: 0;
+}
+.modal-header > .icon-button {
+  width: 30px;
+  height: 30px;
+  background: var(--surface);
+  border-radius: 50%;
 }
 .icon-button:hover:not(:disabled) {
   background: var(--hover);
@@ -713,19 +694,19 @@ p {
 }
 .modal {
   width: min(480px, calc(100vw - 28px));
-  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 32px);
   position: fixed;
   inset: 0;
   margin: auto;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--text) 9%, var(--page));
   background: var(--page);
   color: var(--text);
   border-radius: 20px;
   padding: 0;
   overscroll-behavior: contain;
   box-shadow:
-    0 2px 8px #00000008,
-    0 18px 64px #00000020;
+    0 3px 9px #080f2010,
+    0 20px 64px -8px #080f2033;
 }
 .modal[open]:where(:not(.flow-modal, .member-inspector)) {
   animation: dialog-in 190ms var(--ease-out);
@@ -733,7 +714,7 @@ p {
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(5px) scale(0.988);
+    transform: translateY(6px) scale(0.978);
   }
   to {
     opacity: 1;
@@ -742,7 +723,17 @@ p {
 }
 .modal::backdrop {
   background: var(--overlay);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion]) .modal::backdrop {
+    animation: backdrop-in 160ms ease-out;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .settings-dialog[open] {
@@ -946,16 +937,20 @@ html:lang(en) .settings-dialog {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--page);
-  padding: 12px 16px 8px 20px;
+  padding: 16px 18px 12px 20px;
 }
 .modal-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 18px;
-  font-weight: 500;
-  line-height: 28px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
 }
 .settings-dialog > .modal-header {
   grid-column: 1 / -1;
@@ -972,8 +967,7 @@ html:lang(en) .settings-dialog {
   font-weight: 600;
 }
 .member-form,
-.settings-content,
-.guide {
+.settings-content {
   padding: 12px 20px 20px;
 }
 .member-form {
@@ -1213,11 +1207,193 @@ summary::marker {
   min-height: 38px;
   min-width: min(108px, 33vw);
 }
+/* 确认和简短表单共用一层滚动区，标题和操作不会跟着长列表滚走。 */
+.prompt-dialog {
+  --inset: clamp(16px, 5vw, 24px);
+  --icon-ink: var(--accent);
+  --icon-fill: var(--accent-soft);
+  width: min(404px, calc(100vw - 28px));
+  border-radius: 24px;
+  text-align: center;
+  overflow: hidden;
+}
+.prompt-dialog[data-tone="danger"] {
+  --icon-ink: var(--danger);
+  --icon-fill: var(--danger-soft);
+}
+.prompt-dialog[data-tone="warning"] {
+  --icon-ink: var(--warning);
+  --icon-fill: var(--warning-soft);
+}
+.prompt-dialog[open],
+.prompt-dialog > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.prompt-dialog:is(.exit-dialog, .update-dialog, .studio-review, :has(> form)) {
+  width: min(468px, calc(100vw - 28px));
+}
+.prompt-dialog .modal-header {
+  flex: none;
+  flex-direction: column;
+  padding: 24px 48px 4px;
+  gap: 13px;
+}
+:where(.prompt-dialog) .modal-header h2 {
+  text-wrap: balance;
+  outline: none;
+}
+.dialog-icon {
+  width: 50px;
+  height: 50px;
+  padding: 12px;
+  color: var(--icon-ink);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--icon-fill) 56%, var(--page)),
+    var(--icon-fill)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--icon-ink) 8%, transparent);
+  border-radius: 16px;
+}
+.prompt-dialog .modal-header > .icon-button {
+  position: absolute;
+  inset: 14px 14px auto auto;
+}
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px var(--inset);
+  color: color-mix(in srgb, var(--muted) 86%, var(--text));
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.dialog-body > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+.dialog-body strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.dialog-body > [role="alert"] {
+  color: var(--danger);
+  font-size: 13px;
+}
+.dialog-body > :is(ul, details, .app-update-notes) {
+  margin: 0;
+  text-align: left;
+  text-wrap: pretty;
+}
+.dialog-body > :is(ul, details) {
+  padding: 10px 14px;
+  font-size: 13px;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.deletion-scope {
+  list-style: none;
+  color: var(--text);
+}
+.deletion-scope li + li {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+:where(.prompt-dialog > form) .dialog-body {
+  gap: 15px;
+  color: var(--text);
+  text-align: left;
+}
+.dialog-body:last-child {
+  padding-bottom: var(--inset);
+}
+.session-members {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.prompt-dialog .modal-actions {
+  flex: none;
+  width: 100%;
+  padding: 17px var(--inset) var(--inset);
+  align-items: stretch;
+}
+:where(.prompt-dialog) .modal-actions > button,
+.session-members > button {
+  min-width: 0;
+  height: auto;
+  padding: 9px 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.prompt-dialog .secondary {
+  background: var(--surface);
+  border-color: transparent;
+}
+.prompt-dialog .secondary:hover:not(:disabled) {
+  background: var(--hover);
+}
+.prompt-dialog .secondary.destructive {
+  color: var(--danger);
+}
+.prompt-dialog .secondary.destructive:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+.exit-dialog .modal-actions {
+  grid-auto-columns: auto;
+  justify-content: stretch;
+}
+.exit-dialog .modal-actions > .text-button {
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 14px;
+}
+@media (max-width: 472px) {
+  .exit-dialog .modal-actions,
+  :lang(en).prompt-dialog .modal-actions {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+}
+@media (max-height: 500px) {
+  .prompt-dialog .modal-header {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 14px 52px 8px var(--inset);
+    text-align: left;
+    gap: 10px;
+  }
+  .prompt-dialog .dialog-icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border-radius: 10px;
+  }
+  .prompt-dialog .dialog-body {
+    text-align: left;
+  }
+  .prompt-dialog .modal-actions {
+    padding-block: 10px 14px;
+  }
+}
 .exit-remember {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 32px;
+  width: fit-content;
+  align-self: center;
+  cursor: pointer;
   font-size: 13px;
   color: var(--muted);
 }
@@ -1284,12 +1460,6 @@ summary::marker {
   .control-preference input::after {
     transition: none;
   }
-}
-.exit-remember {
-  width: fit-content;
-  margin-top: 8px;
-  cursor: pointer;
-  white-space: nowrap;
 }
 .exit-remember input {
   flex: none;
@@ -1497,32 +1667,6 @@ summary::marker {
 }
 .app-update .app-update-error {
   color: var(--danger);
-}
-.guide p {
-  font-size: 14px;
-  line-height: 1.8;
-}
-.guide ol {
-  padding-left: 22px;
-  margin: 24px 0;
-}
-.guide li {
-  margin: 20px 0;
-  padding-left: 7px;
-  font-size: 13px;
-}
-.guide strong {
-  display: block;
-  font-weight: 550;
-  margin-bottom: 5px;
-}
-.guide :where(li span) {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-}
-.guide > .primary {
-  margin-top: 20px;
 }
 .app-update-notes {
   margin-block: 10px 14px;

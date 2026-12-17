@@ -184,63 +184,64 @@ function BatchMembers({
   const valid = source && Number.isInteger(count) && count > 0 && count <= remaining;
   if (!source) return null;
   return (
-    <Modal title={tr("批量添加成员")} className="work-batch" onClose={close}>
+    <Modal title={tr("批量添加成员")} icon={UserRoundPlus} onClose={close}>
       <form
-        className="dialog-body"
         onSubmit={(event) => {
           event.preventDefault();
           if (valid) save(addCopies(roster, source, count, prefix), source);
         }}
       >
-        <div className="model-field">
-          <span>{tr("沿用成员配置")}</span>
-          <CompactSelect
-            aria-label={tr("沿用成员配置")}
-            value={source.id}
-            label={`${source.name} · ${runtimeName(source.runtime)}`}
-            onValueChange={select}
-          >
-            {roster.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} · {runtimeName(m.runtime)}
-              </option>
-            ))}
-          </CompactSelect>
+        <div className="dialog-body">
+          <div className="model-field">
+            <span>{tr("沿用成员配置")}</span>
+            <CompactSelect
+              aria-label={tr("沿用成员配置")}
+              value={source.id}
+              label={`${source.name} · ${runtimeName(source.runtime)}`}
+              onValueChange={select}
+            >
+              {roster.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} · {runtimeName(m.runtime)}
+                </option>
+              ))}
+            </CompactSelect>
+          </div>
+          <div className="batch-entry">
+            <label>
+              {tr("名称前缀")}
+              <input
+                value={prefix}
+                maxLength={36}
+                placeholder={source.name}
+                onChange={(e) => rename(e.target.value)}
+              />
+            </label>
+            <label>
+              {tr("添加人数")}
+              <input
+                type="number"
+                min={1}
+                max={remaining}
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </label>
+          </div>
+          <p className="field-hint">
+            {tr("最多")} {limit} {tr("位成员，还可添加")} {remaining}{" "}
+            {tr("位。沿用所选成员的配置和分工。")}
+          </p>
         </div>
-        <div className="batch-entry">
-          <label>
-            {tr("名称前缀")}
-            <input
-              value={prefix}
-              maxLength={36}
-              placeholder={source.name}
-              onChange={(e) => rename(e.target.value)}
-            />
-          </label>
-          <label>
-            {tr("添加人数")}
-            <input
-              type="number"
-              min={1}
-              max={remaining}
-              required
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </label>
-        </div>
-        <p className="field-hint">
-          {tr("最多")} {limit} {tr("位成员，还可添加")} {remaining}{" "}
-          {tr("位。沿用所选成员的配置和分工。")}
-        </p>
-        <div className="dialog-actions">
+        <footer className="modal-actions">
           <button className="secondary" type="button" onClick={close}>
             {tr("取消")}
           </button>
           <button className="primary" type="submit" disabled={!valid}>
             {valid ? tr("添加 {0} 人", count) : tr("添加成员")}
           </button>
-        </div>
+        </footer>
       </form>
     </Modal>
   );
@@ -525,7 +526,7 @@ export function WorkLibrary({
         </div>
       )}
       {remove && (
-        <Modal title={tr("删除团队？")} onClose={() => ask(undefined)}>
+        <Modal title={tr("删除团队？")} icon={Trash2} tone="danger" onClose={() => ask(undefined)}>
           <div className="dialog-body">
             <p>
               {tr("删除「")}
@@ -533,23 +534,23 @@ export function WorkLibrary({
               {tr("」后，已经创建的任务仍保留原成员和分工。")}
             </p>
             {failed && <p role="alert">{failed}</p>}
-            <div className="dialog-actions">
-              <button type="button" className="secondary" onClick={() => ask(undefined)}>
-                {tr("取消")}
-              </button>
-              <button
-                type="button"
-                className="primary destructive"
-                disabled={busy}
-                onClick={async () => {
-                  if (await mutate({ type: "deleteTeam", teamId: remove.id })) ask(undefined);
-                  else report(tr("删除未完成，请检查团队是否有更新。"));
-                }}
-              >
-                {tr("删除团队")}
-              </button>
-            </div>
           </div>
+          <footer className="modal-actions">
+            <button type="button" className="secondary" onClick={() => ask(undefined)}>
+              {tr("取消")}
+            </button>
+            <button
+              type="button"
+              className="primary destructive"
+              disabled={busy}
+              onClick={async () => {
+                if (await mutate({ type: "deleteTeam", teamId: remove.id })) ask(undefined);
+                else report(tr("删除未完成，请检查团队是否有更新。"));
+              }}
+            >
+              {tr("删除团队")}
+            </button>
+          </footer>
         </Modal>
       )}
     </section>
@@ -1248,9 +1249,8 @@ export function WorkEditor({
         />
       )}
       {savingTemplate && (
-        <Modal title={tr("存为团队")} onClose={() => template(false)}>
+        <Modal title={tr("存为团队")} icon={BookmarkPlus} onClose={() => template(false)}>
           <form
-            className="dialog-body"
             onSubmit={async (e) => {
               e.preventDefault();
               if (!templateName.trim() || disabled) return;
@@ -1268,24 +1268,26 @@ export function WorkEditor({
               }
             }}
           >
-            <label>
-              {tr("团队名称")}
-              <input
-                maxLength={80}
-                required
-                value={templateName}
-                onChange={(e) => nameTemplate(e.target.value)}
-              />
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <div className="dialog-actions">
+            <div className="dialog-body">
+              <label className="model-field">
+                {tr("团队名称")}
+                <input
+                  maxLength={80}
+                  required
+                  value={templateName}
+                  onChange={(e) => nameTemplate(e.target.value)}
+                />
+              </label>
+              {error && <p role="alert">{error}</p>}
+            </div>
+            <footer className="modal-actions">
               <button type="button" className="secondary" onClick={() => template(false)}>
                 {tr("取消")}
               </button>
               <button type="submit" className="primary" disabled={!templateName.trim() || disabled}>
                 {tr("保存团队")}
               </button>
-            </div>
+            </footer>
           </form>
         </Modal>
       )}

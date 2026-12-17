@@ -11,12 +11,14 @@ pub fn installed_catalog(snapshot: &Snapshot) -> Vec<RuntimeEntry> {
 }
 
 pub fn resolve_catalog(snapshot: &Snapshot, mut runtimes: Vec<RuntimeEntry>) -> Vec<RuntimeEntry> {
+    let node_available = crate::installer::node_path().is_ok();
     for runtime in &mut runtimes {
         let managed = snapshot.managed_tool(&runtime.id);
         runtime.managed = managed.is_some();
         if let Some(tool) = snapshot.runnable_tool(&runtime.id) {
             runtime.installed = true;
-            runtime.runnable = true;
+            // 用户卸载系统 Node 后，仍可通过原安装入口补齐环境，无需先删除 Agent。
+            runtime.runnable = !tool.node_based || node_available;
             runtime.using_system = managed != Some(tool);
             runtime.installed_version = Some(tool.version.clone());
         } else if let Some(tool) = managed.filter(|item| Path::new(&item.entry).is_file()) {

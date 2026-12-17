@@ -1,7 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
-import { Check, Copy, HelpCircle, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  Check,
+  Copy,
+  FilePenLine,
+  HelpCircle,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings2,
+} from "lucide-react";
 import {
   lazy,
   type ReactNode,
@@ -470,25 +478,28 @@ export function App() {
             )}
           </div>
           {pending && (
-            <Modal title={tr("放弃尚未保存的修改？")} onClose={() => setPending(null)}>
-              <div className="dialog-body">
-                <p>{tr("离开此处会丢失尚未保存的修改。")}</p>
-                <div className="dialog-actions">
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => {
-                      setPending(null);
-                      pending();
-                    }}
-                  >
-                    {tr("放弃修改并继续")}
-                  </button>
-                  <button type="button" className="primary" onClick={() => setPending(null)}>
-                    {tr("留在此处")}
-                  </button>
-                </div>
-              </div>
+            <Modal
+              title={tr("放弃尚未保存的修改？")}
+              icon={FilePenLine}
+              tone="warning"
+              onClose={() => setPending(null)}
+            >
+              <p className="dialog-body">{tr("离开此处会丢失尚未保存的修改。")}</p>
+              <footer className="modal-actions">
+                <button
+                  type="button"
+                  className="secondary destructive"
+                  onClick={() => {
+                    setPending(null);
+                    pending();
+                  }}
+                >
+                  {tr("放弃修改并继续")}
+                </button>
+                <button type="button" className="primary" onClick={() => setPending(null)}>
+                  {tr("留在此处")}
+                </button>
+              </footer>
             </Modal>
           )}
           {work && snapshot && (
@@ -508,8 +519,10 @@ export function App() {
           {settings && snapshot && (
             <Suspense
               fallback={
-                <Modal title={tr("设置")} onClose={closeSettings}>
-                  <p role="status">{tr("正在打开设置…")}</p>
+                <Modal title={tr("设置")} icon={Settings2} onClose={closeSettings}>
+                  <p className="dialog-body" role="status">
+                    {tr("正在打开设置…")}
+                  </p>
                 </Modal>
               }
             >

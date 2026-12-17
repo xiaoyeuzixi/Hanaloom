@@ -62,7 +62,7 @@ export function Runtimes({ active }: { active: boolean }) {
       <div className="section-heading">
         <div>
           <h3>{tr("Agent 工具")}</h3>
-          <p>{tr("管理版本，选择要使用的工具。")}</p>
+          <p>{tr("安装时自动检查 Node.js 和 npm，缺少时下载到应用目录。")}</p>
         </div>
         <button
           className="secondary"

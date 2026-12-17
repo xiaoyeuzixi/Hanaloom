@@ -1,5 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ExternalLink, Sparkles } from "lucide-react";
+import { Download, ExternalLink, Sparkles } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { AppUpdateStatus } from "../../generated/contracts";
@@ -228,9 +228,11 @@ export function AppUpdateSection({
       {showConfirm && (
         <Modal
           title={tr("安装 v{0}", state?.updateVersion ?? "")}
+          icon={Download}
+          className="update-dialog"
           onClose={() => setConfirming(null)}
         >
-          <div className="guide">
+          <div className="dialog-body">
             {notes && <ReleaseNotes key={notes} text={notes} />}
             <p>
               {tr("安装需要重启")} {__APP_NAME__}
@@ -238,20 +240,20 @@ export function AppUpdateSection({
             </p>
             {unsaved && <p role="alert">{tr("请先保存正在编辑的内容。")}</p>}
             {error && <p role="alert">{error}</p>}
-            <div className="modal-actions">
-              <button type="button" className="text-button" onClick={() => setConfirming(null)}>
-                {tr("返回")}
-              </button>
-              <button
-                type="button"
-                className="primary"
-                disabled={busy || unsaved}
-                onClick={() => void run({ action: "install", operationId: confirming })}
-              >
-                {tr("确认安装")}
-              </button>
-            </div>
           </div>
+          <footer className="modal-actions">
+            <button type="button" className="secondary" onClick={() => setConfirming(null)}>
+              {tr("返回")}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={busy || unsaved}
+              onClick={() => void run({ action: "install", operationId: confirming })}
+            >
+              {tr("确认安装")}
+            </button>
+          </footer>
         </Modal>
       )}
     </section>

@@ -551,14 +551,20 @@
   display: grid;
   gap: 6px;
   flex: 1;
+  min-width: 0;
   font-size: 13px;
 }
-.work-batch .dialog-body {
-  display: grid;
-  gap: 16px;
-}
-.work-batch .compact-select {
+.dialog-body .compact-select {
+  width: 100%;
   max-width: 100%;
+  min-height: 42px;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding-inline: 12px;
+}
+.dialog-body .compact-select > svg {
+  color: var(--muted);
 }
 .work-fields [role="alert"] {
   font-size: 13px;

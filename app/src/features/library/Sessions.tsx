@@ -226,10 +226,10 @@ export function Sessions({
       {draft && (
         <Modal
           title={snapshot.sessions.some((s) => s.id === draft.id) ? tr("编辑会话") : tr("创建会话")}
+          icon={MessageSquare}
           onClose={() => setDraft(null)}
         >
           <form
-            className="member-form"
             onSubmit={(e) => {
               e.preventDefault();
               if (
@@ -254,42 +254,42 @@ export function Sessions({
               });
             }}
           >
-            <label>
-              {tr("会话名称")}
-              <input
-                required
-                maxLength={120}
-                value={draft.title}
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              />
-            </label>
-            <label>
-              {tr("工作项目")}
-              <select
-                value={draft.projectId}
-                onChange={(e) => setDraft({ ...draft, projectId: e.target.value })}
-              >
-                <option value="">{tr("不使用项目")}</option>
-                {snapshot.projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="session-members">
-              {draft.members.map((member) => (
-                <button
-                  key={member.id}
-                  className="secondary"
-                  type="button"
-                  onClick={() => setEditingMember(member)}
+            <div className="dialog-body">
+              <label className="model-field">
+                {tr("会话名称")}
+                <input
+                  required
+                  maxLength={120}
+                  value={draft.title}
+                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                />
+              </label>
+              <label className="model-field">
+                {tr("工作项目")}
+                <select
+                  value={draft.projectId}
+                  onChange={(e) => setDraft({ ...draft, projectId: e.target.value })}
                 >
-                  {tr("设置")}
-                  {member.name}
-                  {tr("的工具与模型")}
-                </button>
-              ))}
+                  <option value="">{tr("不使用项目")}</option>
+                  {snapshot.projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="session-members">
+                {draft.members.map((member) => (
+                  <button
+                    key={member.id}
+                    className="secondary"
+                    type="button"
+                    onClick={() => setEditingMember(member)}
+                  >
+                    {tr("设置{0}的工具与模型", member.name)}
+                  </button>
+                ))}
+              </div>
             </div>
             <footer className="modal-actions">
               <button className="secondary" type="button" onClick={() => setDraft(null)}>

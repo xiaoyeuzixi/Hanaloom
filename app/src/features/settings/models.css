@@ -461,25 +461,10 @@
   padding-top: 18px;
   border-top: 1px solid var(--line);
 }
-.service-references {
-  padding: 10px 20px 20px;
-  font-size: 14px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.service-references p[role="alert"] {
-  color: var(--danger);
-}
-.service-references p,
-.service-references ul {
-  margin: 8px 0;
-  color: var(--muted);
-}
 .service-references ul {
   display: grid;
   gap: 6px;
-  max-height: 30vh;
-  overflow-y: auto;
+  margin: 8px 0 0;
   padding-inline-start: 18px;
 }
 .service-references summary {

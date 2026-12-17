@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { Power } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { WindowCloseBehavior } from "../../generated/contracts";
@@ -109,11 +110,13 @@ export function CloseDialog({
     <Modal
       title={tr("关闭 {0}", __APP_NAME__)}
       className="exit-dialog"
+      icon={Power}
+      tone={closing.count ? "warning" : undefined}
       onClose={() => {
         if (!busy.current) setClosing(null);
       }}
     >
-      <div className="guide">
+      <div className="dialog-body">
         <p>
           {closing.count > 0
             ? tr(
@@ -134,35 +137,35 @@ export function CloseDialog({
           />
           {tr("下次不再提醒")}
         </label>
-        <div className="modal-actions">
-          <button
-            type="button"
-            className="text-button"
-            disabled={submitting}
-            onClick={() => setClosing(null)}
-          >
-            {tr("返回窗口")}
-          </button>
-          <button
-            type="button"
-            className={closing.canHide ? "secondary" : "primary"}
-            disabled={submitting}
-            onClick={() => void finish("exit")}
-          >
-            {closing.count ? tr("停止并退出") : tr("退出应用")}
-          </button>
-          {closing.canHide && (
-            <button
-              type="button"
-              className="primary"
-              disabled={submitting}
-              onClick={() => void finish("background")}
-            >
-              {tr("在后台运行")}
-            </button>
-          )}
-        </div>
       </div>
+      <footer className="modal-actions">
+        <button
+          type="button"
+          className="text-button"
+          disabled={submitting}
+          onClick={() => setClosing(null)}
+        >
+          {tr("返回窗口")}
+        </button>
+        <button
+          type="button"
+          className={`${closing.canHide ? "secondary" : "primary"}${closing.count ? " destructive" : ""}`}
+          disabled={submitting}
+          onClick={() => void finish("exit")}
+        >
+          {closing.count ? tr("停止并退出") : tr("退出应用")}
+        </button>
+        {closing.canHide && (
+          <button
+            type="button"
+            className="primary"
+            disabled={submitting}
+            onClick={() => void finish("background")}
+          >
+            {tr("在后台运行")}
+          </button>
+        )}
+      </footer>
     </Modal>
   );
 }

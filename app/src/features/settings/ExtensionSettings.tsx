@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { BookOpen, Cable, Plus } from "lucide-react";
+import { BookOpen, Cable, Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { ExtensionEntry, ExtensionKind, Snapshot } from "../../generated/contracts";
@@ -276,7 +276,8 @@ export function ExtensionSettings({
       </div>
       {removal && (
         <Modal
-          className="record-dialog"
+          icon={Trash2}
+          tone="danger"
           title={
             kind === "skill"
               ? tr("移除 {0} 个技能？", removal.targets.length)
@@ -286,7 +287,7 @@ export function ExtensionSettings({
             if (!pending) setRemoval(undefined);
           }}
         >
-          <div className="record-body">
+          <div className="dialog-body">
             <ul className="deletion-scope">
               {removal.targets.map((item) => (
                 <li key={item.id}>

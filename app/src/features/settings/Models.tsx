@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { ArrowLeft, ChevronRight, Plus } from "lucide-react";
+import { ArrowLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type { Provider, ProviderReferenceGroup } from "../../generated/contracts";
@@ -235,8 +235,13 @@ function ProviderRemoval({
   }, [refresh]);
   const total = groups?.reduce((sum, group) => sum + group.total, 0) ?? 0;
   return (
-    <Modal title={tr("移除模型服务")} onClose={() => !working && close()}>
-      <div className="service-references">
+    <Modal
+      title={tr("移除模型服务")}
+      icon={Trash2}
+      tone="danger"
+      onClose={() => !working && close()}
+    >
+      <div className="dialog-body service-references">
         <strong>{tr("「{0}」", name)}</strong>
         {total > 0 ? (
           <>
@@ -267,31 +272,31 @@ function ProviderRemoval({
           <p role="status">{tr("正在核对服务引用…")}</p>
         ) : null}
         {(error || feedback) && <p role="alert">{error || feedback}</p>}
-        <div className="modal-actions">
-          <button type="button" className="secondary" disabled={!!working} onClick={close}>
-            {tr("取消")}
-          </button>
-          {error ? (
-            <button type="button" className="secondary" onClick={() => void refresh()}>
-              {tr("重新检查")}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="primary destructive"
-              disabled={!groups || !!working}
-              onClick={() =>
-                void write("remove_provider", { providerId }, tr("正在移除…")).then((next) => {
-                  if (next) onRemoved();
-                  else return refresh();
-                })
-              }
-            >
-              {working || tr("确认移除")}
-            </button>
-          )}
-        </div>
       </div>
+      <footer className="modal-actions">
+        <button type="button" className="secondary" disabled={!!working} onClick={close}>
+          {tr("取消")}
+        </button>
+        {error ? (
+          <button type="button" className="secondary" onClick={() => void refresh()}>
+            {tr("重新检查")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="primary destructive"
+            disabled={!groups || !!working}
+            onClick={() =>
+              void write("remove_provider", { providerId }, tr("正在移除…")).then((next) => {
+                if (next) onRemoved();
+                else return refresh();
+              })
+            }
+          >
+            {working || tr("确认移除")}
+          </button>
+        )}
+      </footer>
     </Modal>
   );
 }

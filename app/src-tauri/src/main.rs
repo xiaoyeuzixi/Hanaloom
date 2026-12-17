@@ -208,6 +208,7 @@ fn main() {
             }
             let data_dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
+            hanaloom_integrations::installer::init_node_runtime(&data_dir);
             use hanaloom_integrations::diagnostics::{DiagnosticEvent, Diagnostics};
             let diagnostics = Arc::new(Diagnostics::new(&data_dir));
             #[cfg(windows)]

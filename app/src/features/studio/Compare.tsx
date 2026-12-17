@@ -1,4 +1,4 @@
-import { ArrowRight, Blend, RefreshCw, X } from "lucide-react";
+import { ArrowRight, Blend, RefreshCw, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Modal } from "../../components/Modal";
 import type {
@@ -273,30 +273,33 @@ export function Compare({ sessionId, versions, initial, write, busy }: Props) {
           </button>
         )}
         {confirm && restore && data && (
-          <Modal title={tr("还原选中的改动")} onClose={() => setConfirm(false)}>
-            <div className="studio-confirm">
-              <p>
-                {restore.after === null
-                  ? tr("这会从当前项目移除 {0}，还原前会先保存节点。", restore.path)
-                  : tr("仅替换 {0} 中所选内容，先保存还原前节点。", restore.path)}
-              </p>
-              <div className="studio-actions">
-                <button type="button" className="secondary" onClick={() => setConfirm(false)}>
-                  {tr("取消")}
-                </button>
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={busy}
-                  onClick={() => {
-                    setConfirm(false);
-                    void write({ kind: "restore", pick: restore, stamp: data.stamp });
-                  }}
-                >
-                  {tr("确认还原")}
-                </button>
-              </div>
-            </div>
+          <Modal
+            title={tr("还原选中的改动")}
+            icon={RotateCcw}
+            tone="warning"
+            onClose={() => setConfirm(false)}
+          >
+            <p className="dialog-body">
+              {restore.after === null
+                ? tr("这会从当前项目移除 {0}，还原前会先保存节点。", restore.path)
+                : tr("仅替换 {0} 中所选内容，先保存还原前节点。", restore.path)}
+            </p>
+            <footer className="modal-actions">
+              <button type="button" className="secondary" onClick={() => setConfirm(false)}>
+                {tr("取消")}
+              </button>
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                onClick={() => {
+                  setConfirm(false);
+                  void write({ kind: "restore", pick: restore, stamp: data.stamp });
+                }}
+              >
+                {tr("确认还原")}
+              </button>
+            </footer>
           </Modal>
         )}
         <input

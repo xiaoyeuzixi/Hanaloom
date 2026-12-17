@@ -305,10 +305,11 @@ export function Decisions({
       {review && (
         <Modal
           title={team ? tr("请原团队复议") : tr("在原会话复议")}
+          icon={MessageSquare}
           className="studio-review"
           onClose={() => setReview(undefined)}
         >
-          <div className="studio-confirm">
+          <div className="dialog-body">
             <p>{tr("发送后将沿用原会话的成员和模型，产生新的模型用量。")}</p>
             <textarea
               aria-label={tr("复议内容")}
@@ -317,53 +318,58 @@ export function Decisions({
               maxLength={20000}
               onChange={(e) => setReview({ ...review, text: e.target.value })}
             />
-            <div className="studio-actions">
-              <button type="button" className="secondary" onClick={() => setReview(undefined)}>
-                {tr("取消")}
-              </button>
-              <button
-                type="button"
-                className="primary"
-                disabled={busy || !review.text.trim()}
-                onClick={async () => {
-                  if (
-                    await write({
-                      kind: "revisit",
-                      id: review.item.id,
-                      text: review.text,
-                      requestId: review.requestId,
-                    })
-                  )
-                    setReview(undefined);
-                }}
-              >
-                {tr("确认发送")}
-              </button>
-            </div>
           </div>
+          <footer className="modal-actions">
+            <button type="button" className="secondary" onClick={() => setReview(undefined)}>
+              {tr("取消")}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={busy || !review.text.trim()}
+              onClick={async () => {
+                if (
+                  await write({
+                    kind: "revisit",
+                    id: review.item.id,
+                    text: review.text,
+                    requestId: review.requestId,
+                  })
+                )
+                  setReview(undefined);
+              }}
+            >
+              {tr("确认发送")}
+            </button>
+          </footer>
         </Modal>
       )}
       {remove && (
-        <Modal title={tr("删除决策")} onClose={() => setRemove(undefined)}>
-          <div className="studio-confirm">
+        <Modal
+          title={tr("删除决策")}
+          icon={Trash2}
+          tone="danger"
+          onClose={() => setRemove(undefined)}
+        >
+          <div className="dialog-body">
             <p>{tr("只删除这条决策及提醒，保留原会话和项目。")}</p>
             <strong>{remove.draft.choice}</strong>
-            <div className="studio-actions">
-              <button type="button" className="secondary" onClick={() => setRemove(undefined)}>
-                {tr("取消")}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                className="primary destructive"
-                onClick={async () => {
-                  if (await write({ kind: "forget", id: remove.id })) setRemove(undefined);
-                }}
-              >
-                {tr("删除决策")}
-              </button>
-            </div>
           </div>
+          <footer className="modal-actions">
+            <button type="button" className="secondary" onClick={() => setRemove(undefined)}>
+              {tr("取消")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              className="primary destructive"
+              onClick={async () => {
+                if (await write({ kind: "forget", id: remove.id })) setRemove(undefined);
+              }}
+            >
+              {tr("删除决策")}
+            </button>
+          </footer>
         </Modal>
       )}
     </div>

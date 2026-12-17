@@ -1,6 +1,6 @@
 # Windows 安装和源码更新
 
-从 [Hanaloom BETA.6 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.6)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.6_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
+从 [Hanaloom BETA.7 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.7)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.7_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
 
 已安装官方版的用户可以在「设置 → 外观与更新」中检查更新。手动升级时，请先保存工作并退出 Hanaloom，直接运行新版安装包即可保留原有项目、会话和设置。
 
@@ -13,7 +13,7 @@
 将安装程序和同一版本的 `SHA256SUMS.txt` 下载到同一目录，在该目录打开 PowerShell。
 
 ```powershell
-$file = 'Hanaloom_0.1.0-BETA.6_x64-setup.exe'
+$file = 'Hanaloom_0.1.0-BETA.7_x64-setup.exe'
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw '校验失败，请停止安装并重新从 GitHub 发布页下载。'
@@ -30,8 +30,17 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
 
 需要中英文听写时，打开「设置 → 外观与更新 → 语音输入」，下载约 136 MiB 的可选语音包。校验完成后，发送键左侧才会出现麦克风。未下载、下载中或移除后，输入框都会隐藏麦克风。
 
+### 安装 Agent 工具
+
+在「设置 → Agent 工具」中选择需要的工具并点击「安装」。Windows x64 会先检查本机的 Node.js 24 或更高版本及 npm。缺少组件、版本过低或启动验证失败时，Hanaloom 会从 [Node.js 官方站点](https://nodejs.org/dist/v24.24.0/) 下载 Windows x64 便携版（约 36 MiB），核对内置的 [SHA-256 校验值](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt)，再验证 Node.js 和 npm 能否启动。
+
+这份环境仅供 Hanaloom 使用，保存在当前用户的应用数据目录。后续安装其他 Agent 和准备浏览器组件时可复用，不会修改系统 PATH 或覆盖电脑上已有的 Node.js。可以在安装过程中取消。已安装的工具若缺少运行环境，可点击「安装兼容版本」重新准备。
+
+ZCode 还需要官方 Windows 桌面版。没有安装时，Hanaloom 会尝试通过 WinGet 获取。各工具自己的账号、授权和模型服务仍需按需配置。自行从源码构建时仍需准备下面列出的开发环境。
+
 ### 遇到问题
 
+- **Agent 工具下载失败**。确认可以访问 `nodejs.org` 和 `registry.npmjs.org`，并检查磁盘空间和应用数据目录的写入权限，然后重新安装。校验失败时不会启用本次下载。
 - **没有显示主窗口**。检查系统托盘和 WebView2 运行时。安装或升级前先正常退出已打开的 Hanaloom。
 - **更新通道尚未开放**。自行编译的版本默认不包含发布公钥。安装官方包后即可使用应用内更新。
 - **检查或下载失败**。确认 GitHub Releases、GitHub API 和发布文件下载站点可访问，稍后重试。也可以手动下载同一发布页的安装包与校验文件。

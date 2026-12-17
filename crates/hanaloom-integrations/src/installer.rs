@@ -11,7 +11,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod node;
 pub(crate) mod zcode;
+pub use node::{ensure_node, init_node_runtime, node_path};
 
 pub fn supported(runtime: &str) -> bool {
     package(runtime).is_some() || (cfg!(windows) && runtime == "zCode")
@@ -112,21 +114,6 @@ fn io_error(_: impl std::fmt::Display) -> AppError {
         "tool_io",
         "工具文件读写失败，请检查磁盘空间和应用目录权限。",
     )
-}
-
-pub fn node_path() -> Result<PathBuf, AppError> {
-    std::env::var_os("PATH")
-        .into_iter()
-        .flat_map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
-        .filter(|p| p.is_absolute())
-        .map(|p| p.join(if cfg!(windows) { "node.exe" } else { "node" }))
-        .find(|p| p.is_file())
-        .ok_or_else(|| {
-            AppError::new(
-                "node_missing",
-                "需要 Node.js 24 或更高版本，请安装后重新检测。",
-            )
-        })
 }
 
 pub(crate) fn system_search_paths() -> Vec<PathBuf> {
@@ -288,6 +275,12 @@ pub fn process(executable: &Path) -> Command {
             command.env(key, value);
         }
     }
+    if executable
+        .file_name()
+        .is_some_and(|name| name == "node.exe")
+    {
+        add_node_path(&mut command);
+    }
     command
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -298,6 +291,20 @@ pub fn process(executable: &Path) -> Command {
         command.creation_flags(0x08000000);
     }
     command
+}
+
+// Agent 可能再启动 node、npm 或 npx。其他程序和系统 PATH 保持原样。
+fn add_node_path(command: &mut Command) {
+    if let Some(node) = node::private_node()
+        && let Some(root) = node.parent()
+    {
+        let path = std::env::var_os("PATH").unwrap_or_default();
+        if let Ok(value) = std::env::join_paths(
+            std::iter::once(root.to_owned()).chain(std::env::split_paths(&path)),
+        ) {
+            command.env("PATH", value);
+        }
+    }
 }
 
 fn stop(child: &mut std::process::Child) {
@@ -536,7 +543,9 @@ pub fn tool_program(installation: &ToolInstallation) -> Result<Command, AppError
         command.arg(entry);
         Ok(command)
     } else {
-        Ok(process(&entry))
+        let mut command = process(&entry);
+        add_node_path(&mut command);
+        Ok(command)
     }
 }
 
@@ -638,12 +647,17 @@ pub fn install(
     previous: Option<ToolInstallation>,
     progress: impl Fn(&str, &str),
 ) -> Result<ToolInstallation, AppError> {
-    if runtime == "zCode" && cfg!(windows) {
-        return zcode::install(data_dir, &cancel, previous, progress);
+    if !supported(runtime) {
+        return Err(AppError::new(
+            "install_unsupported",
+            "该工具尚未核实自动安装源。",
+        ));
     }
-    let package = package(runtime)
-        .ok_or_else(|| AppError::new("install_unsupported", "该工具尚未核实自动安装源。"))?;
     progress("checking", "正在确定安装版本并检查运行环境…");
+    let (node, npm) = ensure_node(data_dir, &cancel, &progress)?;
+    let Some(package) = package(runtime) else {
+        return zcode::install(data_dir, &cancel, previous, progress);
+    };
     let tested = adapter_versions(runtime);
     let version = install_version(runtime)?;
     if cancel.load(Ordering::Relaxed) {
@@ -658,17 +672,6 @@ pub fn install(
         progress("verifying", "正在验证已安装版本…");
         verify_installation(&previous, &cancel)?;
         return Ok(previous);
-    }
-    let node = node_path()?;
-    let npm = node
-        .parent()
-        .ok_or_else(|| AppError::new("npm_missing", "无法定位 npm。"))?
-        .join("node_modules/npm/bin/npm-cli.js");
-    if !npm.is_file() {
-        return Err(AppError::new(
-            "npm_missing",
-            "当前 Node 安装缺少 npm，请修复 Node.js 安装。",
-        ));
     }
     with_stage(data_dir, package, &version, |root| {
         let config = root.join("empty.npmrc");
