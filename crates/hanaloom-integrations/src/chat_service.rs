@@ -327,7 +327,7 @@ impl ChatService {
                     if task.host_id.as_ref() == Some(&agent.id) {
                         prompt.push_str("\n【主持人】默认只协调和汇总，具体职责以用户要求和本次设置为准。成员可直接沟通。你看不到队友的私人提示，协调前先核对公开分工和现有交付，避免反复改名、挪动或重复制作。");
                     }
-                    if discussion.is_some() && task.mode.read_only() {
+                    if discussion.is_some() && input.retry_of.is_none() && task.mode.read_only() {
                         prompt.push_str("\n原团队根据用户最新意见继续讨论。当前只读，不能制作或代用户确认。");
                     }
                 }
@@ -422,6 +422,9 @@ impl ChatService {
         notify: Notify,
     ) -> Result<ChatStarted, AppError> {
         if input.retry_of.is_some() {
+            if self.with_store(|s| Ok(s.dispatch_snapshot()?.task(&input.session.id).is_some()))? {
+                return self.retry_task(input, origin, notify);
+            }
             self.with_store(|s| s.prepare_chat_retry(&mut input, origin.author()))?;
         }
         if let Some(replay) = self.with_store(|s| s.replay_chat(&input, origin))? {
@@ -520,6 +523,7 @@ impl ChatService {
         let usage_id = run.id.clone();
         let wake = run.wake_count;
         let resumed = run.resumed_at;
+        let retry = run.session_retry_count();
         if let Ok(mut jobs) = self.jobs.lock()
             && let Some(job) = jobs.get_mut(&run.id)
         {
@@ -529,6 +533,15 @@ impl ChatService {
         launch.prepared.bind_cancel(cancel.clone());
         launch.prepared.bind_usage(move |sample, report| {
             service.with_store(|s| match (resumed, wake) {
+                (input, wake) if retry != 0 => s.record_usage(
+                    &usage_id,
+                    &format!(
+                        "retry-{retry}-{}-{}:{sample}",
+                        input.unwrap_or_default(),
+                        wake.unwrap_or_default()
+                    ),
+                    report,
+                ),
                 (Some(id), n) => s.record_usage(
                     &usage_id,
                     &format!("input-{id}-{}:{sample}", n.unwrap_or_default()),

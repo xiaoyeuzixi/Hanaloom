@@ -127,13 +127,83 @@
   contain-intrinsic-block-size: auto 320px;
 }
 .result-note,
-.task-results .result-incomplete p {
+.result-incomplete {
   font-size: 13px;
   color: var(--muted);
   margin: 4px 0 12px;
 }
-.task-results .result-incomplete p {
+.result-incomplete {
+  border-radius: 14px;
+  padding: 12px 15px;
+  background: var(--side);
+  line-height: 1.55;
+}
+.result-incomplete ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(228px, 32dvh);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.result-issue,
+.result-resume {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 12px;
+  flex-wrap: wrap;
+}
+.result-issue + .result-issue {
+  margin-top: 6px;
+}
+.result-issue-name {
   color: var(--warning);
+  font-weight: 560;
+}
+.result-issue[data-state="cancelled"] .result-issue-name {
+  color: var(--muted);
+}
+.result-issue-text {
+  color: var(--text);
+  flex: 1 1 190px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.result-resume {
+  align-items: center;
+  gap: 10px;
+  padding-top: 11px;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.result-resume-note {
+  flex: 1 1 170px;
+}
+.result-retry {
+  background: var(--button);
+  color: var(--button-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 6px 13px;
+  border-radius: 9px;
+}
+.result-retry:hover:enabled {
+  background: color-mix(in srgb, var(--button), var(--text) 10%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result-retry[aria-busy="true"] svg {
+    animation: retry-spin 850ms linear infinite;
+  }
+}
+@keyframes retry-spin {
+  to {
+    transform: rotate(-1turn);
+  }
 }
 .modal.task-detail[open] {
   --inset: clamp(16px, 4vw, 28px);

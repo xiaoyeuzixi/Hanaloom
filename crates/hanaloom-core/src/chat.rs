@@ -152,6 +152,10 @@ pub struct ChatRun {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub wake_count: Option<u8>,
+    /// 显式重试的请求号只随本次恢复的成员保存，断线重传不再次启动，也不占队友唤醒次数。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(skip)]
+    pub(crate) session_retries: Vec<String>,
     /// 唤醒前的最后一条记录仅用于恢复上下文，不再作为本次交付或进度。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(skip)]
@@ -631,6 +635,7 @@ impl Store {
             resolved_model,
             browser_retry_at_ms: None,
             wake_count: None,
+            session_retries: Vec::new(),
             wake_after: None,
             review_pause: None,
             status: ChatStatus::Running,

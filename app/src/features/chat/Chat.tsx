@@ -208,7 +208,8 @@ export function Chat({
   const boundary = focus?.before ?? null;
   const historyRequest = useRef(0);
   const [loading, setLoading] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [sendState, setSendState] = useState<"idle" | "message" | "retry">("idle");
+  const sending = sendState !== "idle";
   const [producing, setProducing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [openingProject, setOpeningProject] = useState(false);
@@ -379,6 +380,7 @@ export function Chat({
       : canStart && (!hasImages || !imageIssue)) &&
     !!(text.trim() || files.items.length);
   const retryAvailable =
+    !task &&
     latest &&
     !latest.reviewPause &&
     ["failed", "interrupted", "cancelled"].includes(latest.status) &&
@@ -386,6 +388,45 @@ export function Chat({
     latest.projectId === projectId &&
     !session.archived &&
     !page.entries.some((e) => e.runId === latest.id && e.external);
+  const retryRoot =
+    task &&
+    latest &&
+    boundary === null &&
+    !session.archived &&
+    latest.projectId === projectId &&
+    !running
+      ? latest.id
+      : undefined;
+  const retryTask = useCallback(async () => {
+    if (!persisted || !retryRoot || pending.current) return;
+    pending.current = true;
+    setSendState("retry");
+    onError("");
+    // 只引用当前会话。未提交的成员设置、正文、图片和待发队列不随重试发送。
+    const signature = `retry:${retryRoot}:${snapshot.revision}`;
+    if (request.current?.signature !== signature)
+      request.current = { signature, id: crypto.randomUUID() };
+    try {
+      await startChat({
+        session: persisted,
+        retryOf: retryRoot,
+        requestId: request.current.id,
+        expectedRevision: snapshot.revision,
+        text: "",
+        imageIds: [],
+      });
+      request.current = null;
+      nearBottom.current = true;
+    } catch (error) {
+      await refresh();
+      onError(errorMessage(error));
+    } finally {
+      await reload.current();
+      pending.current = false;
+      setSendState("idle");
+    }
+  }, [onError, persisted, refresh, retryRoot, snapshot.revision, startChat]);
+  const retryDisabled = !native || settingsLocked || files.reading || launching;
   const { turns, runsById } = useMemo(() => {
     const runs = [...(earlier?.runs ?? []), ...(boundary === null ? page.runs : [])];
     const entries = [...(earlier?.entries ?? []), ...(boundary === null ? page.entries : [])];
@@ -547,7 +588,7 @@ export function Chat({
   async function queuedAction(item: QueuedMessage, action: "insert" | "send" | "remove") {
     if (pending.current || voice.active || (action !== "remove" && session.archived)) return;
     pending.current = true;
-    setSending(true);
+    setSendState("message");
     onError("");
     try {
       await editQueue({ action, root: item.root, requestId: item.requestId, text: "" });
@@ -557,7 +598,7 @@ export function Chat({
     } finally {
       await reload.current();
       pending.current = false;
-      setSending(false);
+      setSendState("idle");
       requestAnimationFrame(() => composer.current?.focus());
     }
   }
@@ -590,7 +631,7 @@ export function Chat({
     if (request.current?.signature !== signature)
       request.current = { signature, id: crypto.randomUUID() };
     pending.current = true;
-    setSending(true);
+    setSendState("message");
     onError("");
     const requestId = request.current.id;
     const sendTurn = () =>
@@ -644,7 +685,7 @@ export function Chat({
       await reload.current();
     } finally {
       pending.current = false;
-      setSending(false);
+      setSendState("idle");
       if (feedbackOpen) requestAnimationFrame(() => composer.current?.focus());
     }
   }
@@ -767,6 +808,11 @@ export function Chat({
                 task={task}
                 root={runId}
                 plan={latest?.id === runId ? page.plan : undefined}
+                retry={
+                  runId === retryRoot
+                    ? { start: retryTask, disabled: retryDisabled, pending: sendState === "retry" }
+                    : undefined
+                }
                 members={[run, ...results].map((r) => ({
                   runId: r.id,
                   memberId: r.member.id,
@@ -819,6 +865,10 @@ export function Chat({
       shownRun,
       openStage,
       latest?.id,
+      retryRoot,
+      retryTask,
+      retryDisabled,
+      sendState,
       linkedTasks,
       snapshot,
       openSession,
@@ -972,34 +1022,24 @@ export function Chat({
           )}
           {messages}
           {boundary === null &&
+            !task &&
             latest &&
             latest.status !== "completed" &&
             !latest.reviewPause &&
             !running && (
               <div className="chat-result" role="status" data-run-state={latest.status}>
                 <span>{statusNames[latest.status]}</span>
-                {retryAvailable && task && latest.id === task.sessionId ? (
+                {retryAvailable && (
                   <button
                     type="button"
                     className="secondary chat-retry"
-                    disabled={launching}
-                    onClick={() => editTask(task, { retry: true })}
+                    title={tr("使用当前会话设置重试原消息，保留输入框中的草稿")}
+                    disabled={!canStart || (!!latest.images.length && !!imageIssue)}
+                    onClick={() => void send(latest)}
                   >
-                    {tr("沿用配置重新创建任务")}
+                    <RotateCcw size={14} aria-hidden="true" />
+                    {tr("重试")}
                   </button>
-                ) : (
-                  retryAvailable && (
-                    <button
-                      type="button"
-                      className="secondary chat-retry"
-                      title={tr("使用当前会话设置重试原消息，保留输入框中的草稿")}
-                      disabled={!canStart || (!!latest.images.length && !!imageIssue)}
-                      onClick={() => void send(latest)}
-                    >
-                      <RotateCcw size={14} aria-hidden="true" />
-                      {tr("重试")}
-                    </button>
-                  )
                 )}
                 <p>{nativeText(latest.message)}</p>
                 {retryAvailable && !!latest.images.length && imageIssue && (

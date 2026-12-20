@@ -7,6 +7,7 @@ import {
   Copy,
   FileText,
   Lightbulb,
+  RotateCcw,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AgentIcon } from "../../components/AgentIcon";
@@ -36,6 +37,7 @@ type Props = {
   members: Participant[];
   compact?: boolean;
   plan?: TeamPlan;
+  retry?: { start: () => Promise<void>; disabled: boolean; pending: boolean };
 };
 
 function CopyText({ text }: { text: string }) {
@@ -62,7 +64,70 @@ function CopyText({ text }: { text: string }) {
   );
 }
 
-function Results({ task, root, members, active, plan: currentPlan }: Props & { active: boolean }) {
+function Incomplete({ members, retry }: Pick<Props, "members" | "retry">) {
+  // 集群可能同时收到相同的服务错误，正文只显示一次，详情仍保留每个人的记录。
+  const issues = new Map<string, { member: Participant; names: string[] }>();
+  for (const member of members) {
+    const key = `${member.status}:${member.message}`;
+    const group = issues.get(key);
+    if (group) group.names.push(member.name);
+    else issues.set(key, { member, names: [member.name] });
+  }
+  return (
+    <div className="result-incomplete">
+      <ul>
+        {Array.from(issues.values(), ({ member: m, names }) => {
+          const limited = /concurrency limit exceeded/i.test(m.message);
+          const stopped = m.status === "cancelled";
+          return (
+            <li key={m.runId} data-state={m.status} className="result-issue">
+              <span
+                className="result-issue-name"
+                title={names.length > 2 ? names.join(", ") : undefined}
+              >
+                {names.length <= 2 ? names.join(", ") : tr("{0} 人", names.length)} ·{" "}
+                {m.status === "completed" ? tr("未表态") : runStatus[m.status]}
+              </span>
+              {m.status !== "completed" &&
+                (!stopped || !m.message.startsWith("已停止。")) &&
+                m.message && (
+                  <span className="result-issue-text" title={limited ? m.message : undefined}>
+                    {limited
+                      ? tr("模型服务的并发请求已达上限，请稍后重试。")
+                      : nativeText(m.message)}
+                  </span>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+      {retry && (
+        <div className="result-resume">
+          <span className="result-resume-note">{tr("沿用原模型和上下文，继续未完成的工作。")}</span>
+          <button
+            className="result-retry"
+            type="button"
+            disabled={retry.disabled}
+            aria-busy={retry.pending}
+            onClick={() => void retry.start()}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            {retry.pending ? tr("正在重试…") : tr("重试会话")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Results({
+  task,
+  root,
+  members,
+  active,
+  plan: currentPlan,
+  retry,
+}: Props & { active: boolean }) {
   const [result, setResult] = useState<TaskResults>();
   const [error, setError] = useState("");
   // 主会话已订阅进度。仅在成员交付或被重新唤醒时取正文，避免每次工具输出都重读全组。
@@ -99,22 +164,30 @@ function Results({ task, root, members, active, plan: currentPlan }: Props & { a
   const ready = members.filter((m) => m.status === "completed" && byRun.has(m.runId));
   const host = ready.find((m) => m.memberId === task.hostId);
   // 共同方案只展示一份。头脑风暴保留不同方向，其他模式优先呈现主持人汇总。
-  const answers = plan ? [] : host && task.mode !== "brainstorm" && !active ? [host] : ready;
-  const incomplete = members.filter((m) =>
-    ["failed", "interrupted", "cancelled", "paused"].includes(m.status),
+  // 主持人先交付、成员随后恢复时，较晚的交付不在旧汇总中。
+  const answers = plan
+    ? []
+    : host && task.mode !== "brainstorm" && !active
+      ? ready.filter(
+          (m) =>
+            m === host ||
+            (byRun.get(m.runId)?.sequence ?? 0) > (byRun.get(host.runId)?.sequence ?? 0),
+        )
+      : ready;
+  const incomplete = members.filter(
+    (m) =>
+      ["failed", "interrupted", "cancelled"].includes(m.status) ||
+      (m.status === "paused" && !plan?.unanimous) ||
+      (!active &&
+        m.status === "completed" &&
+        plan &&
+        !plan.unanimous &&
+        plan.members.some((p) => p.runId === m.runId && !p.agreed && !p.objection)),
   );
   return (
     <div className="task-results" data-ready={!!plan?.text || answers.length > 0}>
       {error && !plan?.text && <p role="alert">{error}</p>}
-      {incomplete.length > 0 && (
-        <div className="result-incomplete">
-          {incomplete.map((m) => (
-            <p key={m.runId}>
-              {m.name} · {runStatus[m.status]}　{nativeText(m.message)}
-            </p>
-          ))}
-        </div>
-      )}
+      {incomplete.length > 0 && <Incomplete members={incomplete} retry={retry} />}
       {plan?.text ? (
         <section className="result-plan">
           <header>
@@ -164,7 +237,7 @@ function Results({ task, root, members, active, plan: currentPlan }: Props & { a
 }
 
 /** 结果直接放在对话里。打开详情才订阅群聊，单人任务一步进入运行记录。 */
-export function TaskDetails({ task, root, members, compact, plan }: Props) {
+export function TaskDetails({ task, root, members, compact, plan, retry }: Props) {
   const [open, setOpen] = useState(false);
   const [selected, select] = useState<Participant>();
   const active = members.some((m) => m.status === "running" || m.status === "cancelling");
@@ -218,7 +291,14 @@ export function TaskDetails({ task, root, members, compact, plan }: Props) {
         </button>
       </header>
       {!compact && (
-        <Results task={task} root={root} members={members} active={active} plan={plan} />
+        <Results
+          task={task}
+          root={root}
+          members={members}
+          active={active}
+          plan={plan}
+          retry={retry}
+        />
       )}
       {open && (
         <Modal

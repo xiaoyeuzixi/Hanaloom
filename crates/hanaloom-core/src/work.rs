@@ -716,6 +716,25 @@ impl Store {
         member: &str,
         before: Option<u32>,
     ) -> Result<String, AppError> {
+        self.team_context_with_limit(
+            session,
+            project,
+            exclude,
+            member,
+            before,
+            crate::chat::HISTORY_BUDGET,
+        )
+    }
+
+    pub(crate) fn team_context_with_limit(
+        &self,
+        session: &str,
+        project: &str,
+        exclude: Option<&str>,
+        member: &str,
+        before: Option<u32>,
+        budget: usize,
+    ) -> Result<String, AppError> {
         let state = self.dispatch_snapshot()?;
         let task = state.task(session).ok_or_else(invalid)?;
         let is_host = task.host_id.as_deref() == Some(member);
@@ -806,6 +825,7 @@ impl Store {
             task.mode == TaskMode::Brainstorm
         ])?;
         let mut context = crate::chat::RecentContext::new(String::new());
+        context.limit_to(budget);
         let mut omitted = 0;
         while let Some(row) = rows.next()? {
             let role: String = row.get(0)?;

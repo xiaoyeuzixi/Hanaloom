@@ -84,6 +84,10 @@ claude mcp add --transport stdio --scope local hanaloom -- $hanaloom.command --m
 
 有主持人时，只有主持人收到这些原话，由它决定请谁参与。没有主持人时，原成员分别收到，按各自职责判断。头脑风暴成员之间仍看不到对方的消息。`hanaloom_conversation` 的会话记录在 `supplements` 中按根运行返回用户补充，`hostOnly` 表示仅主持人收件。发送回执表示应用已收下消息。
 
+**重试整个会话**
+
+外部客户端发起的任务全部停下后，调用 `hanaloom_send_message`，传入原 `sessionId`、最新的 `expectedRevision` 和新的 `requestId`，将 `retryOf` 设为当前会话最新的根运行 ID。省略正文、图片和插话参数。尚未完成工作的主持人和成员会在原项目中继续，沿用各自的模型和可见上下文。已交付的成果保留，草稿和待发消息不会随重试发送。请求超时后重发同一次操作要沿用原 `requestId`，避免重复启动。
+
 客户端需要主动查询进度或读取结果。外部对话中没有提供给 Hanaloom 的内容，不会自动成为团队上下文。启动成员后，模型服务可能按各自的计费规则产生费用。
 
 ## 外部客户端还可以做什么

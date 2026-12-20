@@ -430,7 +430,7 @@ impl Store {
                 .query_row(
                     "SELECT before_text FROM chat_file_edits e JOIN chat_runs r ON r.id=e.run_id
                  WHERE run_id=?1 AND path=?2 AND after_text IS ?3 AND workspace_ref=?4
-                 AND undone=0 AND r.payload->>'$.wakeCount'>0",
+                 AND undone=0 AND (r.payload->>'$.wakeCount'>0 OR r.payload->>'$.wakeAfter' IS NOT NULL)",
                     params![run, e.path, e.before, capture.workspace_ref],
                     |row| row.get(0),
                 )

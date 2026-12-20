@@ -61,7 +61,7 @@ import {
 } from "./taskModes";
 import "./work.css";
 
-export type TaskDraft = { production?: Production; retry?: boolean };
+export type TaskDraft = { production?: Production };
 export type WorkEdit =
   | { type: "team"; team?: Team }
   | ({ type: "task"; task?: WorkTask; team?: Team; copy?: boolean } & TaskDraft);
@@ -646,8 +646,7 @@ export function WorkEditor({
   const production = edit.type === "task" ? edit.production : undefined;
   const producing = !!production;
   const fields = useRef<HTMLDivElement>(null);
-  const retry = edit.type === "task" && edit.retry;
-  const copy = edit.type === "task" && (edit.copy || producing || retry);
+  const copy = edit.type === "task" && (edit.copy || producing);
   const [mode, setMode] = useState<TaskMode>(
     production?.task.mode ??
       task?.mode ??
@@ -680,7 +679,7 @@ export function WorkEditor({
     teamEdit
       ? (edit.team?.name ?? "")
       : (production?.session.title ??
-          Array.from(`${original?.title ?? ""}${retry ? tr(" · 重试") : copy ? tr(" 副本") : ""}`)
+          Array.from(`${original?.title ?? ""}${copy ? tr(" 副本") : ""}`)
             .slice(0, 120)
             .join("")),
   );
@@ -694,7 +693,7 @@ export function WorkEditor({
   const [picked, pick] = useState(edit.team?.id ?? "");
   const [preset, setPreset] = useState<TeamPrompt>(edit.team?.preset ?? task?.preset ?? noPreset);
   const [prompts, setPrompts] = useState<SessionPrompts>(
-    production?.task.prompts ?? (retry ? noPrompts : (task?.prompts ?? noPrompts)),
+    production?.task.prompts ?? task?.prompts ?? noPrompts,
   );
   const [batch, setBatch] = useState(false);
   const [savingTemplate, template] = useState(false);
@@ -872,11 +871,9 @@ export function WorkEditor({
             : tr("新建团队")
           : producing
             ? tr("制作成员与权限")
-            : retry
-              ? tr("重新创建任务")
-              : task && !copy
-                ? tr("编辑任务")
-                : tr("新建任务")
+            : task && !copy
+              ? tr("编辑任务")
+              : tr("新建任务")
       }
       onClose={() => {
         if (!disabled) close();

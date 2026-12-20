@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "work/retry.rs"]
+mod retry;
+
 #[test]
 fn retired_member_can_be_preserved_but_not_selected_for_new_work() {
     let (dir, mut store) = db();
