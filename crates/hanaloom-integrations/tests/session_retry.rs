@@ -227,7 +227,13 @@ if (retry) {
             .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
             .collect::<Vec<_>>();
         assert_eq!(inputs.len(), 2);
-        assert_eq!(inputs[1]["cwd"], project.to_string_lossy().as_ref());
+        // Windows 临时目录可能用 8.3 短名，CLI 返回长名。两次都必须指向原目录。
+        for input in &inputs {
+            assert_eq!(
+                fs::canonicalize(input["cwd"].as_str().unwrap()).unwrap(),
+                fs::canonicalize(&project).unwrap()
+            );
+        }
         let text = inputs[1]["text"].as_str().unwrap();
         assert_eq!(text.matches("original-request").count(), 1);
         assert!(text.contains(&format!("progress-{model}")));
