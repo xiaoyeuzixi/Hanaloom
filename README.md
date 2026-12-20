@@ -8,7 +8,7 @@
 
 <p align="center"><strong>在你常用的 Agent 里发起协作，在 Hanaloom 里看见整个团队如何工作。</strong></p>
 <p align="center">
-  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.7"><strong>下载 Windows x64 · BETA.7</strong></a>
+  <a href="https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.8"><strong>下载 Windows x64 · BETA.8</strong></a>
   &nbsp; · &nbsp; <a href="docs/MCP.md">接入外部 Agent</a>
   &nbsp; · &nbsp; <a href="INSTALL.md">安装与构建</a>
   &nbsp; · &nbsp; <a href="app/src/features/window/usage-guide.md">使用指南</a>
@@ -89,7 +89,7 @@ Codex 和 Claude Code 可以在本机直接启动 Hanaloom 的 `stdio` 服务。
 
 **中英文语音输入（BETA.3 起）** 可以在「设置 → 外观与更新 → 语音输入」中按需开启。安装包不含语音引擎和模型。下载约 136 MiB 并通过校验后，发送键左侧会出现麦克风。点击开始听写，支持中英混说。点对勾将文字放进草稿，按 Esc 放弃本次听写。音频在本机处理，不保存录音。你可以修改文字再发送，移除语音包后麦克风会隐藏。
 
-1. 前往 [BETA.7 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.7)，下载 `Hanaloom_0.1.0-BETA.7_x64-setup.exe`。升级前请备份重要数据。[查看升级说明](INSTALL.md)。
+1. 前往 [BETA.8 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.8)，下载 `Hanaloom_0.1.0-BETA.8_x64-setup.exe`。升级前请备份重要数据。[查看升级说明](INSTALL.md)。
 2. 在「设置 → Agent 工具」检测本机已有的工具，或按提示安装需要的 CLI。安装时会自动检查 Node.js 和 npm，缺少或版本过低时会下载经过校验的应用专用环境。支持本机登录的工具可以沿用自己的账号。
 3. 想接入其他模型时，在「模型服务」同一页填写地址和凭据，获取并勾选模型或手动填写型号，选中一个或多个兼容的 Agent，点「添加并分配」。已有服务点「编辑服务」即可补充型号和调整连接。
 4. 新建会话，选择工具、模型和权限。需要读写文件时关联项目，需要协作时打开「新建任务」或在会话里让 Agent 创建团队。
