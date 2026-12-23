@@ -278,18 +278,28 @@ pub enum ToolOutcome {
     Removed,
 }
 
-/// 固定协议的适配器共用安装目标和运行版本。列表第一项用于安装。
-pub fn adapter_versions(runtime: &str) -> &'static [&'static str] {
+// 只约定协议基线和新安装时的推荐版本。现有安装不必与推荐版本完全相同。
+fn adapter_release(runtime: &str) -> Option<(&'static str, &'static str)> {
     match runtime {
-        "codex" => &["0.175.0", "0.174.0", "0.178.0"],
-        "deepSeekHarness" => &["0.2.2-rc.5"],
-        _ => &[],
+        "codex" => Some(("0.174.0", "0.178.0")),
+        "deepSeekHarness" => Some(("0.2.2-rc.5", "0.3.0-rc.4")),
+        _ => None,
     }
 }
 
+pub fn adapter_install_version(runtime: &str) -> Option<&'static str> {
+    adapter_release(runtime).map(|(_, recommended)| recommended)
+}
+
 pub fn adapter_accepts_version(runtime: &str, version: &str) -> bool {
-    let versions = adapter_versions(runtime);
-    versions.is_empty() || versions.contains(&version)
+    let Some((minimum, _)) = adapter_release(runtime) else {
+        return true;
+    };
+    let Ok(current) = semver::Version::parse(version) else {
+        return false;
+    };
+    let minimum = semver::Version::parse(minimum).expect("适配器的协议基线应为有效版本");
+    current.major == minimum.major && current.cmp_precedence(&minimum).is_ge()
 }
 
 impl ToolInstallation {

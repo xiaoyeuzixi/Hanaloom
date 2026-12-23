@@ -1,6 +1,32 @@
 use hanaloom_core::*;
 
 #[test]
+fn local_protocol_compatibility_is_independent_of_the_install_target() {
+    for (runtime, accepted, rejected) in [
+        (
+            "codex",
+            ["0.174.0", "0.177.4", "0.178.1+local"],
+            ["0.144.5", "1.0.0"],
+        ),
+        (
+            "deepSeekHarness",
+            ["0.2.2-rc.5", "0.3.0-rc.2", "0.3.0-rc.10"],
+            ["0.2.2-rc.4", "1.0.0"],
+        ),
+    ] {
+        let target = adapter_install_version(runtime).unwrap();
+        assert!(adapter_accepts_version(runtime, target));
+        for version in accepted {
+            assert_ne!(target, version);
+            assert!(adapter_accepts_version(runtime, version));
+        }
+        for version in rejected.into_iter().chain(["unknown"]) {
+            assert!(!adapter_accepts_version(runtime, version));
+        }
+    }
+}
+
+#[test]
 fn repairing_node_keeps_a_system_cli_out_of_managed_installations() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("cli.js");

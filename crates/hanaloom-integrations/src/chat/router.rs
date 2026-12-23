@@ -39,6 +39,23 @@ struct Connection {
     meter: super::meter::Meter,
 }
 
+impl Connection {
+    // 直通与协议转换共用上游认证。无密钥服务可能会拒绝空的 Bearer 头。
+    fn upstream_post(&self, endpoint: String) -> reqwest::RequestBuilder {
+        let request = self.client.post(endpoint);
+        if self.key.is_empty() {
+            return request;
+        }
+        match (&self.upstream, &self.auth_kind) {
+            (ApiProtocol::Anthropic, AuthKind::ApiKey) => {
+                request.header("x-api-key", self.key.as_str())
+            }
+            (ApiProtocol::Gemini, _) => request.header("x-goog-api-key", self.key.as_str()),
+            _ => request.bearer_auth(self.key.as_str()),
+        }
+    }
+}
+
 fn model_client(idle: Duration) -> Result<reqwest::Client, AppError> {
     reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -457,7 +474,7 @@ async fn passthrough(
             url.to_string()
         }
     };
-    let mut request = state.client.post(endpoint);
+    let mut request = state.upstream_post(endpoint);
     if state.upstream != ApiProtocol::Gemini {
         input["model"] = json!(state.model);
     }
@@ -466,15 +483,6 @@ async fn passthrough(
         if let Some(beta) = headers.get("anthropic-beta") {
             request = request.header("anthropic-beta", beta);
         }
-    }
-    if !state.key.is_empty() {
-        request = match (&state.upstream, &state.auth_kind) {
-            (ApiProtocol::Anthropic, AuthKind::ApiKey) => {
-                request.header("x-api-key", state.key.as_str())
-            }
-            (ApiProtocol::Gemini, _) => request.header("x-goog-api-key", state.key.as_str()),
-            _ => request.bearer_auth(state.key.as_str()),
-        };
     }
     retry::send(request.json(&input), state, |response| {
         passthrough_body(response, stream, &state.progress)
@@ -610,9 +618,7 @@ async fn request_reply(
         "responses"
     };
     let request = state
-        .client
-        .post(format!("{}/{suffix}", state.endpoint))
-        .bearer_auth(state.key.as_str())
+        .upstream_post(format!("{}/{suffix}", state.endpoint))
         .json(&body);
     retry::send(request, state, |response| {
         converted_body(state, &body, response)
@@ -1018,10 +1024,16 @@ mod tests {
         let reply = Arc::new(reply);
         let upstream = Router::new().route(
             "/chat/completions",
-            post(move |Json(body): Json<Value>| {
+            post(move |headers: HeaderMap, Json(body): Json<Value>| {
                 let reply = reply.clone();
                 let n = count.fetch_add(1, Ordering::SeqCst);
                 async move {
+                    if ["authorization", "x-api-key", "x-goog-api-key"]
+                        .iter()
+                        .any(|key| headers.contains_key(*key))
+                    {
+                        return StatusCode::UNAUTHORIZED.into_response();
+                    }
                     assert_eq!(body["model"], "fixture");
                     assert_eq!(body["messages"][0]["content"], "once");
                     reply(n)
@@ -1067,6 +1079,24 @@ mod tests {
             .post(format!("{}/{path}", route.endpoint))
             .bearer_auth(route.token.as_str())
             .json(&body)
+    }
+
+    #[tokio::test]
+    async fn keyless_routes_omit_auth_headers_on_direct_and_converted_requests() {
+        for protocol in [ApiProtocol::OpenAiChat, ApiProtocol::OpenAiResponses] {
+            let (route, calls, server) = fixture(protocol, |_| {
+                Json(json!({
+                    "choices":[{"finish_reason":"stop","message":{"content":"ok"}}],
+                    "usage":{"prompt_tokens":2,"completion_tokens":1}
+                }))
+                .into_response()
+            })
+            .await;
+            let response = request(&route).send().await.unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+            server.abort();
+        }
     }
 
     #[tokio::test]

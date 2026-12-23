@@ -11,14 +11,14 @@ pub fn installed_catalog(snapshot: &Snapshot) -> Vec<RuntimeEntry> {
 }
 
 pub fn resolve_catalog(snapshot: &Snapshot, mut runtimes: Vec<RuntimeEntry>) -> Vec<RuntimeEntry> {
-    let node_available = crate::installer::node_path().is_ok();
+    let node_available = crate::installer::node_availability();
     for runtime in &mut runtimes {
         let managed = snapshot.managed_tool(&runtime.id);
         runtime.managed = managed.is_some();
         if let Some(tool) = snapshot.runnable_tool(&runtime.id) {
             runtime.installed = true;
             // 用户卸载系统 Node 后，仍可通过原安装入口补齐环境，无需先删除 Agent。
-            runtime.needs_node = tool.node_based && !node_available;
+            runtime.needs_node = tool.node_based && !node_available(tool);
             runtime.runnable = !runtime.needs_node;
             runtime.using_system = managed != Some(tool);
             runtime.installed_version = Some(tool.version.clone());
@@ -89,10 +89,11 @@ pub fn check(runtime: &RuntimeEntry) -> ToolUpdate {
     if crate::installer::package(&runtime.id).is_none() {
         return result;
     }
-    let tested = hanaloom_core::adapter_versions(&runtime.id);
+    let recommended = hanaloom_core::adapter_install_version(&runtime.id);
     let installed = runtime.installed_version.as_deref();
-    if let Some(&compatible) = tested.first()
-        && installed.is_some_and(|version| !tested.contains(&version))
+    if let Some(compatible) = recommended
+        && installed
+            .is_some_and(|version| !hanaloom_core::adapter_accepts_version(&runtime.id, version))
     {
         result.status = ToolUpdateStatus::Incompatible;
         result.latest_version = Some(compatible.into());
@@ -101,16 +102,10 @@ pub fn check(runtime: &RuntimeEntry) -> ToolUpdate {
     }
     match crate::installer::latest(&runtime.id) {
         Ok(latest) => {
-            let compatible = tested.first().copied().unwrap_or(&latest);
+            let compatible = recommended.unwrap_or(&latest);
             result.status = compare_versions(installed, compatible);
             result.message = match result.status {
                 ToolUpdateStatus::Available => format!("可更新至 {compatible}"),
-                ToolUpdateStatus::Current
-                    if compare_versions(Some(compatible), &latest)
-                        == ToolUpdateStatus::Available =>
-                {
-                    format!("已是最新兼容版本。上游 {latest} 尚未适配。")
-                }
                 ToolUpdateStatus::Current if installed == Some(latest.as_str()) => {
                     "已是最新版本".into()
                 }
@@ -299,7 +294,7 @@ mod tests {
         let update = check(&runtime);
         assert_eq!(update.status, ToolUpdateStatus::Incompatible);
         assert_eq!(update.latest_version.as_deref(), Some(target.as_str()));
-        assert!(hanaloom_core::adapter_versions(&runtime.id).contains(&target.as_str()));
+        assert!(hanaloom_core::adapter_accepts_version(&runtime.id, &target));
     }
 
     #[test]

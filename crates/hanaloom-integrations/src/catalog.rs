@@ -108,12 +108,12 @@ pub fn local_catalog() -> Vec<RuntimeEntry> {
 
 pub fn scan_local_tools() -> (Vec<RuntimeEntry>, Vec<ToolInstallation>) {
     let roots = crate::installer::system_search_paths();
-    scan_at(&roots, crate::installer::node_path().is_ok())
+    scan_at(&roots, crate::installer::node_availability())
 }
 
 fn scan_at(
     roots: &[std::path::PathBuf],
-    node_available: bool,
+    node_available: impl Fn(&ToolInstallation) -> bool,
 ) -> (Vec<RuntimeEntry>, Vec<ToolInstallation>) {
     let mut rows = Vec::new();
     let mut installations = Vec::new();
@@ -127,7 +127,7 @@ fn scan_at(
                 detected = true;
                 if let Some(installation) = candidate {
                     detected_version = Some(version);
-                    needs_node = installation.node_based && !node_available;
+                    needs_node = installation.node_based && !node_available(&installation);
                     if needs_node {
                         continue;
                     }
@@ -247,7 +247,7 @@ mod tests {
         let roots = [first.clone(), second.clone()];
         fs::create_dir(&first).unwrap();
         fs::write(first.join("dsh.cmd"), "exit 1").unwrap();
-        let (rows, tools) = scan_at(&roots, true);
+        let (rows, tools) = scan_at(&roots, |_| true);
         let dsh = rows.iter().find(|r| r.id == "deepSeekHarness").unwrap();
         assert!(dsh.installed && dsh.installed_version.is_none() && !dsh.needs_node);
         assert!(tools.is_empty());
@@ -259,12 +259,12 @@ mod tests {
         )
         .unwrap();
         fs::write(package.join("cli.js"), "").unwrap();
-        let (rows, tools) = scan_at(&roots, false);
+        let (rows, tools) = scan_at(&roots, |_| false);
         assert!(tools.is_empty());
         let dsh = rows.iter().find(|r| r.id == "deepSeekHarness").unwrap();
         assert!(dsh.needs_node && dsh.installed && dsh.using_system);
         assert_eq!(dsh.installed_version.as_deref(), Some("0.2.2-rc.5"));
-        let (rows, tools) = scan_at(&roots, true);
+        let (rows, tools) = scan_at(&roots, |_| true);
         assert_eq!(tools.len(), 1);
         assert!(!rows.iter().any(|r| r.needs_node));
         assert_eq!(
@@ -273,7 +273,7 @@ mod tests {
         );
         fs::remove_file(package.join("cli.js")).unwrap();
         assert!(crate::installer::tool_program(&tools[0]).is_err());
-        assert!(scan_at(&roots, true).1.is_empty());
+        assert!(scan_at(&roots, |_| true).1.is_empty());
     }
 
     #[test]

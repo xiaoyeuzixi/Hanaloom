@@ -1,5 +1,5 @@
 //! 安装时按需准备官方便携版。发现工具时只读文件，不启动程序或联网。
-use super::{io_error, process, unsafe_stage, wait_process};
+use super::{io_error, isolate_install, path_error, process, unsafe_stage, wait_process};
 use crate::tool_lifecycle::no_link;
 use hanaloom_core::AppError;
 use sha2::{Digest, Sha256};
@@ -29,6 +29,16 @@ pub fn init_node_runtime(data: &Path) {
     PRIVATE.get_or_init(|| data.join(DIRECTORY));
 }
 
+pub(super) fn scratch() -> Result<tempfile::TempDir, AppError> {
+    if let Some(data) = PRIVATE.get().and_then(|root| root.parent())
+        && no_link(data).is_ok_and(|m| m.is_dir())
+        && let Ok(profile) = tempfile::tempdir_in(data)
+    {
+        return Ok(profile);
+    }
+    tempfile::tempdir().map_err(|e| path_error(&std::env::temp_dir(), e))
+}
+
 fn local_node(root: &Path) -> Option<PathBuf> {
     let node = root.join("node.exe");
     (owned(root) && no_link(&node).is_ok_and(|m| m.is_file())).then_some(node)
@@ -41,7 +51,7 @@ fn owned(root: &Path) -> bool {
         && fs::read(marker).is_ok_and(|bytes| bytes == SHA256.as_bytes())
 }
 
-fn candidates() -> impl Iterator<Item = PathBuf> {
+pub(super) fn candidates() -> impl Iterator<Item = PathBuf> {
     let private = PRIVATE.get().and_then(|root| local_node(root));
     let mut nodes = private
         .into_iter()
@@ -86,10 +96,11 @@ fn verify(node: &Path, cancel: &AtomicBool) -> Result<PathBuf, AppError> {
             "Node.js 目录缺少 npm 入口，请检查文件是否完整。",
         ));
     }
-    let mut output = tempfile::tempfile().map_err(io_error)?;
     let mut command = process(node);
-    let profile = tempfile::tempdir().map_err(io_error)?;
-    crate::chat::isolation::apply(&mut command, profile.path());
+    let profile = scratch()?;
+    let mut output =
+        tempfile::tempfile_in(profile.path()).map_err(|e| path_error(profile.path(), e))?;
+    isolate_install(&mut command, profile.path());
     // 同一次探测验证 Node 版本、架构以及 npm 的完整依赖，不能只判断文件存在。
     command
         .current_dir(profile.path())
@@ -194,9 +205,10 @@ fn unpack(bytes: Vec<u8>, stage: &Path, cancel: &AtomicBool) -> Result<(), AppEr
             continue;
         }
         let target = stage.join(relative);
-        fs::create_dir_all(target.parent().ok_or_else(integrity_error)?).map_err(io_error)?;
-        let mut file = fs::File::create_new(target).map_err(io_error)?;
-        std::io::copy(&mut entry, &mut file).map_err(io_error)?;
+        let parent = target.parent().ok_or_else(integrity_error)?;
+        fs::create_dir_all(parent).map_err(|e| path_error(parent, e))?;
+        let mut file = fs::File::create_new(&target).map_err(|e| path_error(&target, e))?;
+        std::io::copy(&mut entry, &mut file).map_err(|e| path_error(&target, e))?;
     }
     Ok(())
 }
@@ -210,13 +222,14 @@ fn move_runtime(from: &Path, to: &Path) -> Result<(), AppError> {
             Err(error) if matches!(error.raw_os_error(), Some(5 | 32 | 33)) && delay > 0 => {
                 std::thread::sleep(Duration::from_millis(delay));
             }
-            Err(_) => break,
+            Err(error) => {
+                let mut failure = path_error(to, error);
+                failure.code = "node_activate".into();
+                return Err(failure);
+            }
         }
     }
-    Err(AppError::new(
-        "node_activate",
-        "无法切换 Node.js 运行目录，请关闭占用它的进程并检查目录权限后重试。",
-    ))
+    unreachable!("最后一次尝试不再重试")
 }
 
 /// 只在用户安装工具或准备浏览器时从阻塞线程调用。多个并发请求共用一次下载。
@@ -224,6 +237,15 @@ pub fn ensure_node(
     data: &Path,
     cancel: &AtomicBool,
     progress: impl Fn(&str, &str),
+) -> Result<(PathBuf, PathBuf), AppError> {
+    ensure_matching(data, cancel, progress, |_| true)
+}
+
+pub(super) fn ensure_matching(
+    data: &Path,
+    cancel: &AtomicBool,
+    progress: impl Fn(&str, &str),
+    accepts: impl Fn(&Path) -> bool,
 ) -> Result<(PathBuf, PathBuf), AppError> {
     let _guard = loop {
         cancelled(cancel)?;
@@ -243,7 +265,11 @@ pub fn ensure_node(
     if PRIVATE.get() != Some(&target) {
         return Err(unsafe_stage());
     }
-    for node in candidates() {
+    fs::create_dir_all(data).map_err(|e| path_error(data, e))?;
+    if !no_link(data).is_ok_and(|m| m.is_dir()) {
+        return Err(unsafe_stage());
+    }
+    for node in candidates().filter(|path| accepts(path)) {
         match verify(&node, cancel) {
             Ok(npm) => {
                 if let Ok(mut selected) = VERIFIED.lock() {
@@ -269,10 +295,6 @@ pub fn ensure_node(
             "请安装 Node.js 24 或更高版本及 npm。自动准备仅支持 Windows x64。",
         ));
     }
-    fs::create_dir_all(data).map_err(io_error)?;
-    if !no_link(data).is_ok_and(|m| m.is_dir()) {
-        return Err(unsafe_stage());
-    }
     if target.try_exists().map_err(io_error)? && !owned(&target) {
         return Err(unsafe_stage());
     }
@@ -292,11 +314,18 @@ pub fn ensure_node(
         })?;
     cancelled(cancel)?;
     progress("installing", "正在校验并准备 Node.js 和 npm…");
-    let stage = tempfile::tempdir_in(data).map_err(io_error)?;
+    let stage = tempfile::tempdir_in(data).map_err(|e| path_error(data, e))?;
     let prepared = stage.path().join("runtime");
     unpack(bytes, &prepared, cancel)?;
-    fs::write(prepared.join(".hanaloom-runtime"), SHA256).map_err(io_error)?;
+    let marker = prepared.join(".hanaloom-runtime");
+    fs::write(&marker, SHA256).map_err(|e| path_error(&marker, e))?;
     let entry = prepared.join("node.exe");
+    if !accepts(&entry) {
+        return Err(AppError::new(
+            "node_incompatible",
+            "此 Agent 需要其他版本的 Node.js，原运行环境已保留。",
+        ));
+    }
     if let Err(error) = verify(&entry, cancel) {
         // Windows 首次扫描新解压的程序可能短暂占用文件。复用已校验的副本，不重复下载。
         if !matches!(

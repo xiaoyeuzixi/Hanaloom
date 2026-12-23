@@ -1,5 +1,5 @@
 use hanaloom_core::{
-    AppError, ToolInstallation, ToolOutcome, adapter_accepts_version, adapter_versions,
+    AppError, ToolInstallation, ToolOutcome, adapter_accepts_version, adapter_install_version,
 };
 use serde_json::Value;
 use std::{
@@ -110,16 +110,46 @@ fn package_sources(runtime: &str) -> impl Iterator<Item = &'static Package> {
 }
 
 pub(crate) fn install_version(runtime: &str) -> Result<String, AppError> {
-    adapter_versions(runtime)
-        .first()
-        .map_or_else(|| latest(runtime), |version| Ok((*version).to_owned()))
+    adapter_install_version(runtime)
+        .map_or_else(|| latest(runtime), |version| Ok(version.to_owned()))
 }
 
 fn io_error(_: impl std::fmt::Display) -> AppError {
-    AppError::new(
-        "tool_io",
-        "工具文件读写失败，请检查磁盘空间和应用目录权限。",
-    )
+    AppError::new("tool_io", "无法读取工具文件或解析安装信息。")
+}
+
+fn path_error(path: &Path, error: std::io::Error) -> AppError {
+    use std::io::ErrorKind;
+    let message = match error.kind() {
+        ErrorKind::StorageFull => "目标磁盘空间不足。",
+        ErrorKind::ReadOnlyFilesystem => "目标磁盘为只读。",
+        ErrorKind::CrossesDevices => "无法跨磁盘移动工具文件。",
+        ErrorKind::NotFound | ErrorKind::NotADirectory | ErrorKind::AlreadyExists => {
+            "目录不存在或路径被同名文件占用。"
+        }
+        #[cfg(windows)]
+        _ if matches!(error.raw_os_error(), Some(32 | 33)) => {
+            "文件正在使用，请关闭占用它的程序后重试。"
+        }
+        #[cfg(windows)]
+        _ if error.raw_os_error() == Some(206) => "文件路径过长，请缩短目录名。",
+        ErrorKind::PermissionDenied => "系统拒绝访问，请检查此路径的读写权限。",
+        _ => "工具文件读写失败。",
+    };
+    let code = error
+        .raw_os_error()
+        .map(|n| format!(" (OS {n})"))
+        .unwrap_or_default();
+    AppError::new("tool_io", &format!("{message} · {}{code}", path.display()))
+}
+
+// 安装进程共用本次独立的可写目录。系统 TEMP 与 npm 默认缓存可能在其他磁盘或已失效。
+fn isolate_install(command: &mut Command, profile: &Path) {
+    crate::chat::isolation::apply(command, profile);
+    for key in ["TEMP", "TMP", "TMPDIR"] {
+        command.env(key, profile);
+    }
+    command.env("NPM_CONFIG_CACHE", profile.join("npm-cache"));
 }
 
 pub(crate) fn inspect_local(
@@ -211,11 +241,12 @@ pub fn latest(runtime: &str) -> Result<String, AppError> {
     response
         .take(1024 * 1024 + 1)
         .read_to_end(&mut bytes)
-        .map_err(io_error)?;
+        .map_err(|_| AppError::new("registry_network", "无法检查工具新版本，请检查网络。"))?;
     if bytes.len() > 1024 * 1024 {
         return Err(AppError::new("registry_size", "工具版本元数据超过限制。"));
     }
-    let value: Value = serde_json::from_slice(&bytes).map_err(io_error)?;
+    let value: Value = serde_json::from_slice(&bytes)
+        .map_err(|_| AppError::new("version_invalid", "发布源没有返回有效版本。"))?;
     if value.get("name").and_then(Value::as_str) != Some(package.npm) {
         return Err(AppError::new("package_mismatch", "工具包身份校验失败。"));
     }
@@ -228,12 +259,61 @@ pub fn latest(runtime: &str) -> Result<String, AppError> {
 }
 
 fn read_manifest(path: &Path) -> Result<Value, AppError> {
-    let file = std::fs::File::open(path).map_err(io_error)?;
+    let file = std::fs::File::open(path).map_err(|e| path_error(path, e))?;
     let mut bytes = Vec::new();
     file.take(1024 * 1024)
         .read_to_end(&mut bytes)
-        .map_err(io_error)?;
+        .map_err(|e| path_error(path, e))?;
     serde_json::from_slice(&bytes).map_err(io_error)
+}
+
+// 读取实际安装包的运行要求，不另外维护 Agent 与 Node 版本对照表。
+// npm 的复杂范围不一定能由 semver 解析，遇到未知语法时交给实际启动验证。
+fn node_requirements(tool: &ToolInstallation) -> Vec<semver::VersionReq> {
+    if !cfg!(windows) || !tool.node_based {
+        return Vec::new();
+    }
+    package_sources(&tool.runtime_id)
+        .find_map(|source| {
+            let path = Path::new(&tool.root)
+                .join("node_modules")
+                .join(source.npm)
+                .join("package.json");
+            let manifest = read_manifest(&path).ok()?;
+            if manifest["name"] != source.npm || manifest["version"] != tool.version {
+                return None;
+            }
+            manifest
+                .pointer("/engines/node")?
+                .as_str()?
+                .split("||")
+                .map(|part| semver::VersionReq::parse(part.trim()))
+                .collect::<Result<Vec<_>, _>>()
+                .ok()
+        })
+        .unwrap_or_default()
+}
+
+fn meets_requirements(path: &Path, requirements: &[semver::VersionReq]) -> bool {
+    #[cfg(windows)]
+    if !requirements.is_empty() {
+        return native_windows::node_version(path)
+            .and_then(|v| semver::Version::parse(&v).ok())
+            .is_some_and(|version| requirements.iter().any(|r| r.matches(&version)));
+    }
+    #[cfg(not(windows))]
+    let _ = (path, requirements);
+    true
+}
+
+pub(crate) fn node_availability() -> impl Fn(&ToolInstallation) -> bool {
+    let nodes: Vec<_> = node::candidates().collect();
+    move |tool| {
+        let requirements = node_requirements(tool);
+        nodes
+            .iter()
+            .any(|path| meets_requirements(path, &requirements))
+    }
 }
 
 pub fn process(executable: &Path) -> Command {
@@ -506,8 +586,8 @@ pub fn verify_installation(
         return zcode::verify(installation, cancel);
     }
     let mut verify = tool_program(installation)?;
-    let profile = tempfile::tempdir().map_err(io_error)?;
-    crate::chat::isolation::apply(&mut verify, profile.path());
+    let profile = node::scratch()?;
+    isolate_install(&mut verify, profile.path());
     verify
         .arg("--version")
         .current_dir(profile.path())
@@ -537,7 +617,16 @@ pub fn tool_program(installation: &ToolInstallation) -> Result<Command, AppError
         (PathBuf::from(candidate.entry), candidate.node_based)
     };
     if node_based {
-        let mut command = process(&node_path()?);
+        let requirements = node_requirements(installation);
+        let node = node::candidates()
+            .find(|p| meets_requirements(p, &requirements))
+            .ok_or_else(|| {
+                AppError::new(
+                    "node_missing",
+                    "未找到兼容的 Node.js，请在 Agent 工具中补齐运行环境。",
+                )
+            })?;
+        let mut command = process(&node);
         command.arg(entry);
         Ok(command)
     } else {
@@ -562,7 +651,7 @@ fn managed_stage_parent(
     create: bool,
 ) -> Result<(PathBuf, PathBuf), AppError> {
     if create {
-        std::fs::create_dir_all(data_dir).map_err(io_error)?;
+        std::fs::create_dir_all(data_dir).map_err(|e| path_error(data_dir, e))?;
     }
     let tools = data_dir.join("tools");
     let target = tools.join(package.runtime);
@@ -576,7 +665,7 @@ fn managed_stage_parent(
                         Err(error)
                     }
                 })
-                .map_err(io_error)?;
+                .map_err(|e| path_error(path, e))?;
         }
         if !crate::tool_lifecycle::no_link(path).is_ok_and(|meta| meta.is_dir()) {
             return Err(unsafe_stage());
@@ -594,7 +683,7 @@ fn reserve_stage(data_dir: &Path, package: &Package, version: &str) -> Result<Pa
     let (target, _) = managed_stage_parent(data_dir, package, true)?;
     let stage = target.join(format!("{version}-{}", uuid::Uuid::new_v4()));
     // 独占新建，绝不采用已有路径作为本次安装目录。
-    std::fs::create_dir(&stage).map_err(io_error)?;
+    std::fs::create_dir(&stage).map_err(|e| path_error(&stage, e))?;
     Ok(stage)
 }
 
@@ -650,35 +739,38 @@ pub fn install_or_repair(
     progress: impl Fn(&str, &str),
 ) -> Result<ToolOutcome, AppError> {
     // 同时补齐多个 Agent 时，共用的 Node 可能已经就绪。不能因此转成下载 Agent。
-    if repair_only || node_path().is_err() {
-        let managed = previous.as_ref().filter(|tool| {
-            tool.node_based
-                && Path::new(&tool.entry).is_file()
-                && adapter_accepts_version(runtime, &tool.version)
-        });
-        let existing = managed.cloned().or_else(|| {
-            system_search_paths()
-                .iter()
-                .find_map(|root| inspect_local(root, runtime)?.1)
-        });
-        if let Some(tool) = existing.filter(|tool| repair_only || tool.node_based) {
-            if tool.node_based {
-                ensure_node(data_dir, &cancel, &progress)?;
-            }
-            progress("verifying", "正在验证已安装版本…");
-            verify_installation(&tool, &cancel)?;
-            return Ok(if managed.is_some() {
-                ToolOutcome::Managed(tool)
-            } else {
-                ToolOutcome::System(tool)
-            });
+    let managed = previous.as_ref().filter(|tool| {
+        tool.runtime_id == runtime
+            && Path::new(&tool.entry).is_file()
+            && adapter_accepts_version(runtime, &tool.version)
+    });
+    let existing = managed.cloned().or_else(|| {
+        system_search_paths()
+            .iter()
+            .find_map(|root| inspect_local(root, runtime)?.1)
+    });
+    let has_node = node_availability();
+    if let Some(tool) = existing.filter(|tool| repair_only || (tool.node_based && !has_node(tool)))
+    {
+        if tool.node_based {
+            let requirements = node_requirements(&tool);
+            node::ensure_matching(data_dir, &cancel, &progress, |p| {
+                meets_requirements(p, &requirements)
+            })?;
         }
-        if repair_only {
-            return Err(AppError::new(
-                "installation_missing",
-                "安装记录已变化，请重新检测。",
-            ));
-        }
+        progress("verifying", "正在验证已安装版本…");
+        verify_installation(&tool, &cancel)?;
+        return Ok(if managed.is_some() {
+            ToolOutcome::Managed(tool)
+        } else {
+            ToolOutcome::System(tool)
+        });
+    }
+    if repair_only {
+        return Err(AppError::new(
+            "installation_missing",
+            "安装记录已变化，请重新检测。",
+        ));
     }
     install(runtime, data_dir, cancel, previous, progress).map(ToolOutcome::Managed)
 }
@@ -701,13 +793,12 @@ pub fn install(
     let Some(package) = package(runtime) else {
         return zcode::install(data_dir, &cancel, previous, progress);
     };
-    let tested = adapter_versions(runtime);
     let version = install_version(runtime)?;
     if cancel.load(Ordering::Relaxed) {
         return Err(AppError::new("cancelled", "工具操作已取消。"));
     }
     if let Some(previous) = previous
-        && (tested.is_empty() || tested.contains(&previous.version.as_str()))
+        && adapter_accepts_version(runtime, &previous.version)
         && crate::tool_lifecycle::compare_versions(Some(&previous.version), &version)
             == hanaloom_core::ToolUpdateStatus::Current
         && Path::new(&previous.entry).is_file()
@@ -717,10 +808,12 @@ pub fn install(
         return Ok(previous);
     }
     with_stage(data_dir, package, &version, |root| {
-        let config = root.join("empty.npmrc");
-        std::fs::write(&config, "").map_err(io_error)?;
+        let profile = node::scratch()?;
+        let config = profile.path().join("empty.npmrc");
+        std::fs::write(&config, "").map_err(|e| path_error(&config, e))?;
         progress("installing", "正在下载并安装，首次安装可能需要几分钟…");
         let mut command = process(&node);
+        isolate_install(&mut command, profile.path());
         command
             .arg(&npm)
             .arg("install")
@@ -746,6 +839,12 @@ pub fn install(
             entry: entry.to_string_lossy().into_owned(),
             node_based,
         };
+        let requirements = node_requirements(&installation);
+        if !meets_requirements(&node, &requirements) {
+            node::ensure_matching(data_dir, &cancel, &progress, |p| {
+                meets_requirements(p, &requirements)
+            })?;
+        }
         verify_installation(&installation, &cancel)?;
         if cancel.load(Ordering::Relaxed) {
             return Err(AppError::new("cancelled", "工具操作已取消，原版本保留。"));
@@ -757,6 +856,55 @@ pub fn install(
 #[cfg(test)]
 mod stage_tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn file_errors_distinguish_drive_access_and_locks() {
+        let target = Path::new(r"D:\工具 根目录\资源");
+        for (code, expected) in [
+            (5, "拒绝访问"),
+            (32, "正在使用"),
+            (112, "空间不足"),
+            (183, "同名文件"),
+            (206, "路径过长"),
+        ] {
+            let failure = path_error(target, std::io::Error::from_raw_os_error(code));
+            assert!(failure.message.contains(expected), "{}", failure.message);
+            assert!(
+                failure
+                    .message
+                    .contains(&format!("{} (OS {code})", target.display()))
+            );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn installed_package_declares_its_own_node_ranges() {
+        let dir = tempfile::tempdir().unwrap();
+        let package = dir.path().join("node_modules/@deepseek-ai/dsh");
+        std::fs::create_dir_all(&package).unwrap();
+        std::fs::write(package.join("cli.js"), "").unwrap();
+        let tool = |range: &str| {
+            let manifest = serde_json::json!({"name":"@deepseek-ai/dsh","version":"0.3.0-rc.3","bin":{"dsh":"cli.js"},"engines":{"node":range}});
+            std::fs::write(package.join("package.json"), manifest.to_string()).unwrap();
+            inspect_local(dir.path(), "deepSeekHarness")
+                .unwrap()
+                .1
+                .unwrap()
+        };
+        let ranges = node_requirements(&tool("^24.22.3 || >=26.13.1"));
+        for (version, valid) in [
+            ("24.18.0", false),
+            ("24.22.3", true),
+            ("25.0.0", false),
+            ("26.13.1", true),
+        ] {
+            let version = semver::Version::parse(version).unwrap();
+            assert_eq!(ranges.iter().any(|r| r.matches(&version)), valid);
+        }
+        assert!(node_requirements(&tool(">=18 || unspecified")).is_empty());
+    }
 
     #[test]
     fn system_packages_keep_the_detected_version_and_only_reuse_supported_entries() {

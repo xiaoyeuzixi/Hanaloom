@@ -33,7 +33,7 @@ fn session_retry_relaunches_both_original_processes_once() {
     fs::create_dir_all(&package).unwrap();
     fs::create_dir(&project).unwrap();
     let entry = package.join("fixture.cjs");
-    let version = adapter_versions("codex")[0];
+    let version = adapter_install_version("codex").unwrap();
     fs::write(
         package.join("package.json"),
         serde_json::json!({
