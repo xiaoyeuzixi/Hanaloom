@@ -15,6 +15,7 @@ export function Runtimes({ active }: { active: boolean }) {
     checkUpdates,
     operations,
     scan,
+    refreshInventory,
     working,
   } = useIntegrations();
   const [query, setQuery] = useState("");
@@ -26,6 +27,9 @@ export function Runtimes({ active }: { active: boolean }) {
       return `${r.id}:${r.installedVersion}:${last?.id ?? ""}`;
     })
     .join("|");
+  useEffect(() => {
+    if (active) refreshInventory();
+  }, [active, refreshInventory]);
   useEffect(() => {
     if (active && installedKey) void checkUpdates();
   }, [active, installedKey, checkUpdates]);

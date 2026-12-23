@@ -249,6 +249,8 @@ pub struct RuntimeEntry {
     pub name: String,
     pub installed: bool,
     pub runnable: bool,
+    #[serde(default)]
+    pub needs_node: bool,
     pub using_system: bool,
     pub source_url: String,
     pub transport: String,
@@ -269,10 +271,17 @@ pub struct ToolInstallation {
     pub node_based: bool,
 }
 
+/// 补齐运行环境后仍由原安装器管理系统 CLI，不能把它登记为应用可卸载的副本。
+pub enum ToolOutcome {
+    Managed(ToolInstallation),
+    System(ToolInstallation),
+    Removed,
+}
+
 /// 固定协议的适配器共用安装目标和运行版本。列表第一项用于安装。
 pub fn adapter_versions(runtime: &str) -> &'static [&'static str] {
     match runtime {
-        "codex" => &["0.175.0", "0.174.0"],
+        "codex" => &["0.175.0", "0.174.0", "0.178.0"],
         "deepSeekHarness" => &["0.2.2-rc.5"],
         _ => &[],
     }
@@ -284,7 +293,7 @@ pub fn adapter_accepts_version(runtime: &str, version: &str) -> bool {
 }
 
 impl ToolInstallation {
-    fn usable(&self) -> bool {
+    pub(crate) fn usable(&self) -> bool {
         adapter_accepts_version(&self.runtime_id, &self.version)
             && std::path::Path::new(&self.entry).is_file()
     }

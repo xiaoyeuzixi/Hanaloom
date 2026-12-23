@@ -30,17 +30,22 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
   );
   const available = runtime.runnable && update?.status === "available";
   const incompatible = runtime.installed && !runtime.runnable;
+  const recovered = runtime.runnable && operation?.errorCode === "node_runtime";
   const providers = allProviders.filter(
     (p) => p.source === "manual" && p.credential.kind !== "native",
   );
   const assigned = (toolModels.find((b) => b.runtimeId === runtime.id)?.providerIds ?? []).filter(
     (id) => providers.some((p) => p.id === id),
   );
-  const versionLabel = incompatible
-    ? update?.status === "incompatible"
-      ? update.message
-      : tr("此安装的运行入口或版本尚未确认兼容。")
-    : update?.message || tr("尚未检查更新");
+  const versionLabel = runtime.needsNode
+    ? tr("已找到 Agent，只需补齐 Node.js 运行环境。")
+    : incompatible
+      ? update?.status === "incompatible"
+        ? update.message
+        : runtime.id === "zCode"
+          ? tr("可从本机 ZCode 提取 CLI。")
+          : tr("已找到同名命令，尚未确认可用的 CLI 入口。")
+      : update?.message || tr("尚未检查更新");
   return (
     <article className="runtime-item" aria-label={runtimeName(runtime.id)}>
       <div className="runtime-heading">
@@ -74,12 +79,20 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
               onClick={() =>
                 void write(
                   "install_tool",
-                  { runtimeId: runtime.id },
-                  incompatible ? tr("正在安装兼容版本…") : tr("正在开始更新…"),
+                  { runtimeId: runtime.id, repairOnly: runtime.needsNode },
+                  runtime.needsNode
+                    ? tr("正在补齐运行环境…")
+                    : incompatible
+                      ? tr("正在安装兼容版本…")
+                      : tr("正在开始更新…"),
                 )
               }
             >
-              {incompatible ? tr("安装兼容版本") : tr("更新")}
+              {runtime.needsNode
+                ? tr("补齐运行环境")
+                : incompatible
+                  ? tr("安装兼容版本")
+                  : tr("更新")}
             </button>
           )}
           {!busy && !runtime.installed && runtime.installable && (
@@ -109,27 +122,29 @@ export function RuntimeItem({ runtime }: { runtime: RuntimeEntry }) {
           </button>
         </div>
       </div>
-      {operation && (busy || ["failed", "interrupted", "cancelled"].includes(operation.phase)) && (
-        <div className="runtime-progress" role="status">
-          <span>{nativeText(operation.message)}</span>
-          {busy && operation.phase !== "uninstalling" && (
-            <button
-              className="text-button"
-              type="button"
-              onClick={() =>
-                void run(tr("正在取消…"), () =>
-                  invoke("cancel_tool_install", {
-                    runtimeId: runtime.id,
-                    operationId: operation.id,
-                  }),
-                )
-              }
-            >
-              {tr("取消")}
-            </button>
-          )}
-        </div>
-      )}
+      {operation &&
+        !recovered &&
+        (busy || ["failed", "interrupted", "cancelled"].includes(operation.phase)) && (
+          <div className="runtime-progress" role="status">
+            <span>{nativeText(operation.message)}</span>
+            {busy && operation.phase !== "uninstalling" && (
+              <button
+                className="text-button"
+                type="button"
+                onClick={() =>
+                  void run(tr("正在取消…"), () =>
+                    invoke("cancel_tool_install", {
+                      runtimeId: runtime.id,
+                      operationId: operation.id,
+                    }),
+                  )
+                }
+              >
+                {tr("取消")}
+              </button>
+            )}
+          </div>
+        )}
       <details className="runtime-details">
         <summary>{tr("模型与配置")}</summary>
         <ToolNativeModels runtimeId={runtime.id} />

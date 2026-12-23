@@ -1,7 +1,7 @@
 use crate::commands::{ApplicationState, with_store};
 use hanaloom_core::{
     AppError, Command, Mutation, RuntimeEntry, Snapshot, Store, ToolInstallation, ToolOperation,
-    ToolOperationKind,
+    ToolOperationKind, ToolOutcome,
 };
 use hanaloom_integrations::{installer, tool_lifecycle};
 use std::{
@@ -221,12 +221,14 @@ pub async fn install_tool(
     app: tauri::AppHandle,
     expected_revision: u32,
     runtime_id: String,
+    repair_only: Option<bool>,
 ) -> Result<Snapshot, AppError> {
     start_tool_operation(
         &app,
         expected_revision,
         runtime_id,
         ToolOperationKind::Install,
+        repair_only.unwrap_or(false),
         None,
     )
     .await
@@ -244,6 +246,7 @@ pub async fn uninstall_tool(
         expected_revision,
         runtime_id,
         ToolOperationKind::Uninstall,
+        false,
         None,
     )
     .await
@@ -256,6 +259,7 @@ pub(crate) async fn start_tool_operation(
     expected_revision: u32,
     runtime_id: String,
     kind: ToolOperationKind,
+    repair_only: bool,
     request_id: Option<Uuid>,
 ) -> Result<(Snapshot, ToolOperation), AppError> {
     let state = app.state::<ApplicationState>();
@@ -319,7 +323,14 @@ pub(crate) async fn start_tool_operation(
         })?;
         let _ = app.emit("state-committed", snapshot.revision);
         // 提交操作和派发工作在同一闭包内完成，客户端断开也能按操作号找回任务。
-        launch_tool_operation(&app, &tools, &mut jobs, operation.clone(), previous);
+        launch_tool_operation(
+            &app,
+            &tools,
+            &mut jobs,
+            operation.clone(),
+            previous,
+            repair_only,
+        );
         Ok((snapshot, operation))
     })
     .await
@@ -331,6 +342,7 @@ fn launch_tool_operation(
     jobs: &mut HashMap<String, ToolJob>,
     operation: ToolOperation,
     previous: Option<ToolInstallation>,
+    repair_only: bool,
 ) {
     let cancel = Arc::new(AtomicBool::new(false));
     jobs.insert(
@@ -345,7 +357,7 @@ fn launch_tool_operation(
     let app = app.clone();
     let tools = tools.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        run_tool_operation(app, shared, tools, operation, previous, cancel)
+        run_tool_operation(app, shared, tools, operation, previous, repair_only, cancel)
     });
 }
 
@@ -355,6 +367,7 @@ fn run_tool_operation(
     tools: ToolState,
     operation: ToolOperation,
     previous: Option<ToolInstallation>,
+    repair_only: bool,
     cancel: Arc<AtomicBool>,
 ) {
     let runtime_id = operation.runtime_id.clone();
@@ -372,16 +385,16 @@ fn run_tool_operation(
         previous
             .ok_or_else(|| AppError::new("installation_missing", "安装记录已变化，请重新检测。"))
             .and_then(|installation| tool_lifecycle::uninstall(&tools.directory, &installation))
-            .map(|()| None)
+            .map(|()| ToolOutcome::Removed)
     } else {
-        installer::install(
+        installer::install_or_repair(
             &runtime_id,
             &tools.directory,
             Arc::clone(&cancel),
             previous,
+            repair_only,
             progress,
         )
-        .map(Some)
     };
     // 安装器结束后进入提交阶段，取消请求此时只能读取结果。
     if let Ok(mut jobs) = tools.jobs.lock()

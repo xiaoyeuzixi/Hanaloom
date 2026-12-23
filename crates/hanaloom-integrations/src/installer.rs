@@ -1,4 +1,6 @@
-use hanaloom_core::{AppError, ToolInstallation, adapter_accepts_version, adapter_versions};
+use hanaloom_core::{
+    AppError, ToolInstallation, ToolOutcome, adapter_accepts_version, adapter_versions,
+};
 use serde_json::Value;
 use std::{
     io::Read,
@@ -11,9 +13,13 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(windows)]
+mod native_windows;
 mod node;
+mod search;
 pub(crate) mod zcode;
 pub use node::{ensure_node, init_node_runtime, node_path};
+pub(crate) use search::system_search_paths;
 
 pub fn supported(runtime: &str) -> bool {
     package(runtime).is_some() || (cfg!(windows) && runtime == "zCode")
@@ -116,29 +122,17 @@ fn io_error(_: impl std::fmt::Display) -> AppError {
     )
 }
 
-pub(crate) fn system_search_paths() -> Vec<PathBuf> {
-    let mut roots = std::env::var_os("PATH")
-        .map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
-        .unwrap_or_default();
-    if let Ok(home) = crate::native::user_home() {
-        roots.extend([
-            home.join(".local/bin"),
-            home.join(".kimi-code/bin"),
-            home.join("AppData/Roaming/npm"),
-        ]);
-    }
-    roots.retain(|path| path.is_absolute());
-    roots
-}
-
 pub(crate) fn inspect_local(
     root: &Path,
     runtime: &str,
-    node_available: bool,
 ) -> Option<(String, Option<ToolInstallation>)> {
+    #[cfg(windows)]
+    if let Some(tool) = native_windows::inspect(root, runtime) {
+        return Some((tool.version.clone(), Some(tool)));
+    }
     let mut detected = None;
     for package in package_sources(runtime) {
-        let Some((version, installation)) = inspect_package(root, package, node_available) else {
+        let Some((version, installation)) = inspect_package(root, package) else {
             continue;
         };
         if installation.is_some() {
@@ -149,11 +143,7 @@ pub(crate) fn inspect_local(
     detected.map(|version| (version, None))
 }
 
-fn inspect_package(
-    root: &Path,
-    package: &Package,
-    node_available: bool,
-) -> Option<(String, Option<ToolInstallation>)> {
+fn inspect_package(root: &Path, package: &Package) -> Option<(String, Option<ToolInstallation>)> {
     let manifest = read_manifest(
         &root
             .join("node_modules")
@@ -171,7 +161,6 @@ fn inspect_package(
     let installation = if adapter_accepts_version(package.runtime, version) {
         resolve_manifest_entry(root, package, &manifest)
             .ok()
-            .filter(|(_, node_based)| !node_based || node_available)
             .map(|(entry, node_based)| ToolInstallation {
                 runtime_id: package.runtime.into(),
                 version: version.into(),
@@ -279,7 +268,7 @@ pub fn process(executable: &Path) -> Command {
         .file_name()
         .is_some_and(|name| name == "node.exe")
     {
-        add_node_path(&mut command);
+        add_node_path(&mut command, executable);
     }
     command
         .stdin(Stdio::null())
@@ -294,13 +283,12 @@ pub fn process(executable: &Path) -> Command {
 }
 
 // Agent 可能再启动 node、npm 或 npx。其他程序和系统 PATH 保持原样。
-fn add_node_path(command: &mut Command) {
-    if let Some(node) = node::private_node()
-        && let Some(root) = node.parent()
-    {
+fn add_node_path(command: &mut Command, node: &Path) {
+    if let Some(root) = node.parent() {
         let path = std::env::var_os("PATH").unwrap_or_default();
         if let Ok(value) = std::env::join_paths(
-            std::iter::once(root.to_owned()).chain(std::env::split_paths(&path)),
+            std::iter::once(root.to_owned())
+                .chain(std::env::split_paths(&path).filter(|p| p != root)),
         ) {
             command.env("PATH", value);
         }
@@ -422,7 +410,13 @@ fn resolve_manifest_entry(
         "openCode" => Some(("opencode-windows-x64", "bin/opencode.exe")),
         "cline" => Some(("@cline/cli-windows-x64", "bin/cline.exe")),
         _ => None,
-    } {
+    } && (manifest["optionalDependencies"].get(platform).is_some()
+        || manifest["dependencies"].get(platform).is_some()
+        || !matches!(
+            entry_path.extension().and_then(|s| s.to_str()),
+            Some("js" | "mjs" | "cjs")
+        ))
+    {
         entry_path = [root, package_root.as_path()]
             .into_iter()
             .map(|location| location.join("node_modules").join(platform))
@@ -523,20 +517,24 @@ pub fn verify_installation(
 
 /// 执行已选发行包入口。重新核对版本和入口，避免外部升级改变本次进程。
 pub fn tool_program(installation: &ToolInstallation) -> Result<Command, AppError> {
+    let root = Path::new(&installation.root);
     let (entry, node_based) = if installation.runtime_id == "zCode" {
         (PathBuf::from(&installation.entry), true)
     } else {
-        let root = Path::new(&installation.root);
-        package_sources(&installation.runtime_id)
-            .find_map(|package| {
-                let (_, candidate) = inspect_package(root, package, true)?;
-                let candidate = candidate?;
-                (candidate == *installation)
-                    .then(|| (PathBuf::from(candidate.entry), candidate.node_based))
-            })
+        let packages = package_sources(&installation.runtime_id)
+            .filter_map(|package| inspect_package(root, package)?.1);
+        #[cfg(windows)]
+        let packages = packages.chain(
+            std::iter::once_with(|| native_windows::inspect(root, &installation.runtime_id))
+                .flatten(),
+        );
+        let candidate = packages
+            .into_iter()
+            .find(|candidate| candidate == installation)
             .ok_or_else(|| {
                 AppError::new("version_mismatch", "工具的版本或入口已变化，请重新检测。")
-            })?
+            })?;
+        (PathBuf::from(candidate.entry), candidate.node_based)
     };
     if node_based {
         let mut command = process(&node_path()?);
@@ -544,7 +542,9 @@ pub fn tool_program(installation: &ToolInstallation) -> Result<Command, AppError
         Ok(command)
     } else {
         let mut command = process(&entry);
-        add_node_path(&mut command);
+        if let Ok(node) = node_path() {
+            add_node_path(&mut command, &node);
+        }
         Ok(command)
     }
 }
@@ -640,6 +640,49 @@ fn with_stage<T>(
     result
 }
 
+/// 只缺少运行环境时，先验证已有入口。系统安装和应用副本始终分别登记。
+pub fn install_or_repair(
+    runtime: &str,
+    data_dir: &Path,
+    cancel: Arc<AtomicBool>,
+    previous: Option<ToolInstallation>,
+    repair_only: bool,
+    progress: impl Fn(&str, &str),
+) -> Result<ToolOutcome, AppError> {
+    // 同时补齐多个 Agent 时，共用的 Node 可能已经就绪。不能因此转成下载 Agent。
+    if repair_only || node_path().is_err() {
+        let managed = previous.as_ref().filter(|tool| {
+            tool.node_based
+                && Path::new(&tool.entry).is_file()
+                && adapter_accepts_version(runtime, &tool.version)
+        });
+        let existing = managed.cloned().or_else(|| {
+            system_search_paths()
+                .iter()
+                .find_map(|root| inspect_local(root, runtime)?.1)
+        });
+        if let Some(tool) = existing.filter(|tool| repair_only || tool.node_based) {
+            if tool.node_based {
+                ensure_node(data_dir, &cancel, &progress)?;
+            }
+            progress("verifying", "正在验证已安装版本…");
+            verify_installation(&tool, &cancel)?;
+            return Ok(if managed.is_some() {
+                ToolOutcome::Managed(tool)
+            } else {
+                ToolOutcome::System(tool)
+            });
+        }
+        if repair_only {
+            return Err(AppError::new(
+                "installation_missing",
+                "安装记录已变化，请重新检测。",
+            ));
+        }
+    }
+    install(runtime, data_dir, cancel, previous, progress).map(ToolOutcome::Managed)
+}
+
 pub fn install(
     runtime: &str,
     data_dir: &Path,
@@ -733,19 +776,13 @@ mod stage_tests {
             std::fs::write(folder.join("package.json"), manifest.to_string()).unwrap();
             std::fs::write(folder.join("cli.js"), b"").unwrap();
         }
-        let (version, codex) = inspect_local(root, "codex", true).unwrap();
+        let (version, codex) = inspect_local(root, "codex").unwrap();
         assert_eq!(version, "0.144.5");
         assert!(codex.is_none());
-        assert!(
-            inspect_local(root, "deepSeekHarness", false)
-                .unwrap()
-                .1
-                .is_none()
-        );
-        let (_, harness) = inspect_local(root, "deepSeekHarness", true).unwrap();
+        let (_, harness) = inspect_local(root, "deepSeekHarness").unwrap();
         let harness = harness.unwrap();
         assert!(Path::new(&harness.entry).is_file());
-        let (_, pi) = inspect_local(root, "pi", true).unwrap();
+        let (_, pi) = inspect_local(root, "pi").unwrap();
         assert_eq!(pi.unwrap().version, "0.73.1");
     }
 

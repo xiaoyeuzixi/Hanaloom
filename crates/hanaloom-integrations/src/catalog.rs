@@ -108,20 +108,29 @@ pub fn local_catalog() -> Vec<RuntimeEntry> {
 
 pub fn scan_local_tools() -> (Vec<RuntimeEntry>, Vec<ToolInstallation>) {
     let roots = crate::installer::system_search_paths();
-    let node_available = crate::installer::node_path().is_ok();
+    scan_at(&roots, crate::installer::node_path().is_ok())
+}
+
+fn scan_at(
+    roots: &[std::path::PathBuf],
+    node_available: bool,
+) -> (Vec<RuntimeEntry>, Vec<ToolInstallation>) {
     let mut rows = Vec::new();
     let mut installations = Vec::new();
     for &(id, name, command, url) in TOOLS.iter().filter(|(id, ..)| crate::chat::supports(id)) {
         let mut detected_version = None;
+        let mut needs_node = false;
         let mut detected = id == "zCode" && crate::installer::zcode::system_bundle().is_some();
         let names = ["", ".exe", ".cmd", ".bat", ".ps1"].map(|ext| format!("{command}{ext}"));
-        for root in &roots {
-            if let Some((version, candidate)) =
-                crate::installer::inspect_local(root, id, node_available)
-            {
+        for root in roots {
+            if let Some((version, candidate)) = crate::installer::inspect_local(root, id) {
                 detected = true;
                 if let Some(installation) = candidate {
                     detected_version = Some(version);
+                    needs_node = installation.node_based && !node_available;
+                    if needs_node {
+                        continue;
+                    }
                     installations.push(installation);
                     break;
                 }
@@ -139,6 +148,7 @@ pub fn scan_local_tools() -> (Vec<RuntimeEntry>, Vec<ToolInstallation>) {
             name: name.into(),
             installed: detected,
             runnable: false,
+            needs_node,
             using_system: detected,
             installed_version: detected_version,
             latest_version: None,
@@ -205,6 +215,7 @@ pub async fn registry_catalog() -> Result<Vec<RuntimeEntry>, AppError> {
                 name: name.into(),
                 installed: false,
                 runnable: false,
+                needs_node: false,
                 using_system: false,
                 installed_version: None,
                 latest_version: None,
@@ -226,6 +237,45 @@ pub async fn registry_catalog() -> Result<Vec<RuntimeEntry>, AppError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+
+    #[test]
+    fn local_package_survives_a_stale_shim_missing_node_and_rescan() {
+        let temp = tempfile::tempdir().unwrap();
+        let first = temp.path().join("旧版本");
+        let second = temp.path().join("应用 目录");
+        let roots = [first.clone(), second.clone()];
+        fs::create_dir(&first).unwrap();
+        fs::write(first.join("dsh.cmd"), "exit 1").unwrap();
+        let (rows, tools) = scan_at(&roots, true);
+        let dsh = rows.iter().find(|r| r.id == "deepSeekHarness").unwrap();
+        assert!(dsh.installed && dsh.installed_version.is_none() && !dsh.needs_node);
+        assert!(tools.is_empty());
+        let package = second.join("node_modules/@deepseek-ai/dsh");
+        fs::create_dir_all(&package).unwrap();
+        fs::write(
+            package.join("package.json"),
+            r#"{"name":"@deepseek-ai/dsh","version":"0.2.2-rc.5","bin":{"dsh":"cli.js"}}"#,
+        )
+        .unwrap();
+        fs::write(package.join("cli.js"), "").unwrap();
+        let (rows, tools) = scan_at(&roots, false);
+        assert!(tools.is_empty());
+        let dsh = rows.iter().find(|r| r.id == "deepSeekHarness").unwrap();
+        assert!(dsh.needs_node && dsh.installed && dsh.using_system);
+        assert_eq!(dsh.installed_version.as_deref(), Some("0.2.2-rc.5"));
+        let (rows, tools) = scan_at(&roots, true);
+        assert_eq!(tools.len(), 1);
+        assert!(!rows.iter().any(|r| r.needs_node));
+        assert_eq!(
+            std::path::Path::new(&tools[0].entry),
+            package.join("cli.js")
+        );
+        fs::remove_file(package.join("cli.js")).unwrap();
+        assert!(crate::installer::tool_program(&tools[0]).is_err());
+        assert!(scan_at(&roots, true).1.is_empty());
+    }
+
     #[test]
     fn every_supported_tool_has_one_local_icon() {
         let assets =

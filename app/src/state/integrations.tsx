@@ -116,40 +116,45 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     },
     [],
   );
-  const scan = useCallback(
-    () =>
-      run(tr("正在检测本机配置…"), async () => {
-        const next = await invoke<IntegrationInventory>("integration_inventory");
-        setInventory(next);
-        return next;
-      }),
-    [run],
-  );
   const installationKey =
     snapshot &&
     JSON.stringify([
       catalogVersion,
       snapshot.installations.map((i) => [i.runtimeId, i.version, i.entry]),
       snapshot.localInstallations.map((i) => [i.runtimeId, i.version, i.entry]),
+      snapshot.toolOperations.filter((o) => o.phase === "completed").map((o) => o.id),
       snapshot.providers.flatMap((p) =>
         p.credential.kind === "native" ? [[p.credential.id, p.name, p.baseUrl, p.protocol]] : [],
       ),
     ]);
-  useEffect(() => {
-    if (!native || !installationKey) return;
-    let active = true;
-    // 工具安装和外部导入与当前打开的表单独立，目录刷新不能被保存状态吞掉。
-    void invoke<IntegrationInventory>("integration_inventory")
+  const inventoryKey = useRef(installationKey);
+  inventoryKey.current = installationKey;
+  const loading = useRef<{ key: string | null; task: Promise<IntegrationInventory> } | null>(null);
+  const loadInventory = useCallback(() => {
+    const key = inventoryKey.current;
+    const pending = loading.current;
+    if (pending?.key === key) return pending.task;
+    // 同一份配置只查一次。安装记录变化时串行补查，旧结果不能覆盖新目录。
+    const read = () => invoke<IntegrationInventory>("integration_inventory");
+    const task = (pending ? pending.task.then(read, read) : read())
       .then((next) => {
-        if (active) setInventory(next);
+        if (loading.current?.task === task) setInventory(next);
+        return next;
       })
-      .catch((e: unknown) => {
-        if (active) setFeedback(errorMessage(e));
+      .finally(() => {
+        if (loading.current?.task === task) loading.current = null;
       });
-    return () => {
-      active = false;
-    };
-  }, [installationKey]);
+    loading.current = { key, task };
+    return task;
+  }, []);
+  const scan = useCallback(() => run(tr("正在检测本机配置…"), loadInventory), [run, loadInventory]);
+  const refreshInventory = useCallback(() => {
+    // 工具安装和外部导入与当前打开的表单独立，目录刷新不能被保存状态吞掉。
+    if (native) void loadInventory().catch((e: unknown) => setFeedback(errorMessage(e)));
+  }, [loadInventory]);
+  useEffect(() => {
+    if (installationKey) refreshInventory();
+  }, [installationKey, refreshInventory]);
   const checkUpdates = useCallback(
     async (force = false) => {
       if (!native) return;
@@ -164,6 +169,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
         do {
           // 检查期间安装完成或版本变化时补查一次，合并重复请求并保留手动刷新意图。
           queuedCheck.current = null;
+          if (nextForce) await loadInventory();
           const next = await invoke<Snapshot>("check_tool_updates", { force: nextForce });
           accept(next);
           nextForce = queuedCheck.current ?? false;
@@ -175,7 +181,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
         setCheckingUpdates(false);
       }
     },
-    [accept],
+    [accept, loadInventory],
   );
   const write = async (command: string, args: Record<string, unknown>, label = tr("正在保存…")) =>
     run(label, async () => {
@@ -190,7 +196,9 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
         command === "discover_models" || command === "refresh_tool_models"
           ? tr("模型列表已更新。")
           : command === "install_tool"
-            ? tr("已开始安装，可在工具列表查看进度。")
+            ? args.repairOnly
+              ? tr("正在补齐运行环境…")
+              : tr("已开始安装，可在工具列表查看进度。")
             : command === "uninstall_tool"
               ? tr("已开始卸载，可在工具列表查看进度。")
               : tr("已保存。"),
@@ -220,7 +228,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
       : "",
     setFeedback,
   );
-  const validation = useRuntimeValidation(application);
+  const validation = useRuntimeValidation(application, loadInventory);
   const disabledRuntimes = snapshot?.disabledRuntimes ?? [];
   const runtimeName = (id: string) => {
     const name =
@@ -272,6 +280,7 @@ export function useIntegrationState(application: ReturnType<typeof useApplicatio
     feedback,
     setFeedback,
     scan,
+    refreshInventory,
     write,
     run,
   };

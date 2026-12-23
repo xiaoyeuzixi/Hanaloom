@@ -22,6 +22,7 @@ const NPM: &str = "node_modules/npm/bin/npm-cli.js";
 const MAX_BYTES: usize = 48 * 1024 * 1024;
 static PRIVATE: OnceLock<PathBuf> = OnceLock::new();
 static INSTALL: Mutex<()> = Mutex::new(());
+static VERIFIED: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 /// 桌面和后台进程在检测工具前绑定同一应用数据目录。不会写入系统 PATH。
 pub fn init_node_runtime(data: &Path) {
@@ -40,25 +41,34 @@ fn owned(root: &Path) -> bool {
         && fs::read(marker).is_ok_and(|bytes| bytes == SHA256.as_bytes())
 }
 
-pub(super) fn private_node() -> Option<PathBuf> {
-    PRIVATE.get().and_then(|root| local_node(root))
+fn candidates() -> impl Iterator<Item = PathBuf> {
+    let private = PRIVATE.get().and_then(|root| local_node(root));
+    let mut nodes = private
+        .into_iter()
+        .chain(
+            super::search::system_dirs()
+                .into_iter()
+                .map(|root| root.join(if cfg!(windows) { "node.exe" } else { "node" })),
+        )
+        .collect::<Vec<_>>();
+    // 安装时可能跳过了 PATH 前面的过旧或不完整的 Node。启动 Agent 时沿用通过验证的同一项。
+    if let Ok(selected) = VERIFIED.lock()
+        && let Some(index) = nodes
+            .iter()
+            .position(|node| Some(node) == selected.as_ref())
+    {
+        nodes[..=index].rotate_right(1);
+    }
+    nodes.into_iter().filter(|node| node.is_file())
 }
 
 pub fn node_path() -> Result<PathBuf, AppError> {
-    private_node()
-        .or_else(|| {
-            let path = std::env::var_os("PATH")?;
-            std::env::split_paths(&path)
-                .filter(|root| root.is_absolute())
-                .map(|root| root.join(if cfg!(windows) { "node.exe" } else { "node" }))
-                .find(|node| node.is_file())
-        })
-        .ok_or_else(|| {
-            AppError::new(
-                "node_missing",
-                "未找到 Node.js，请在 Agent 工具中重新安装所需工具。",
-            )
-        })
+    candidates().next().ok_or_else(|| {
+        AppError::new(
+            "node_missing",
+            "未找到 Node.js，请在 Agent 工具中补齐运行环境。",
+        )
+    })
 }
 
 fn cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
@@ -71,33 +81,52 @@ fn cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
 fn verify(node: &Path, cancel: &AtomicBool) -> Result<PathBuf, AppError> {
     let npm = node.with_file_name(NPM);
     if !npm.is_file() {
-        return Err(environment_error());
+        return Err(AppError::new(
+            "node_npm_missing",
+            "Node.js 目录缺少 npm 入口，请检查文件是否完整。",
+        ));
     }
     let mut output = tempfile::tempfile().map_err(io_error)?;
     let mut command = process(node);
+    let profile = tempfile::tempdir().map_err(io_error)?;
+    crate::chat::isolation::apply(&mut command, profile.path());
     // 同一次探测验证 Node 版本、架构以及 npm 的完整依赖，不能只判断文件存在。
     command
-        .current_dir(node.parent().ok_or_else(environment_error)?)
+        .current_dir(profile.path())
         .args(["-e", "if (parseInt(process.versions.node) < 24 || (process.platform === 'win32' && process.arch !== 'x64')) process.exit(1); require(process.argv[1])"])
         .arg(&npm)
         .arg("--version")
         .stdout(output.try_clone().map_err(io_error)?);
-    wait_process(&mut command, cancel, Duration::from_secs(10))?;
+    wait_process(&mut command, cancel, Duration::from_secs(25)).map_err(|error| {
+        match error.code.as_str() {
+            "tool_exit" => AppError::new(
+                "node_probe_failed",
+                "Node.js 或 npm 启动验证失败，请检查版本、架构或文件完整性。",
+            ),
+            "tool_timeout" => AppError::new(
+                "node_probe_timeout",
+                "Node.js 和 npm 启动验证超时，请重试。",
+            ),
+            "spawn_failed" => AppError::new(
+                "node_spawn",
+                "无法启动 node.exe，请检查应用目录的执行权限或安全软件拦截记录。",
+            ),
+            _ => error,
+        }
+    })?;
     output.rewind().map_err(io_error)?;
     let mut version = String::new();
     output
         .take(128)
         .read_to_string(&mut version)
         .map_err(io_error)?;
-    semver::Version::parse(version.trim()).map_err(|_| environment_error())?;
+    semver::Version::parse(version.trim()).map_err(|_| {
+        AppError::new(
+            "node_npm_version",
+            "npm 未返回有效版本，请检查 npm 文件是否完整。",
+        )
+    })?;
     Ok(npm)
-}
-
-fn environment_error() -> AppError {
-    AppError::new(
-        "node_runtime",
-        "未能准备 Node.js 和 npm，请检查磁盘空间和目录权限后重试。",
-    )
 }
 
 fn network_error() -> AppError {
@@ -172,6 +201,24 @@ fn unpack(bytes: Vec<u8>, stage: &Path, cancel: &AtomicBool) -> Result<(), AppEr
     Ok(())
 }
 
+// Windows 在进程退出后可能仍短暂占用 node.exe。原目录和目标目录均已核对归属，
+// 切换或回滚时只重试占用、拒绝访问，不覆盖其他安装器刚创建的目录。
+fn move_runtime(from: &Path, to: &Path) -> Result<(), AppError> {
+    for delay in [50, 100, 200, 400, 800, 0] {
+        match fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            Err(error) if matches!(error.raw_os_error(), Some(5 | 32 | 33)) && delay > 0 => {
+                std::thread::sleep(Duration::from_millis(delay));
+            }
+            Err(_) => break,
+        }
+    }
+    Err(AppError::new(
+        "node_activate",
+        "无法切换 Node.js 运行目录，请关闭占用它的进程并检查目录权限后重试。",
+    ))
+}
+
 /// 只在用户安装工具或准备浏览器时从阻塞线程调用。多个并发请求共用一次下载。
 pub fn ensure_node(
     data: &Path,
@@ -183,7 +230,12 @@ pub fn ensure_node(
         match INSTALL.try_lock() {
             Ok(guard) => break guard,
             Err(TryLockError::WouldBlock) => std::thread::sleep(Duration::from_millis(100)),
-            Err(TryLockError::Poisoned(_)) => return Err(environment_error()),
+            Err(TryLockError::Poisoned(_)) => {
+                return Err(AppError::new(
+                    "node_runtime",
+                    "运行环境准备意外中断，请重启应用后重试。",
+                ));
+            }
         }
     };
     init_node_runtime(data);
@@ -191,9 +243,14 @@ pub fn ensure_node(
     if PRIVATE.get() != Some(&target) {
         return Err(unsafe_stage());
     }
-    if let Ok(node) = node_path() {
+    for node in candidates() {
         match verify(&node, cancel) {
-            Ok(npm) => return Ok((node, npm)),
+            Ok(npm) => {
+                if let Ok(mut selected) = VERIFIED.lock() {
+                    *selected = Some(node.clone());
+                }
+                return Ok((node, npm));
+            }
             Err(e)
                 if matches!(
                     e.code.as_str(),
@@ -239,13 +296,19 @@ pub fn ensure_node(
     let prepared = stage.path().join("runtime");
     unpack(bytes, &prepared, cancel)?;
     fs::write(prepared.join(".hanaloom-runtime"), SHA256).map_err(io_error)?;
-    verify(&prepared.join("node.exe"), cancel).map_err(|error| {
-        if error.code == "cancelled" {
-            error
-        } else {
-            environment_error()
+    let entry = prepared.join("node.exe");
+    if let Err(error) = verify(&entry, cancel) {
+        // Windows 首次扫描新解压的程序可能短暂占用文件。复用已校验的副本，不重复下载。
+        if !matches!(
+            error.code.as_str(),
+            "node_spawn" | "node_probe_timeout" | "node_probe_failed"
+        ) {
+            return Err(error);
         }
-    })?;
+        cancelled(cancel)?;
+        std::thread::sleep(Duration::from_millis(400));
+        verify(&entry, cancel)?;
+    }
     cancelled(cancel)?;
     // 仅在新副本验收后替换损坏的受管目录，启用失败时恢复旧目录。
     let previous = stage.path().join("previous");
@@ -253,13 +316,16 @@ pub fn ensure_node(
         if !owned(&target) {
             return Err(unsafe_stage());
         }
-        fs::rename(&target, &previous).map_err(io_error)?;
+        move_runtime(&target, &previous)?;
     }
-    if fs::rename(prepared, &target).is_err() {
-        if previous.exists() && fs::rename(previous, &target).is_err() {
+    if let Err(error) = move_runtime(&prepared, &target) {
+        if previous.exists() && move_runtime(&previous, &target).is_err() {
             let _ = stage.keep();
         }
-        return Err(environment_error());
+        return Err(error);
+    }
+    if let Ok(mut selected) = VERIFIED.lock() {
+        *selected = None;
     }
     Ok((target.join("node.exe"), target.join(NPM)))
 }
@@ -283,7 +349,7 @@ mod tests {
         fs::write(&path, []).unwrap();
         assert_eq!(
             verify(&path, &AtomicBool::new(false)).unwrap_err().code,
-            "node_runtime"
+            "node_npm_missing"
         );
     }
 

@@ -440,7 +440,7 @@ export type NativeModelSelection = { runtimeId: string, profileId: string, model
 
 export type NativeProfile = { presetMatches: { [key in string]: ModelPresetMatch }, id: string, runtimeId: string, name: string, model: string | null, models: Array<ModelEntry>, protocol: ApiProtocol, importable: boolean, note: string, };
 
-export type RuntimeEntry = { reasoningEfforts: Array<ReasoningEffort>, id: string, chatImages: boolean, projectPermissions: Array<PermissionMode>, name: string, installed: boolean, runnable: boolean, usingSystem: boolean, sourceUrl: string, transport: string, note: string, installedVersion: string | null, latestVersion: string | null, installable: boolean, managed: boolean, };
+export type RuntimeEntry = { reasoningEfforts: Array<ReasoningEffort>, id: string, chatImages: boolean, projectPermissions: Array<PermissionMode>, name: string, installed: boolean, runnable: boolean, needsNode: boolean, usingSystem: boolean, sourceUrl: string, transport: string, note: string, installedVersion: string | null, latestVersion: string | null, installable: boolean, managed: boolean, };
 
 export type IntegrationInventory = { runtimes: Array<RuntimeEntry>, profiles: Array<NativeProfile>, warnings: Array<string>, };
 

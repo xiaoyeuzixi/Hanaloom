@@ -1,6 +1,46 @@
 use hanaloom_core::*;
 
 #[test]
+fn repairing_node_keeps_a_system_cli_out_of_managed_installations() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("cli.js");
+    std::fs::write(&file, "").unwrap();
+    let path = dir.path().join("test.db");
+    let mut store = Store::open(&path).unwrap();
+    let op = ToolOperation::queued(
+        uuid::Uuid::new_v4().to_string(),
+        "pi".into(),
+        ToolOperationKind::Install,
+    );
+    store
+        .apply(Mutation {
+            expected_revision: 0,
+            command: Command::RecordToolOperation {
+                operation: op.clone(),
+            },
+        })
+        .unwrap();
+    let tool = ToolInstallation {
+        runtime_id: "pi".into(),
+        version: "1.0.0".into(),
+        root: dir.path().to_string_lossy().into(),
+        entry: file.to_string_lossy().into(),
+        node_based: true,
+    };
+    let state = store
+        .finish_tool_operation(&op.id, ToolOutcome::System(tool.clone()))
+        .unwrap();
+    assert!(state.installations.is_empty());
+    assert_eq!(state.tool_operations[0].phase, "completed");
+    assert_eq!(state.runnable_tool("pi"), Some(&tool));
+    drop(store);
+    let mut store = Store::open(&path).unwrap();
+    let (reopened, changed) = store.observe_local_tools(vec![tool]).unwrap();
+    assert!(!changed);
+    assert_eq!(reopened, state);
+}
+
+#[test]
 fn retired_tools_are_not_offered_or_assignable_but_saved_settings_survive() {
     let mut snapshot = Snapshot::default();
     for runtime in ["codex", "retired-tool"] {
@@ -61,14 +101,14 @@ fn updates_survive_restart_and_uninstall_keeps_configuration() {
     foreign_installation.runtime_id = "pi".into();
     assert_eq!(
         store
-            .finish_tool_operation(&install.id, Some(foreign_installation))
+            .finish_tool_operation(&install.id, ToolOutcome::Managed(foreign_installation))
             .unwrap_err()
             .code,
         "invalid_operation"
     );
     assert_eq!(store.snapshot().unwrap(), pending);
     let mut state = store
-        .finish_tool_operation(&install.id, Some(installation))
+        .finish_tool_operation(&install.id, ToolOutcome::Managed(installation))
         .unwrap();
     assert_eq!(state.revision, pending.revision + 1);
     assert_eq!(state.tool_operations[0].phase, "completed");
@@ -130,7 +170,9 @@ fn updates_survive_restart_and_uninstall_keeps_configuration() {
             },
         })
         .unwrap();
-    let removed = store.finish_tool_operation(&uninstall.id, None).unwrap();
+    let removed = store
+        .finish_tool_operation(&uninstall.id, ToolOutcome::Removed)
+        .unwrap();
     assert_eq!(removed.revision, pending.revision + 1);
     assert!(removed.tool_operations[1].finished);
     assert!(removed.installations.is_empty() && removed.tool_updates.is_empty());

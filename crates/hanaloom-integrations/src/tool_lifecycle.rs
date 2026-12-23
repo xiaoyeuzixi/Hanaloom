@@ -18,12 +18,14 @@ pub fn resolve_catalog(snapshot: &Snapshot, mut runtimes: Vec<RuntimeEntry>) -> 
         if let Some(tool) = snapshot.runnable_tool(&runtime.id) {
             runtime.installed = true;
             // 用户卸载系统 Node 后，仍可通过原安装入口补齐环境，无需先删除 Agent。
-            runtime.runnable = !tool.node_based || node_available;
+            runtime.needs_node = tool.node_based && !node_available;
+            runtime.runnable = !runtime.needs_node;
             runtime.using_system = managed != Some(tool);
             runtime.installed_version = Some(tool.version.clone());
         } else if let Some(tool) = managed.filter(|item| Path::new(&item.entry).is_file()) {
             runtime.installed = true;
             runtime.using_system = false;
+            runtime.needs_node = false;
             runtime.installed_version = Some(tool.version.clone());
         }
     }

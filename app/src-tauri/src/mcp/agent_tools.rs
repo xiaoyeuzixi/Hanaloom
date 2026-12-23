@@ -137,6 +137,7 @@ pub(super) async fn operate(
                             "installedVersion": tool.installed_version, "installable": tool.installable,
                             "managed": tool.managed, "enabled": !snapshot.disabled_runtimes.contains(&tool.id),
                             "runnable": tool.runnable, "usingSystem": tool.using_system,
+                            "needsNode": tool.needs_node,
                             "updateStatus": update.map(|entry| &entry.status),
                             "updateMessage": update.map(|entry| &entry.message),
                             "latestVersion": update.and_then(|entry| entry.latest_version.as_ref()),
@@ -244,8 +245,14 @@ async fn start(
     request_id: Uuid,
     kind: ToolOperationKind,
 ) -> Result<Value, AppError> {
-    let (snapshot, operation) =
-        tools::start_tool_operation(app, expected_revision, runtime_id, kind, Some(request_id))
-            .await?;
+    let (snapshot, operation) = tools::start_tool_operation(
+        app,
+        expected_revision,
+        runtime_id,
+        kind,
+        false,
+        Some(request_id),
+    )
+    .await?;
     Ok(json!({"revision": snapshot.revision, "operation": operation}))
 }

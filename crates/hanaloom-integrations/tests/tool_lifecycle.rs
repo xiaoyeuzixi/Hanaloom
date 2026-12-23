@@ -2,6 +2,21 @@ use hanaloom_core::{RuntimeEntry, ToolInstallation, ToolUpdate, ToolUpdateStatus
 use hanaloom_integrations::tool_lifecycle::{compare_versions, needs_check, uninstall};
 
 #[test]
+fn runtime_repair_never_falls_back_to_agent_installation() {
+    let temp = tempfile::tempdir().unwrap();
+    let result = hanaloom_integrations::installer::install_or_repair(
+        "missing-test-tool",
+        temp.path(),
+        Default::default(),
+        None,
+        true,
+        |_, _| panic!("修复目标已移除时不应开始安装"),
+    );
+    assert!(matches!(result, Err(error) if error.code == "installation_missing"));
+    assert!(temp.path().read_dir().unwrap().next().is_none());
+}
+
+#[test]
 fn versions_respect_numeric_prerelease_and_build_precedence() {
     assert_eq!(compare_versions(Some("1.9.0"), "1.10.0"), Status::Available);
     assert_eq!(
@@ -40,6 +55,7 @@ fn update_cache_expires_and_never_treats_failed_or_changed_versions_as_current()
         managed: true,
         runnable: true,
         using_system: false,
+        needs_node: false,
     };
     let mut cached = ToolUpdate {
         runtime_id: "codex".into(),

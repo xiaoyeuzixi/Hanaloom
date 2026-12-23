@@ -1112,22 +1112,30 @@ export function Chat({
             <p className="chat-setup">
               {installing
                 ? tr("工具正在安装，可在设置中查看进度。")
-                : runtimeEntry.installed
-                  ? tr("已检测到 CLI，需要兼容版本才能在此会话中使用。")
-                  : tr("安装当前工具后即可开始对话。")}
+                : runtimeEntry.needsNode
+                  ? tr("已找到 Agent，只需补齐 Node.js 运行环境。")
+                  : runtimeEntry.installed
+                    ? tr("已检测到 CLI，需要兼容版本才能在此会话中使用。")
+                    : tr("安装当前工具后即可开始对话。")}
               <button
                 className="text-button"
                 type="button"
                 disabled={installing || !!working}
                 onClick={() =>
-                  void write("install_tool", { runtimeId: member.runtime }, tr("正在开始安装…"))
+                  void write(
+                    "install_tool",
+                    { runtimeId: member.runtime, repairOnly: runtimeEntry.needsNode },
+                    runtimeEntry.needsNode ? tr("正在补齐运行环境…") : tr("正在开始安装…"),
+                  )
                 }
               >
                 {installing
                   ? tr("正在安装…")
-                  : runtimeEntry.installed
-                    ? tr("安装兼容版本")
-                    : tr("一键安装")}
+                  : runtimeEntry.needsNode
+                    ? tr("补齐运行环境")
+                    : runtimeEntry.installed
+                      ? tr("安装兼容版本")
+                      : tr("一键安装")}
               </button>
             </p>
           )}

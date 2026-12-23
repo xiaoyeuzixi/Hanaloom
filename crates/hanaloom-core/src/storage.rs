@@ -1,6 +1,6 @@
 use crate::{
     AppError, Command, ModelEntry, Mutation, Project, Snapshot, ToolInstallation, ToolOperation,
-    ToolOperationKind, validate_member_edits,
+    ToolOperationKind, ToolOutcome, validate_member_edits,
 };
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use std::cell::RefCell;
@@ -1033,7 +1033,7 @@ impl Store {
     pub fn finish_tool_operation(
         &mut self,
         id: &str,
-        installation: Option<ToolInstallation>,
+        outcome: ToolOutcome,
     ) -> Result<Snapshot, AppError> {
         let tx = self
             .connection
@@ -1045,14 +1045,26 @@ impl Store {
             .position(|operation| operation.id == id && !operation.finished)
             .ok_or_else(|| AppError::new("tool_operation_missing", "没有找到进行中的工具操作。"))?;
         let pending = &state.tool_operations[index];
-        let message = match (pending.kind, installation) {
-            (Some(ToolOperationKind::Install), Some(installation))
+        let message = match (pending.kind, outcome) {
+            (Some(ToolOperationKind::Install), ToolOutcome::Managed(installation))
                 if installation.runtime_id == pending.runtime_id =>
             {
                 activate_tool(&mut state, installation)?;
                 "安装验证通过。"
             }
-            (Some(ToolOperationKind::Uninstall), None) => {
+            (Some(ToolOperationKind::Install), ToolOutcome::System(tool))
+                if tool.runtime_id == pending.runtime_id && tool.usable() =>
+            {
+                state
+                    .local_installations
+                    .retain(|i| i.runtime_id != tool.runtime_id);
+                state.local_installations.push(tool);
+                state
+                    .local_installations
+                    .sort_unstable_by(|a, b| a.runtime_id.cmp(&b.runtime_id));
+                "运行环境已就绪，已复用系统安装。"
+            }
+            (Some(ToolOperationKind::Uninstall), ToolOutcome::Removed) => {
                 let runtime_id = pending.runtime_id.clone();
                 remove_tool_installation(&tx, &mut state, runtime_id)?;
                 "已卸载应用内版本并停用。"

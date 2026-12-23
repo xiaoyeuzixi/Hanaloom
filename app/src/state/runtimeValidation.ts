@@ -1,13 +1,23 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useRef, useState } from "react";
-import type { ChatPage, ChatStarted, Command, Session, Snapshot } from "../generated/contracts";
+import type {
+  ChatPage,
+  ChatStarted,
+  Command,
+  IntegrationInventory,
+  Session,
+  Snapshot,
+} from "../generated/contracts";
 import { tr } from "../i18n.ts";
 import { errorMessage, type useApplication } from "./useApplication";
 
 type Result = { runtime: string; status: string; sessionId?: string };
 
 // 验证只组合正式安装、分配和会话命令；消息和执行状态仍由 Rust 会话服务保存。
-export function useRuntimeValidation(application: ReturnType<typeof useApplication>) {
+export function useRuntimeValidation(
+  application: ReturnType<typeof useApplication>,
+  loadInventory: () => Promise<IntegrationInventory>,
+) {
   const { accept, read, startChat } = application;
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<Result[]>([]);
@@ -48,6 +58,10 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
           continue;
         }
         try {
+          // 批量验证期间用户可能在外部安装了工具。检测会提交修订，必须在检测后读取快照。
+          const detected = runnable.has(runtime)
+            ? undefined
+            : (await loadInventory()).runtimes.find((r) => r.id === runtime);
           let snapshot = await read();
           checkCancelled();
           if (snapshot.disabledRuntimes.includes(runtime)) {
@@ -57,12 +71,14 @@ export function useRuntimeValidation(application: ReturnType<typeof useApplicati
           const provider = snapshot.providers.find((p) => p.id === providerId);
           if (provider?.source !== "manual" || provider.credential.kind === "native")
             throw new Error(tr("请选择自己添加的模型服务。"));
-          if (!runnable.has(runtime)) {
-            update(runtime, tr("正在通过应用安装…"));
+          if (!runnable.has(runtime) && !detected?.runnable) {
+            const repairOnly = detected?.needsNode ?? false;
+            update(runtime, repairOnly ? tr("正在补齐运行环境…") : tr("正在通过应用安装…"));
             control.current.installing = runtime;
             const installed = await invoke<Snapshot>("install_tool", {
               expectedRevision: snapshot.revision,
               runtimeId: runtime,
+              repairOnly,
             });
             accept(installed);
             const operation = [...installed.toolOperations]
