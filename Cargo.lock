@@ -1692,7 +1692,7 @@ dependencies = [
 
 [[package]]
 name = "hanaloom-core"
-version = "0.1.0-BETA.8"
+version = "0.1.0-BETA.9"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -1712,7 +1712,7 @@ dependencies = [
 
 [[package]]
 name = "hanaloom-desktop"
-version = "0.1.0-BETA.8"
+version = "0.1.0-BETA.9"
 dependencies = [
  "base64 0.23.1",
  "bzip2",
@@ -1746,7 +1746,7 @@ dependencies = [
 
 [[package]]
 name = "hanaloom-integrations"
-version = "0.1.0-BETA.8"
+version = "0.1.0-BETA.9"
 dependencies = [
  "axum",
  "base64 0.23.1",
