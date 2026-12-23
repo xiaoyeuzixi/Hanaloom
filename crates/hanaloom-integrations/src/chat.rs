@@ -206,21 +206,22 @@ fn prepare_runtime(
         ));
     }
     permissions::validate(&member.runtime.0, &member.permission, workdir.is_some())?;
-    let installation = snapshot.runnable_tool(&member.runtime.0).ok_or_else(|| {
-        if snapshot
-            .managed_tool(&member.runtime.0)
-            .is_some_and(|tool| {
-                !hanaloom_core::adapter_accepts_version(&tool.runtime_id, &tool.version)
-            })
-        {
-            AppError::new("cli_version", "当前 Agent 版本尚未适配，请安装兼容版本。")
-        } else {
-            AppError::new(
-                "install_required",
-                "请检测已有的 CLI 或通过应用安装兼容版本。",
-            )
-        }
-    })?;
+    let installation = crate::tool_lifecycle::preferred_tool(snapshot, &member.runtime.0)
+        .ok_or_else(|| {
+            if snapshot
+                .managed_tool(&member.runtime.0)
+                .is_some_and(|tool| {
+                    !hanaloom_core::adapter_accepts_version(&tool.runtime_id, &tool.version)
+                })
+            {
+                AppError::new("cli_version", "当前 Agent 版本尚未适配，请安装兼容版本。")
+            } else {
+                AppError::new(
+                    "install_required",
+                    "请检测已有的 CLI 或通过应用安装兼容版本。",
+                )
+            }
+        })?;
     if member.runtime.0 == "codex"
         && let Some(selected) = &member.native_model
         && selected.profile_id.starts_with("codex:login:")

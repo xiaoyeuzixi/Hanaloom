@@ -10,12 +10,36 @@ pub fn installed_catalog(snapshot: &Snapshot) -> Vec<RuntimeEntry> {
     resolve_catalog(snapshot, crate::catalog::local_catalog())
 }
 
+// 两份入口均有效时才额外检查 Node。回退只改变本次选择，不改变安装归属。
+fn choose_tool<'a>(
+    snapshot: &'a Snapshot,
+    runtime: &str,
+    has_node: impl Fn(&ToolInstallation) -> bool,
+) -> Option<&'a ToolInstallation> {
+    let first = snapshot.runnable_tool(runtime)?;
+    if first.node_based
+        && snapshot.managed_tool(runtime) == Some(first)
+        && let Some(system) = snapshot.system_tool(runtime)
+        && !has_node(first)
+        && (!system.node_based || has_node(system))
+    {
+        return Some(system);
+    }
+    Some(first)
+}
+
+/// 会话与账号操作沿用设置页的选择。没有替代入口时保留原入口，由启动检查报告具体错误。
+pub fn preferred_tool<'a>(snapshot: &'a Snapshot, runtime: &str) -> Option<&'a ToolInstallation> {
+    let nodes = std::cell::LazyCell::new(crate::installer::node_availability);
+    choose_tool(snapshot, runtime, |tool| nodes(tool))
+}
+
 pub fn resolve_catalog(snapshot: &Snapshot, mut runtimes: Vec<RuntimeEntry>) -> Vec<RuntimeEntry> {
     let node_available = crate::installer::node_availability();
     for runtime in &mut runtimes {
         let managed = snapshot.managed_tool(&runtime.id);
         runtime.managed = managed.is_some();
-        if let Some(tool) = snapshot.runnable_tool(&runtime.id) {
+        if let Some(tool) = choose_tool(snapshot, &runtime.id, &node_available) {
             runtime.installed = true;
             // 用户卸载系统 Node 后，仍可通过原安装入口补齐环境，无需先删除 Agent。
             runtime.needs_node = tool.node_based && !node_available(tool);
@@ -259,6 +283,40 @@ pub fn uninstall(data_dir: &Path, installation: &ToolInstallation) -> Result<(),
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn system_copy_fills_a_node_gap_without_changing_ownership() {
+        let dir = tempfile::tempdir().unwrap();
+        let install = |version: &str| {
+            let entry = dir.path().join(version);
+            std::fs::write(&entry, "").unwrap();
+            ToolInstallation {
+                runtime_id: "deepSeekHarness".into(),
+                version: version.into(),
+                root: dir.path().to_string_lossy().into(),
+                entry: entry.to_string_lossy().into(),
+                node_based: true,
+            }
+        };
+        let managed = install("0.3.0-rc.4");
+        let system = install("0.2.2-rc.5");
+        let id = &managed.runtime_id;
+        let mut state = Snapshot {
+            installations: vec![managed.clone()],
+            local_installations: vec![system.clone()],
+            ..Default::default()
+        };
+        let only_system = |tool: &ToolInstallation| tool == &system;
+        assert_eq!(choose_tool(&state, id, only_system), Some(&system));
+        assert_eq!(state.managed_tool(id), Some(&managed));
+        assert_eq!(choose_tool(&state, id, |_| true), Some(&managed));
+        assert_eq!(choose_tool(&state, id, |_| false), Some(&managed));
+        state.local_installations[0].version = "0.1.0".into();
+        assert_eq!(choose_tool(&state, id, |t| t != &managed), Some(&managed));
+        state.local_installations[0] = system.clone();
+        std::fs::remove_file(&system.entry).unwrap();
+        assert_eq!(choose_tool(&state, id, only_system), Some(&managed));
+    }
 
     #[test]
     fn regular_files_do_not_exhaust_the_directory_budget() {

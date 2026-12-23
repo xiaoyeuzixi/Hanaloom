@@ -106,7 +106,7 @@ fn source(snapshot: &Snapshot, id: &str) -> Result<Source, AppError> {
     if id.starts_with("codex:login:") {
         Ok(Source::Codex(
             login_home(snapshot, id)?,
-            snapshot.runnable_tool("codex").cloned(),
+            crate::tool_lifecycle::preferred_tool(snapshot, "codex").cloned(),
         ))
     } else {
         manual_balance_provider(snapshot, id).map(Source::Api)
@@ -397,8 +397,7 @@ impl ChatService {
                     "账号配置已更新，请核对后再登录。",
                 ));
             }
-            state
-                .runnable_tool("codex")
+            crate::tool_lifecycle::preferred_tool(&state, "codex")
                 .cloned()
                 .ok_or_else(|| AppError::new("install_required", "请先安装 Codex。"))
         })?;

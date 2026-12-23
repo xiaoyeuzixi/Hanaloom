@@ -319,11 +319,13 @@ impl crate::Snapshot {
     pub fn runnable_tool(&self, runtime: &str) -> Option<&ToolInstallation> {
         self.managed_tool(runtime)
             .filter(|item| item.usable())
-            .or_else(|| {
-                self.local_installations
-                    .iter()
-                    .find(|item| item.runtime_id == runtime && item.usable())
-            })
+            .or_else(|| self.system_tool(runtime))
+    }
+
+    pub fn system_tool(&self, runtime: &str) -> Option<&ToolInstallation> {
+        self.local_installations
+            .iter()
+            .find(|item| item.runtime_id == runtime && item.usable())
     }
 
     pub fn runnable_tools(&self) -> impl Iterator<Item = &ToolInstallation> {

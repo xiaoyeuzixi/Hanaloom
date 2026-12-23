@@ -302,9 +302,12 @@ pub(crate) async fn save_native_models(
     let (snapshot, epoch) = with_store(state, prepare).await?;
     let (provider, models) = match source {
         NativeModels::Tool => {
-            let installation = snapshot.runnable_tool("codex").cloned().ok_or_else(|| {
-                AppError::new("install_required", "请先安装 Codex，再刷新工具模型目录。")
-            })?;
+            let installation =
+                hanaloom_integrations::tool_lifecycle::preferred_tool(&snapshot, "codex")
+                    .cloned()
+                    .ok_or_else(|| {
+                        AppError::new("install_required", "请先安装 Codex，再刷新工具模型目录。")
+                    })?;
             tauri::async_runtime::spawn_blocking(move || {
                 hanaloom_integrations::tool_models::discover(&installation, &native_id)
             })
