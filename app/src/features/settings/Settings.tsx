@@ -116,7 +116,7 @@ export function Settings({
       </nav>
       {(tab === "mcp" || tab === "skill") && (
         <div className="settings-content">
-          {tab === "mcp" && <ExternalMcp />}
+          {!__MACOS__ && tab === "mcp" && <ExternalMcp />}
           <ExtensionSettings key={tab} kind={tab} revision={revision} accept={accept} />
         </div>
       )}
@@ -187,25 +187,27 @@ export function Settings({
                 ],
                 ["desktopControl", tr("桌面操控"), tr("让 Agent 操作会话中选定的 Windows 窗口。")],
               ] as const
-            ).map(([key, label, detail]) => (
-              <label className="control-preference" key={key}>
-                <span>
-                  <strong>{label}</strong>
-                  <small>{detail}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-label={label}
-                  aria-checked={desktopTools[key]}
-                  checked={desktopTools[key]}
-                  disabled={busy}
-                  onChange={(event) =>
-                    onDesktopTools({ ...desktopTools, [key]: event.target.checked })
-                  }
-                />
-              </label>
-            ))}
+            )
+              .filter(([key]) => !__MACOS__ || key === "hanaloomTools")
+              .map(([key, label, detail]) => (
+                <label className="control-preference" key={key}>
+                  <span>
+                    <strong>{label}</strong>
+                    <small>{detail}</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-label={label}
+                    aria-checked={desktopTools[key]}
+                    checked={desktopTools[key]}
+                    disabled={busy}
+                    onChange={(event) =>
+                      onDesktopTools({ ...desktopTools, [key]: event.target.checked })
+                    }
+                  />
+                </label>
+              ))}
           </section>
           <WebSearch connection={search} revision={revision} accept={accept} />
         </div>
@@ -274,13 +276,13 @@ export function Settings({
             />
           </label>
         </section>
-        {tab === "appearance" && (
+        {!__MACOS__ && tab === "appearance" && (
           <AppUpdateSection
             update={update}
             unsaved={unsaved || (limitInput !== null && Number(limitInput) !== runLimit)}
           />
         )}
-        {tab === "appearance" && <VoicePackSection />}
+        {!__MACOS__ && tab === "appearance" && <VoicePackSection />}
         <section className="settings-section">
           <h3>{tr("关闭窗口")}</h3>
           <label className="appearance-choice">
@@ -294,7 +296,7 @@ export function Settings({
             >
               <option value="ask">{tr("询问关闭方式")}</option>
               <option value="exit">{tr("退出应用")}</option>
-              <option value="background">{tr("在后台运行")}</option>
+              {!__MACOS__ && <option value="background">{tr("在后台运行")}</option>}
             </select>
           </label>
         </section>

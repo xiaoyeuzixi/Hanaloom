@@ -344,6 +344,7 @@ fn main() {
             browser::commands::browser_page,
             #[cfg(windows)]
             browser::commands::browser_control,
+            #[cfg(windows)]
             browser::commands::browser_task_preview,
             #[cfg(windows)]
             browser::browser_layout,
@@ -433,6 +434,6 @@ fn main() {
         ])
         .run(context);
     if result.is_err() {
-        eprintln!("Hanaloom 无法启动，请检查系统 WebView2 与应用目录权限。");
+        eprintln!("Hanaloom 无法启动，请检查系统 WebView 与应用目录权限。");
     }
 }

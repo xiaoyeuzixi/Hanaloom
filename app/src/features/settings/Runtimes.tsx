@@ -66,7 +66,11 @@ export function Runtimes({ active }: { active: boolean }) {
       <div className="section-heading">
         <div>
           <h3>{tr("Agent 工具")}</h3>
-          <p>{tr("安装时自动检查 Node.js 和 npm，缺少时下载到应用目录。")}</p>
+          <p>
+            {__MACOS__
+              ? tr("请先安装 Node.js 24 或更高版本及 npm。")
+              : tr("安装时自动检查 Node.js 和 npm，缺少时下载到应用目录。")}
+          </p>
         </div>
         <button
           className="secondary"

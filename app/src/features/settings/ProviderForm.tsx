@@ -201,7 +201,9 @@ export function ProviderForm({
                   ? tr("留空保留现有密钥")
                   : provider && provider.credential.kind !== "none"
                     ? tr("连接已更改，请重新填写密钥")
-                    : tr("仅保存在本机 Windows 凭据管理器")
+                    : __MACOS__
+                      ? tr("仅保存在本机 macOS 钥匙串")
+                      : tr("仅保存在本机 Windows 凭据管理器")
               }
               value={value.apiKey ?? ""}
               onChange={(e) => changeConnection({ apiKey: e.target.value })}

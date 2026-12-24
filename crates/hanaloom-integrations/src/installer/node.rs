@@ -89,6 +89,19 @@ fn cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
 }
 
 fn verify(node: &Path, cancel: &AtomicBool) -> Result<PathBuf, AppError> {
+    #[cfg(target_os = "macos")]
+    let npm = node
+        .parent()
+        .and_then(Path::parent)
+        .map(|prefix| prefix.join("lib").join(NPM))
+        .filter(|entry| entry.is_file())
+        .or_else(|| {
+            // Homebrew 的 npm 是指向 npm-cli.js 的符号链接。
+            let entry = node.with_file_name("npm").canonicalize().ok()?;
+            entry.ends_with(NPM).then_some(entry)
+        })
+        .ok_or_else(|| AppError::new("node_npm_missing", "未找到与 Node.js 配套的 npm。"))?;
+    #[cfg(not(target_os = "macos"))]
     let npm = node.with_file_name(NPM);
     if !npm.is_file() {
         return Err(AppError::new(
@@ -120,7 +133,7 @@ fn verify(node: &Path, cancel: &AtomicBool) -> Result<PathBuf, AppError> {
             ),
             "spawn_failed" => AppError::new(
                 "node_spawn",
-                "无法启动 node.exe，请检查应用目录的执行权限或安全软件拦截记录。",
+                "无法启动 Node.js，请检查应用目录的执行权限或安全软件拦截记录。",
             ),
             _ => error,
         }
@@ -418,4 +431,27 @@ mod tests {
         assert!(!owned(root));
         assert!(local_node(root).is_none());
     }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[test]
+fn macos_npm_resolves_from_prefix_or_symlink() {
+    let temp = tempfile::tempdir().unwrap();
+    let bin = temp.path().join("工具 目录/bin");
+    let npm = temp.path().join("工具 目录/lib").join(NPM);
+    fs::create_dir_all(&bin).unwrap();
+    fs::create_dir_all(npm.parent().unwrap()).unwrap();
+    fs::write(&npm, "console.log('11.0.0')").unwrap();
+    let node = bin.join("node");
+    std::os::unix::fs::symlink(node_path().unwrap(), &node).unwrap();
+    let cancel = AtomicBool::new(false);
+    assert_eq!(verify(&node, &cancel).unwrap(), npm);
+    let moved = temp.path().join("other").join(NPM);
+    fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    fs::rename(npm, &moved).unwrap();
+    std::os::unix::fs::symlink(&moved, bin.join("npm")).unwrap();
+    assert_eq!(
+        verify(&node, &cancel).unwrap(),
+        moved.canonicalize().unwrap()
+    );
 }

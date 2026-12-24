@@ -15,6 +15,8 @@
   &nbsp; · &nbsp; <a href="#contributing">Contribute</a>
 </p>
 
+**macOS source preview** · On Apple Silicon, install Xcode Command Line Tools, Node.js 24 with npm, and Rust 1.98 or newer. From the current main branch, run `npm ci` and `npm run build:installer`, then open `target/release/bundle/macos/Hanaloom.app`. The app uses local ad hoc signing and stores provider keys in Keychain. It has not been notarized. The external MCP server, embedded browser, desktop control, dictation, tray mode and in-app updates below are Windows-only.
+
 Hanaloom is an open-source Windows workspace for AI agents and a **local Model Context Protocol (MCP) server**. From Codex, Claude Code, or another client that supports local MCP servers, you can ask Hanaloom to put a team together, start a task, check progress, and bring the results back into the same conversation. The desktop app and your client share the same projects, conversations, and task history.
 
 **Mix models from different providers on one team.** Pick the agent tool, model, and provider for each member. For a dashboard, you might ask a reasoning model to define the metrics, a coding model to build the API and charts, and a vision model to inspect the preview for overlapping labels or poor contrast. They can message each other, make changes in the same project, and check the fixes.

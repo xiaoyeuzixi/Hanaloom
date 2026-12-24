@@ -11,6 +11,7 @@ export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
   plugins: [react()],
   define: {
+    __MACOS__: JSON.stringify(process.platform === "darwin"),
     __APP_NAME__: JSON.stringify(product.productName),
     __APP_VERSION__: JSON.stringify(product.version),
     __APP_RELEASE_NOTES__: JSON.stringify(process.env.HANALOOM_BUNDLED_NOTES ?? ""),

@@ -5,19 +5,14 @@ use zeroize::Zeroizing;
 const SERVICE: &str = "Hanaloom";
 const PREVIOUS_SERVICE: &str = "HanaBi Orchestrator";
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 pub fn put(id: &str, secret: &str) -> Result<(), AppError> {
     keyring::Entry::new(SERVICE, id)
         .and_then(|e| e.set_password(secret))
-        .map_err(|_| {
-            AppError::new(
-                "credential_store",
-                "无法写入 Windows 凭据管理器，密钥未保存。",
-            )
-        })
+        .map_err(|_| AppError::new("credential_store", "无法写入系统凭据存储，密钥未保存。"))
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 pub fn get(id: &str) -> Result<Zeroizing<String>, AppError> {
     keyring::Entry::new(SERVICE, id)
         .and_then(|e| e.get_password())
@@ -34,7 +29,7 @@ pub fn get(id: &str) -> Result<Zeroizing<String>, AppError> {
         })
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 pub fn remove(id: &str) -> Result<(), AppError> {
     // 删除时先处理旧索引，避免新凭据删除后回退到过期值。
     for service in [PREVIOUS_SERVICE, SERVICE] {
@@ -43,12 +38,12 @@ pub fn remove(id: &str) -> Result<(), AppError> {
     Ok(())
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn remove_from(service: &str, id: &str) -> Result<(), AppError> {
     remove_with_retry(|| keyring::Entry::new(service, id)?.delete_credential())
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn remove_with_retry(mut delete: impl FnMut() -> keyring::Result<()>) -> Result<(), AppError> {
     // 仅在系统暂时无法清理时重试。正常删除和已经不存在都立即返回。
     for delay in [0, 20, 60] {
@@ -59,13 +54,10 @@ fn remove_with_retry(mut delete: impl FnMut() -> keyring::Result<()>) -> Result<
             return Ok(());
         }
     }
-    Err(AppError::new(
-        "credential_store",
-        "Windows 凭据清理未完成。",
-    ))
+    Err(AppError::new("credential_store", "系统凭据清理未完成。"))
 }
 
-#[cfg(all(windows, test))]
+#[cfg(all(any(windows, target_os = "macos"), test))]
 #[test]
 fn cleanup_retries_transient_errors_and_stops_on_missing_entries() {
     let failure = || keyring::Error::PlatformFailure(Box::new(std::io::Error::other("test")));
@@ -91,15 +83,36 @@ fn cleanup_retries_transient_errors_and_stops_on_missing_entries() {
     assert_eq!(attempts, 3);
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn put(_: &str, _: &str) -> Result<(), AppError> {
-    Err(AppError::new("platform", "当前凭据后端仅支持 Windows。"))
+    Err(AppError::new(
+        "platform",
+        "当前凭据后端仅支持 Windows 和 macOS。",
+    ))
 }
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn get(_: &str) -> Result<Zeroizing<String>, AppError> {
-    Err(AppError::new("platform", "当前凭据后端仅支持 Windows。"))
+    Err(AppError::new(
+        "platform",
+        "当前凭据后端仅支持 Windows 和 macOS。",
+    ))
 }
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn remove(_: &str) -> Result<(), AppError> {
-    Err(AppError::new("platform", "当前凭据后端仅支持 Windows。"))
+    Err(AppError::new(
+        "platform",
+        "当前凭据后端仅支持 Windows 和 macOS。",
+    ))
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[test]
+#[ignore = "需要本机可用的登录钥匙串"]
+fn macos_keychain_round_trip() {
+    let id = format!("test-{}", uuid::Uuid::new_v4());
+    put(&id, "临时测试值").unwrap();
+    let value = get(&id);
+    remove(&id).unwrap();
+    assert_eq!(value.unwrap().as_str(), "临时测试值");
+    assert!(get(&id).is_err());
 }

@@ -11,7 +11,7 @@ export function useAppUpdate() {
   const pending = useRef(false);
 
   useEffect(() => {
-    if (!native) return;
+    if (!native || __MACOS__) return;
     let alive = true;
     const listener = listen<AppUpdateSnapshot>("app-update-changed", ({ payload }) => {
       if (alive) setState((current) => newer(current, payload));

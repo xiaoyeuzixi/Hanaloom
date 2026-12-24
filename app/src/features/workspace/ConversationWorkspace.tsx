@@ -113,12 +113,15 @@ export function ConversationWorkspace({
   const newest = related[0]?.sessionId;
   const [lastTask, setLastTask] = useState(newest);
   const [open, setOpen] = useState(() => !!newest && window.innerWidth >= 1080);
-  const browserControl = tools.hanaloomTools && tools.browserControl;
-  const desktopControl = tools.hanaloomTools && tools.desktopControl;
+  const browserControl = !__MACOS__ && tools.hanaloomTools && tools.browserControl;
+  const desktopControl = !__MACOS__ && tools.hanaloomTools && tools.desktopControl;
   const browser = useBrowserControl(session, visible && !archived && browserControl);
   const tabs = workspaceTabs
     .filter((name) => name !== "团队" || !!newest)
-    .filter((name) => name !== "浏览器" || tools.builtinBrowser || browser.taskPages.length > 0)
+    .filter(
+      (name) =>
+        name !== "浏览器" || (!__MACOS__ && (tools.builtinBrowser || browser.taskPages.length > 0)),
+    )
     .filter((name) => name !== "桌面" || desktopControl);
   const [chosenTab, setTab] = useState<Tab>(() => {
     if (newest) return "团队";

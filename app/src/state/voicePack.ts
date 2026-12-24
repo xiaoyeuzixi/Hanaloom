@@ -19,7 +19,7 @@ export async function voicePack(action: VoicePackAction) {
 }
 
 function subscribe(listener: () => void) {
-  if (!native) return () => {};
+  if (!native || __MACOS__) return () => {};
   listeners.add(listener);
   if (!subscription) {
     subscription = listen<VoicePackSnapshot>("voice-pack-changed", ({ payload }) =>

@@ -21,7 +21,20 @@ fn process_dirs() -> Vec<PathBuf> {
         .collect()
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+fn supplement(dirs: &mut Vec<PathBuf>) {
+    // Finder 启动的应用不读取交互式 shell 配置。
+    for prefix in ["/opt/homebrew", "/usr/local"] {
+        dirs.push(Path::new(prefix).join("bin"));
+        dirs.push(Path::new(prefix).join("opt/node@24/bin"));
+    }
+    if let Ok(home) = crate::native::user_home() {
+        dirs.push(home.join(".local/bin"));
+        dirs.push(home.join(".volta/bin"));
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn supplement(_: &mut Vec<PathBuf>) {}
 
 #[cfg(windows)]
@@ -118,6 +131,12 @@ fn package_dirs(dirs: Vec<PathBuf>) -> Vec<PathBuf> {
             && let Some(base) = dir.ancestors().nth(2)
         {
             roots.push(base.to_path_buf());
+        }
+        #[cfg(target_os = "macos")]
+        if dir.ends_with("bin")
+            && let Some(prefix) = dir.parent()
+        {
+            roots.push(prefix.join("lib"));
         }
         roots.push(dir);
     }
@@ -226,7 +245,14 @@ mod tests {
                 other.clone(),
                 root.clone()
             ]),
-            [root, bin, other]
+            {
+                let mut expected = vec![root, bin];
+                if cfg!(target_os = "macos") {
+                    expected.push(tmp.path().join("other/lib"));
+                }
+                expected.push(other);
+                expected
+            }
         );
     }
 }

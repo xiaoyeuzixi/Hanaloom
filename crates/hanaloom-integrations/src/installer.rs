@@ -346,7 +346,7 @@ pub fn process(executable: &Path) -> Command {
     }
     if executable
         .file_name()
-        .is_some_and(|name| name == "node.exe")
+        .is_some_and(|name| name == "node.exe" || (cfg!(target_os = "macos") && name == "node"))
     {
         add_node_path(&mut command, executable);
     }

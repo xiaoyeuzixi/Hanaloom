@@ -12,6 +12,13 @@ pub fn system_language() -> Language {
             return Language::Chinese;
         }
     }
+    #[cfg(target_os = "macos")]
+    if objc2_foundation::NSLocale::preferredLanguages()
+        .firstObject()
+        .is_some_and(|language| language.to_string().split(['-', '_']).next() == Some("zh"))
+    {
+        return Language::Chinese;
+    }
     Language::English
 }
 

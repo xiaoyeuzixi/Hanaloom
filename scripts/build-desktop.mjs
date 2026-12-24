@@ -10,6 +10,7 @@ const args = process.argv.slice(2);
 const checkOnly = args[0] === "--check-release-version";
 const signed = args[0] === "--signed-installer";
 const installer = signed || args[0] === "--installer";
+const macInstaller = installer && !signed && process.platform === "darwin";
 const updateTarget = "x86_64-pc-windows-msvc";
 const releaseAssets = "https://github.com/xiaoyeuzixi/Hanaloom/releases/download";
 
@@ -87,7 +88,8 @@ if (process.platform === "win32") {
 
 if (installer) {
   args.shift();
-  if (process.platform !== "win32") throw new Error("请在 Windows 上构建 NSIS 安装包。");
+  if (!macInstaller && process.platform !== "win32")
+    throw new Error("请在 Windows 上构建 NSIS 安装包。");
 }
 const publicKey = process.env.HANALOOM_UPDATE_PUBLIC_KEY?.trim();
 let notes;
@@ -103,27 +105,40 @@ if (signed) {
 }
 // 更新清单和安装后的离线说明使用同一份已审核的文字。
 process.env.HANALOOM_BUNDLED_NOTES = notes ?? "";
-const bundle = installer
+const bundle = macInstaller
   ? [
       "--config",
       JSON.stringify({
         bundle: {
           active: true,
-          icon: ["icons/icon.ico"],
-          createUpdaterArtifacts: signed,
-          windows: {
-            nsis: { installMode: "currentUser", installerHooks: "nsis/uninstall.nsh" },
-          },
+          icon: ["icons/icon.png"],
+          macOS: { signingIdentity: process.env.APPLE_SIGNING_IDENTITY || "-" },
         },
-        ...(signed
-          ? { plugins: { updater: { pubkey: publicKey, requireSignedVersion: true } } }
-          : {}),
       }),
       "--bundles",
-      "nsis",
-      ...(signed ? ["--target", updateTarget] : ["--no-sign"]),
+      "app",
     ]
-  : ["--no-bundle"];
+  : installer
+    ? [
+        "--config",
+        JSON.stringify({
+          bundle: {
+            active: true,
+            icon: ["icons/icon.ico"],
+            createUpdaterArtifacts: signed,
+            windows: {
+              nsis: { installMode: "currentUser", installerHooks: "nsis/uninstall.nsh" },
+            },
+          },
+          ...(signed
+            ? { plugins: { updater: { pubkey: publicKey, requireSignedVersion: true } } }
+            : {}),
+        }),
+        "--bundles",
+        "nsis",
+        ...(signed ? ["--target", updateTarget] : ["--no-sign"]),
+      ]
+    : ["--no-bundle"];
 
 process.chdir(join(workspace, "app"));
 const { run } = await import("@tauri-apps/cli");

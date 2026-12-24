@@ -1,6 +1,8 @@
 use hanaloom_core::{AppError, Command, Mutation, Snapshot, Store};
 use std::sync::{Arc, Mutex};
-use tauri::{Emitter, Manager, State};
+#[cfg(windows)]
+use tauri::Manager;
+use tauri::{Emitter, State};
 
 pub struct ApplicationState(
     pub Arc<Mutex<Result<Store, AppError>>>,

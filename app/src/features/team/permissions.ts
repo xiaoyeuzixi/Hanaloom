@@ -23,7 +23,7 @@ export const permissionHelp: Record<PermissionMode, string> = {
     return tr("可以在所选项目中创建、修改和删除文件。");
   },
   get full() {
-    return tr("可以修改项目内外当前 Windows 账户有权修改的文件。");
+    return tr("可以修改项目内外当前系统账户有权修改的文件。");
   },
 };
 

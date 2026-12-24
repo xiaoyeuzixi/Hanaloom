@@ -1,4 +1,20 @@
-# Windows 安装和源码更新
+# 安装与源码更新
+
+## macOS 源码预览版
+
+使用 Apple Silicon Mac，安装 Xcode Command Line Tools、Node.js 24（含 npm）及 Rust 1.98 或更高版本。在发布仓库的 `main` 分支根目录执行以下命令。BETA.9 标签仍是原来的 Windows 版本。
+
+```sh
+npm ci
+npm run build:installer
+open target/release/bundle/macos/Hanaloom.app
+```
+
+可将生成的 `Hanaloom.app` 拖入「应用程序」。默认使用本机临时签名，未经 Apple 公证。升级时请先退出应用，再用新构建替换旧应用。数据保存在 `~/Library/Application Support/cn.hanaloom.desktop/`，模型服务密钥保存在登录钥匙串。
+
+从 Finder 启动时，应用会额外检查 Homebrew 默认目录、`~/.local/bin` 和 `~/.volta/bin`。请提前安装 Node.js 和 npm。部分 Agent 的平台包或权限模式可能不可用。外部 MCP 服务、内置浏览器、桌面操控、离线听写、托盘后台运行和应用内更新目前仅在 Windows 提供。尚未验证 Intel Mac。
+
+## Windows 安装
 
 从 [Hanaloom BETA.9 发布页](https://github.com/xiaoyeuzixi/Hanaloom/releases/tag/v0.1.0-BETA.9)下载 Windows x64 安装包 `Hanaloom_0.1.0-BETA.9_x64-setup.exe`，运行后会安装到当前 Windows 用户的目录。
 
@@ -46,7 +62,7 @@ ZCode 还需要官方 Windows 桌面版。没有安装时，Hanaloom 会尝试�
 - **检查或下载失败**。确认 GitHub Releases、GitHub API 和发布文件下载站点可访问，稍后重试。也可以手动下载同一发布页的安装包与校验文件。
 - **安装被拦截**。保存正在编辑的内容、完成或停止正在运行的任务，再回到主窗口确认。不要强行删除正在使用的安装目录。
 
-## 从源码构建
+## 从源码构建 Windows 版
 
 准备 Git、Node.js 24、Rust 1.98 或更高版本的 MSVC 工具链、Visual Studio Build Tools 的 C++ 桌面工作负载及 Windows WebView2。使用 Git 克隆发布仓库后，先查看工作区并获取标签。
 
